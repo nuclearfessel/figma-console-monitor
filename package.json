@@ -8,7 +8,7 @@
     "postinstall": "node scripts/make-icons.js",
     "pack:portable": "npm run pack:windows",
     "pack:windows": "electron-builder --win portable --config.directories.output=release/windows",
-    "pack:mac": "electron-builder --mac --config.directories.output=release/mac",
+    "pack:mac": "electron-builder --mac zip --config.directories.output=release/mac",
     "pack:linux": "electron-builder --linux AppImage --config.directories.output=release/linux",
     "pack:android": "powershell -ExecutionPolicy Bypass -File scripts/pack-android.ps1",
     "apply-monitor-api": "node scripts/apply-monitor-api.mjs --build",
@@ -50,18 +50,19 @@
     },
     "mac": {
       "target": [
-        "dmg",
         "zip"
       ],
       "icon": "assets/app.png",
-      "category": "public.app-category.developer-tools"
+      "category": "public.app-category.developer-tools",
+      "artifactName": "FigmaConsoleMonitor-Portable-${version}-mac.${ext}"
     },
     "linux": {
       "target": [
         "AppImage"
       ],
       "icon": "assets/app.png",
-      "category": "Utility"
+      "category": "Utility",
+      "artifactName": "FigmaConsoleMonitor-Portable-${version}.AppImage"
     },
     "portable": {
       "artifactName": "FigmaConsoleMonitor-Portable-${version}.exe"

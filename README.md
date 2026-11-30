@@ -4,7 +4,7 @@ A small companion for Simple DS work in Figma.
 
 It sits next to your design file and shows, in realtime, whether the system is healthy — **what file you’re in**, **what’s selected**, **recent edits**, **messages from Figma**, and the latest **Check! / System Status** (Agree, Drift, Not checked). Same picture on your **desk** and on your **phone**, so you can glance at status without digging through plugins or consoles.
 
-This is **private team tooling** — not an App Store product. You install it yourself and use it while you design.
+This is **private team tooling** — not an App Store product. Desktop builds are **portable single-launch apps** (download and run — no installer). Phone apps are sideloaded / TestFlight.
 
 ---
 
@@ -51,13 +51,13 @@ Figma (with Desktop Bridge)
 
 Everything stays on your machine and your network. Nothing is published to a public store for end users.
 
-Built installs for every platform live in one place:
+Built apps for every platform live in one place. Desktop folders hold **portable** launchers, not installers:
 
 ```
 release/
-  windows/   ← desktop app for PC
-  mac/       ← desktop app for Mac (when built)
-  linux/     ← desktop app for Linux (when built)
+  windows/   ← portable .exe
+  mac/       ← portable zipped .app
+  linux/     ← portable AppImage
   android/   ← phone APK
   ios/       ← TestFlight / device builds (when ready)
 ```

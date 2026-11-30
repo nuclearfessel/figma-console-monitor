@@ -29,11 +29,12 @@ When the user says **Go!**, that is an explicit request to finish the current wo
 2. Merge `updates-fixes` into `main`. Do not force-push `main`.
 3. Push `main`.
 4. **Release builds** for **all five platforms** into `release/` unless the ship is docs-only / no release builds, or the push only changes `README.md` / `docs/**` / `.cursor/**`:
-   - Windows → `release/windows/` (`npm run pack:windows`)
-   - macOS → `release/mac/` (`npm run pack:mac`)
-   - Linux → `release/linux/` (`npm run pack:linux`)
+   - Windows → `release/windows/` (`npm run pack:windows`) — **portable** single-launch `.exe` (not an installer)
+   - macOS → `release/mac/` (`npm run pack:mac`) — **portable** zipped `.app` (not a DMG/PKG installer)
+   - Linux → `release/linux/` (`npm run pack:linux`) — **portable** AppImage (not deb/rpm)
    - Android → `release/android/` (`npm run pack:android`)
    - iOS → `release/ios/` (Xcode / TestFlight pack path when the iOS app exists)
+   - Desktop apps are downloadable portable single-launch apps — see the portable-desktop rule. Never ship installer-based desktop artifacts as the primary release.
    - Attempt every platform. If this machine cannot produce one (e.g. macOS/iOS on Windows), say so clearly and continue the others — do not silently skip the requirement.
    - If `.github/workflows/release.yml` (or similar) exists and a push to `main` should start it, confirm with `gh run list --workflow=release.yml`. If it did not start, say why. Also update `release/README.md` description if the five-platform expectation changes.
 5. After `main` is pushed, delete every local and remote branch except `main`. Do not delete `main` or any tags.
