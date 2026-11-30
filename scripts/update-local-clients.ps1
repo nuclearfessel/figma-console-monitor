@@ -5,7 +5,7 @@
 #>
 [CmdletBinding()]
 param(
-  [string]$Root = (Split-Path -Parent $PSScriptRoot),
+  [string]$Root = "",
   [string]$Tag = "",
   [string]$Repo = "",
   [switch]$SkipWindows,
@@ -15,6 +15,13 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
+if (-not $Root) {
+  if ($PSScriptRoot) {
+    $Root = Split-Path -Parent $PSScriptRoot
+  } else {
+    $Root = (Get-Location).Path
+  }
+}
 
 function Resolve-Repo {
   param([string]$Explicit)
