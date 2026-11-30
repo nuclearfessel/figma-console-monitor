@@ -11,6 +11,15 @@ struct ContentView: View {
         case status, activity, messages, settings
     }
 
+    private var navItems: [(tab: Tab, title: String, systemImage: String)] {
+        [
+            (.status, "Status", "checkmark"),
+            (.activity, "Activity", "clock.arrow.circlepath"),
+            (.messages, "Messages", "message"),
+            (.settings, "Settings", "gearshape"),
+        ]
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             MonitorChrome(
@@ -22,34 +31,31 @@ struct ContentView: View {
                 onRefresh: { client.startIfPaired() }
             )
 
-            TabView(selection: $tab) {
-                StatusView(client: client, onScan: { showScanner = true })
-                    .tabItem { Label("Status", systemImage: "circle.hexagongrid.fill") }
-                    .tag(Tab.status)
-
-                ActivityView(client: client)
-                    .tabItem { Label("Activity", systemImage: "waveform.path") }
-                    .tag(Tab.activity)
-
-                MessagesView(client: client)
-                    .tabItem { Label("Messages", systemImage: "text.alignleft") }
-                    .tag(Tab.messages)
-
-                SettingsView(
-                    prefs: prefs,
-                    client: client,
-                    onScan: { showScanner = true },
-                    onSave: {
-                        client.restart()
-                        tab = .status
-                        client.toast = "Linked to \(prefs.host). Watching now."
-                    },
-                    onStop: { client.stop() }
-                )
-                .tabItem { Label("Settings", systemImage: "gearshape") }
-                .tag(Tab.settings)
+            Group {
+                switch tab {
+                case .status:
+                    StatusView(client: client, onScan: { showScanner = true })
+                case .activity:
+                    ActivityView(client: client)
+                case .messages:
+                    MessagesView(client: client)
+                case .settings:
+                    SettingsView(
+                        prefs: prefs,
+                        client: client,
+                        onScan: { showScanner = true },
+                        onSave: {
+                            client.restart()
+                            tab = .status
+                            client.toast = "Linked to \(prefs.host). Watching now."
+                        },
+                        onStop: { client.stop() }
+                    )
+                }
             }
-            .tint(Sds.primary(scheme))
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+
+            MonitorBottomNav(selection: $tab, items: navItems)
         }
         .background(Sds.bg(scheme).ignoresSafeArea())
         .fullScreenCover(isPresented: $showScanner) {
@@ -77,7 +83,7 @@ struct ContentView: View {
                     .padding(.horizontal, 14)
                     .padding(.vertical, 10)
                     .background(Sds.primary(scheme), in: Capsule())
-                    .padding(.bottom, 56)
+                    .padding(.bottom, 72)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
                     .onAppear {
                         DispatchQueue.main.asyncAfter(deadline: .now() + 2.2) {

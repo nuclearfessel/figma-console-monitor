@@ -170,22 +170,36 @@ struct StatusView: View {
     @ViewBuilder
     private func areaGrid(_ areas: [AreaChip]) -> some View {
         if !areas.isEmpty {
+            // Same card chrome as desktop `.area-grid li` / Android `bg_area_card`:
+            // surface fill, 1px line stroke, 8px radius, 8×10 pad, name 11/500 + count 16/600.
+            let preferred = ["Foundations", "Components", "Forms", "Sections", "Guidelines"]
+            let ordered = preferred.filter { id in areas.contains(where: { $0.id == id }) }
+                + areas.map(\.id).filter { !preferred.contains($0) }
+            let byId = Dictionary(uniqueKeysWithValues: areas.map { ($0.id, $0) })
             LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
-                ForEach(areas) { area in
-                    let count = area.text.replacingOccurrences(of: area.id, with: "").trimmingCharacters(in: .whitespaces)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(area.id)
-                            .font(.system(size: 11, weight: .medium))
-                            .foregroundStyle(Sds.muted(scheme))
-                        Text(count.isEmpty ? area.text : count)
-                            .font(.system(size: 16, weight: .semibold))
-                            .tracking(-0.32)
-                            .foregroundStyle(Sds.text(scheme))
+                ForEach(ordered, id: \.self) { id in
+                    if let area = byId[id] {
+                        let count = area.text
+                            .replacingOccurrences(of: area.id, with: "")
+                            .trimmingCharacters(in: .whitespaces)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(area.id)
+                                .font(.system(size: 11, weight: .medium))
+                                .foregroundStyle(Sds.muted(scheme))
+                            Text(count.isEmpty ? area.text : count)
+                                .font(.system(size: 16, weight: .semibold))
+                                .tracking(-0.32)
+                                .foregroundStyle(Sds.text(scheme))
+                        }
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 8)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(Sds.surface(scheme), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                .stroke(Sds.line(scheme), lineWidth: 1)
+                        )
                     }
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 8)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Sds.gray100(scheme), in: RoundedRectangle(cornerRadius: 8))
                 }
             }
         }
@@ -204,16 +218,12 @@ private struct FlexibleChipWrap: View {
     let items: [(String, Bool)]
 
     var body: some View {
-        // Simple wrapping via flow-like LazyVGrid of adaptive chips
-        LazyVGrid(
-            columns: [GridItem(.adaptive(minimum: 72), spacing: 6, alignment: .leading)],
-            alignment: .leading,
-            spacing: 6
-        ) {
+        ChipFlowLayout(spacing: 6) {
             ForEach(Array(items.enumerated()), id: \.offset) { _, item in
                 StatusChip(text: item.0, pass: item.1)
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 

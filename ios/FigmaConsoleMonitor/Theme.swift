@@ -205,6 +205,7 @@ struct SectionGap: View {
     }
 }
 
+/// Desktop/Android `.chip`: 12px / weight 500, pad 2×6, radius 4, min-height 18, hug width.
 struct StatusChip: View {
     let text: String
     let pass: Bool
@@ -215,10 +216,60 @@ struct StatusChip: View {
             .foregroundStyle(pass ? Sds.chipAgreeFg : Sds.chipDriftFg)
             .padding(.horizontal, 6)
             .padding(.vertical, 2)
+            .frame(minHeight: 18)
             .background(
                 (pass ? Sds.chipAgreeBg : Sds.chipDriftBg),
-                in: RoundedRectangle(cornerRadius: 4)
+                in: RoundedRectangle(cornerRadius: 4, style: .continuous)
             )
+            .fixedSize(horizontal: true, vertical: true)
+    }
+}
+
+/// Left-aligned wrap row — same behavior as Android `FlowLayout` / desktop `.chips`.
+struct ChipFlowLayout: Layout {
+    var spacing: CGFloat = 6
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let maxWidth = proposal.width ?? .infinity
+        var x: CGFloat = 0
+        var y: CGFloat = 0
+        var rowHeight: CGFloat = 0
+        var height: CGFloat = 0
+
+        for sub in subviews {
+            let size = sub.sizeThatFits(.unspecified)
+            if x > 0, x + size.width > maxWidth {
+                x = 0
+                y += rowHeight + spacing
+                rowHeight = 0
+            }
+            x += size.width + spacing
+            rowHeight = max(rowHeight, size.height)
+            height = y + rowHeight
+        }
+        return CGSize(width: maxWidth.isFinite ? maxWidth : x, height: height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let maxWidth = bounds.width
+        var x = bounds.minX
+        var y = bounds.minY
+        var rowHeight: CGFloat = 0
+
+        for sub in subviews {
+            let size = sub.sizeThatFits(.unspecified)
+            if x > bounds.minX, x + size.width > bounds.minX + maxWidth {
+                x = bounds.minX
+                y += rowHeight + spacing
+                rowHeight = 0
+            }
+            sub.place(
+                at: CGPoint(x: x, y: y),
+                proposal: ProposedViewSize(width: size.width, height: size.height)
+            )
+            x += size.width + spacing
+            rowHeight = max(rowHeight, size.height)
+        }
     }
 }
 
@@ -275,5 +326,47 @@ struct ClearHeaderButtonStyle: ButtonStyle {
                     .stroke(Sds.gray300(scheme), lineWidth: 1)
             )
             .opacity(configuration.isPressed ? 0.7 : 1)
+    }
+}
+
+/// Android `BottomNavigationView` twin — surface bar, text/muted tints, always-labeled.
+struct MonitorBottomNav<Tab: Hashable>: View {
+    @Environment(\.colorScheme) private var scheme
+    @Binding var selection: Tab
+    let items: [(tab: Tab, title: String, systemImage: String)]
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Rectangle()
+                .fill(Sds.line(scheme))
+                .frame(height: 1)
+            HStack(spacing: 0) {
+                ForEach(Array(items.enumerated()), id: \.offset) { _, item in
+                    let selected = selection == item.tab
+                    Button {
+                        selection = item.tab
+                    } label: {
+                        VStack(spacing: 4) {
+                            Image(systemName: item.systemImage)
+                                .font(.system(size: 22, weight: .regular))
+                                .symbolRenderingMode(.monochrome)
+                                .frame(height: 24)
+                            Text(item.title)
+                                .font(.system(size: 12, weight: selected ? .medium : .regular))
+                                .lineLimit(1)
+                        }
+                        .foregroundStyle(selected ? Sds.text(scheme) : Sds.muted(scheme))
+                        .frame(maxWidth: .infinity)
+                        .padding(.top, 8)
+                        .padding(.bottom, 10)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(selected ? .isSelected : [])
+                    .accessibilityLabel(item.title)
+                }
+            }
+        }
+        .background(Sds.surface(scheme).ignoresSafeArea(edges: .bottom))
     }
 }
