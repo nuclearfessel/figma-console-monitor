@@ -265,7 +265,7 @@
     }
     const liveMeta = liveBits.length ? ` · ${liveBits.join(' · ')}` : '';
     const liveLabel = liveDrifts
-      ? 'Live drift (design · code · Storybook · docs)'
+      ? 'Live drift (libraries · design · code · Storybook · docs)'
       : 'No live drift right now.';
     systemStatusEl.innerHTML =
       `<div class="impact ${escapeAttr(impl.level || '')}">` +

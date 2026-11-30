@@ -887,7 +887,7 @@ class MainActivity : AppCompatActivity() {
         binding.systemDrifts.removeAllViews()
         val drifts = summary?.optJSONArray("drifts") ?: json.optJSONArray("drifts")
         if (liveCount > 0) {
-            binding.systemDriftsMeta.text = "Live drift (design · code · Storybook · docs)"
+            binding.systemDriftsMeta.text = "Live drift (libraries · design · code · Storybook · docs)"
             for (i in 0 until minOf(10, liveCount)) {
                 val d = liveDrifts!!.optJSONObject(i) ?: continue
                 val legs = d.optJSONArray("legs")

@@ -56,6 +56,12 @@ const fieldsBlock = `
   private _variablesInventory: Record<string, unknown> | null = null;
   private _variablesInventoryAt = 0;
   private _variablesInventoryBusy = false;
+  /** Per-fileKey caches for library↔library sync. */
+  private _libraryInventories: Record<string, Record<string, unknown>> = {};
+  private _librarySubscriptions: Record<string, Record<string, unknown>> = {};
+  private _libraryUsage: Record<string, Record<string, unknown>> = {};
+  private _librarySyncBusy = false;
+  private _librarySyncAt = 0;
   // <<<END_FIGMA_CONSOLE_MONITOR_FIELDS>>>
 `;
 
@@ -89,7 +95,7 @@ const methodsBlock = `
 
     return {
       status: 'ok',
-      monitorApiVersion: 2,
+      monitorApiVersion: 3,
       version: SERVER_VERSION,
       bundledPluginVersion: this.options.bundledPluginVersion ?? BUNDLED_PLUGIN_VERSION,
       port,
@@ -120,6 +126,15 @@ const methodsBlock = `
       consoleLogs,
       componentsInventory: this._componentsInventory,
       variablesInventory: this._variablesInventory,
+      libraryInventories: this._libraryInventories,
+      librarySubscriptions: this._librarySubscriptions,
+      libraryUsage: this._libraryUsage,
+      librarySubscription: active?.fileKey
+        ? this._librarySubscriptions[active.fileKey] ?? null
+        : null,
+      libraryUsageActive: active?.fileKey
+        ? this._libraryUsage[active.fileKey] ?? null
+        : null,
       timestamp: now,
     };
   }
@@ -134,6 +149,18 @@ const methodsBlock = `
     }
     this.scheduleComponentsInventoryRefresh();
     this.scheduleVariablesInventoryRefresh();
+    this.scheduleLibrarySyncRefresh();
+  }
+
+  private scheduleLibrarySyncRefresh(): void {
+    if (this._librarySyncBusy) return;
+    if (Date.now() - this._librarySyncAt < 3000) return;
+    this._librarySyncBusy = true;
+    void this.refreshLibrarySyncInventory()
+      .catch(() => {})
+      .finally(() => {
+        this._librarySyncBusy = false;
+      });
   }
 
   private scheduleComponentsInventoryRefresh(): void {
@@ -240,22 +267,36 @@ const methodsBlock = `
             });
           }
           const vars = await figma.variables.getLocalVariablesAsync();
+          let statusChecked = 0;
           for (const v of vars) {
+            let publishStatus = null;
+            try {
+              if (typeof v.getPublishStatusAsync === 'function' && statusChecked < 60) {
+                publishStatus = await v.getPublishStatusAsync();
+                statusChecked++;
+              }
+            } catch (e) {}
             variables.push({
               id: v.id,
               name: v.name,
               key: v.key,
               resolvedType: v.resolvedType,
               variableCollectionId: v.variableCollectionId,
-              scopes: v.scopes || []
+              scopes: v.scopes || [],
+              publishStatus
             });
           }
+          const unpublishedCount = variables.filter((v) => {
+            const s = String(v.publishStatus || '');
+            return s === 'MODIFIED' || s.includes('MODIFIED');
+          }).length;
         } catch (e) {
           return {
             fileKey: figma.fileKey || null,
             source: 'bridge-full',
             coverage: 'all-local',
             collections, variables,
+            unpublishedCount: 0,
             error: String(e && e.message ? e.message : e)
           };
         }
@@ -263,7 +304,8 @@ const methodsBlock = `
           fileKey: figma.fileKey || null,
           source: 'bridge-full',
           coverage: 'all-local',
-          collections, variables
+          collections, variables,
+          unpublishedCount
         };
       \`;
       const crawl = await this.sendCommand('EXECUTE_CODE', { code, timeout: 45000 }, 50000);
@@ -271,10 +313,116 @@ const methodsBlock = `
       if (payload && (payload.variables || payload.collections)) {
         this._variablesInventory = payload as Record<string, unknown>;
         this._variablesInventoryAt = Date.now();
+        const fk = typeof payload.fileKey === 'string' ? payload.fileKey : this.getConnectedFileInfo()?.fileKey;
+        if (fk) this._libraryInventories[fk] = payload as Record<string, unknown>;
         this.broadcastMonitorSnapshot();
       }
     } catch {
       // Keep last inventory.
+    }
+  }
+
+  private async refreshLibrarySyncInventory(): Promise<void> {
+    try {
+      const code = \`
+        const fileKey = figma.fileKey || null;
+        const collections = [];
+        let teamLibraryError = null;
+        try {
+          if (figma.teamLibrary && typeof figma.teamLibrary.getAvailableLibraryVariableCollectionsAsync === 'function') {
+            const cols = await figma.teamLibrary.getAvailableLibraryVariableCollectionsAsync();
+            for (const c of cols.slice(0, 40)) {
+              const entry = {
+                key: c.key,
+                name: c.name,
+                libraryName: c.libraryName || null,
+                variables: []
+              };
+              try {
+                const vars = await figma.teamLibrary.getVariablesInLibraryCollectionAsync(c.key);
+                entry.variables = (vars || []).slice(0, 500).map((v) => ({
+                  key: v.key,
+                  name: v.name,
+                  resolvedType: v.resolvedType
+                }));
+              } catch (e) {
+                entry.error = String(e && e.message ? e.message : e);
+              }
+              collections.push(entry);
+            }
+          } else {
+            teamLibraryError = 'teamLibrary API unavailable';
+          }
+        } catch (e) {
+          teamLibraryError = String(e && e.message ? e.message : e);
+        }
+
+        const variableIds = [];
+        const variableKeys = [];
+        const seen = {};
+        const walk = (n, depth) => {
+          if (!n || depth > 6 || variableIds.length >= 400) return;
+          try {
+            const bv = n.boundVariables;
+            if (bv) {
+              for (const k of Object.keys(bv)) {
+                const ref = bv[k];
+                const list = Array.isArray(ref) ? ref : [ref];
+                for (const r of list) {
+                  if (!r) continue;
+                  const id = r.id || null;
+                  if (id && !seen[id]) {
+                    seen[id] = true;
+                    variableIds.push(id);
+                  }
+                }
+              }
+            }
+          } catch (e) {}
+          if ('children' in n) {
+            for (const c of (n.children || []).slice(0, 80)) walk(c, depth + 1);
+          }
+        };
+        try {
+          for (const c of (figma.currentPage.children || []).slice(0, 60)) walk(c, 0);
+        } catch (e) {}
+
+        return {
+          fileKey,
+          subscription: {
+            fileKey,
+            source: 'bridge-teamLibrary',
+            collections,
+            teamLibraryError,
+            caveat: 'teamLibrary catalogs can be stale until the file is reloaded after an upstream publish'
+          },
+          usage: {
+            fileKey,
+            source: 'bridge-sample',
+            variableIds,
+            variableKeys,
+            sampled: true
+          }
+        };
+      \`;
+      const crawl = await this.sendCommand('EXECUTE_CODE', { code, timeout: 55000 }, 60000);
+      const payload = crawl?.result ?? crawl;
+      const fk =
+        (typeof payload?.fileKey === 'string' && payload.fileKey) ||
+        this.getConnectedFileInfo()?.fileKey ||
+        null;
+      if (fk && payload) {
+        if (payload.subscription) {
+          this._librarySubscriptions[fk] = payload.subscription as Record<string, unknown>;
+        }
+        if (payload.usage) {
+          this._libraryUsage[fk] = payload.usage as Record<string, unknown>;
+        }
+        this._librarySyncAt = Date.now();
+        this.broadcastMonitorSnapshot();
+      }
+    } catch {
+      // Keep last library-sync caches.
     }
   }
 
