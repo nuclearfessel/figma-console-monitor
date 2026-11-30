@@ -24,8 +24,8 @@
             android:paddingEnd="10dp">
             <View
                 android:id="@+id/titleDot"
-                android:layout_width="8dp"
-                android:layout_height="8dp"
+                android:layout_width="12dp"
+                android:layout_height="12dp"
                 android:background="@drawable/bg_status_dot"
                 android:backgroundTint="@color/sds_red_500" />
             <TextView
@@ -78,8 +78,8 @@
                     android:orientation="horizontal">
                     <View
                         android:id="@+id/bridgeDot"
-                        android:layout_width="8dp"
-                        android:layout_height="8dp"
+                        android:layout_width="12dp"
+                        android:layout_height="12dp"
                         android:layout_marginEnd="6dp"
                         android:background="@drawable/bg_status_dot"
                         android:backgroundTint="@color/sds_red_500" />
@@ -595,11 +595,18 @@
         </ScrollView>
     </FrameLayout>
 
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/sds_gray_200" />
+
     <com.google.android.material.bottomnavigation.BottomNavigationView
         android:id="@+id/bottomNav"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@color/sds_surface"
+        android:elevation="0dp"
+        app:elevation="0dp"
         app:itemIconTint="@color/bottom_nav_color"
         app:itemRippleColor="@color/sds_gray_300"
         app:itemTextColor="@color/bottom_nav_color"

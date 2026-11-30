@@ -105,9 +105,9 @@ struct ContentView: View {
     }
 
     private var colorScheme: ColorScheme? {
-        switch prefs.theme {
-        case "light": return .light
-        case "dark": return .dark
+        switch Prefs.normalizeTheme(prefs.theme) {
+        case "sds-light": return .light
+        case "sds-dark": return .dark
         default: return nil
         }
     }

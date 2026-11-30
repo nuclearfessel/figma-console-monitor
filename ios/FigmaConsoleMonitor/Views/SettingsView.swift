@@ -114,38 +114,64 @@ struct SettingsView: View {
     }
 }
 
+/// Desktop/Android theme control: gray track + sliding primary thumb (220ms ease).
 private struct ThemeSegment: View {
     @Binding var selection: String
     @Environment(\.colorScheme) private var scheme
+    @State private var thumbReady = false
 
     private let options: [(id: String, label: String)] = [
-        ("light", "Light"),
-        ("dark", "Dark"),
-        ("system", "System"),
+        ("sds-light", "Light"),
+        ("sds-dark", "Dark"),
+        ("sds-system", "System"),
     ]
+    private let trackPad: CGFloat = 2
+    private let thumbAnim = Animation.timingCurve(0.2, 0.8, 0.2, 1, duration: 0.22)
+    private let labelAnim = Animation.easeInOut(duration: 0.16)
 
     var body: some View {
-        HStack(spacing: 0) {
-            ForEach(options, id: \.id) { opt in
-                Button {
-                    selection = opt.id
-                } label: {
-                    Text(opt.label)
-                        .font(.system(size: 12, weight: .bold))
-                        .foregroundStyle(selection == opt.id ? Sds.onPrimary(scheme) : Sds.text(scheme))
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        .background(
-                            selection == opt.id
-                                ? Sds.primary(scheme)
-                                : Color.clear,
-                            in: RoundedRectangle(cornerRadius: 6)
-                        )
+        GeometryReader { geo in
+            let innerW = max(0, geo.size.width - trackPad * 2)
+            let innerH = max(0, geo.size.height - trackPad * 2)
+            let segmentW = innerW / CGFloat(options.count)
+            let index = CGFloat(options.firstIndex(where: { $0.id == selection }) ?? 0)
+
+            ZStack(alignment: .topLeading) {
+                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                    .fill(Sds.primary(scheme))
+                    .frame(width: segmentW, height: innerH)
+                    .offset(x: trackPad + index * segmentW, y: trackPad)
+                    .animation(thumbReady ? thumbAnim : nil, value: selection)
+
+                HStack(spacing: 0) {
+                    ForEach(options, id: \.id) { opt in
+                        let selected = selection == opt.id
+                        Button {
+                            guard selection != opt.id else { return }
+                            selection = opt.id
+                        } label: {
+                            Text(opt.label)
+                                .font(.system(size: 12, weight: .bold))
+                                .foregroundStyle(selected ? Sds.onPrimary(scheme) : Sds.muted(scheme))
+                                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityAddTraits(selected ? .isSelected : [])
+                        .accessibilityLabel(opt.label)
+                    }
                 }
-                .buttonStyle(.plain)
+                .padding(trackPad)
+                .animation(thumbReady ? labelAnim : nil, value: selection)
             }
         }
-        .padding(2)
         .frame(height: 40)
-        .background(Sds.gray100(scheme), in: RoundedRectangle(cornerRadius: 8))
+        .background(Sds.gray100(scheme), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+        .onAppear {
+            // Match desktop/Android: first layout snaps; later changes slide.
+            DispatchQueue.main.async {
+                thumbReady = true
+            }
+        }
     }
 }

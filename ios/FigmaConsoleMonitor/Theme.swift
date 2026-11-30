@@ -38,6 +38,16 @@ enum Sds {
         scheme == .dark ? Color(hex: 0x111111) : .white
     }
 
+    /// Status-pill fill — desktop `--chip` / Android night `sds_gray_800`.
+    static func chip(_ scheme: ColorScheme) -> Color {
+        scheme == .dark ? Color(hex: 0x2C2C2C) : .white
+    }
+
+    /// Pill/button border — desktop `--btn-border` (gray-300 light / gray-700 dark).
+    static func btnBorder(_ scheme: ColorScheme) -> Color {
+        scheme == .dark ? Color(hex: 0x383838) : Color(hex: 0xD9D9D9)
+    }
+
     static let green500 = Color(hex: 0x0F8044)
     static let yellow500 = Color(hex: 0xE5A000)
     static let red500 = Color(hex: 0xDE201D)
@@ -151,8 +161,8 @@ struct MonitorChrome: View {
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 4)
-        .background(Sds.surface(scheme), in: Capsule())
-        .overlay(Capsule().stroke(Sds.gray300(scheme), lineWidth: 1))
+        .background(Sds.chip(scheme), in: Capsule())
+        .overlay(Capsule().stroke(Sds.btnBorder(scheme), lineWidth: 1))
     }
 }
 

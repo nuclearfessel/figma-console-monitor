@@ -30,16 +30,21 @@ struct StatusView: View {
                     VStack(alignment: .leading, spacing: 10) {
                         VStack(alignment: .leading, spacing: 4) {
                             Text(client.systemStatus.impactTitle)
-                                .font(.system(size: 13, weight: .medium))
+                                .font(.system(size: 13, weight: .semibold))
                                 .foregroundStyle(Sds.text(scheme))
                             Text(client.systemStatus.impactBody)
                                 .font(.system(size: 13))
                                 .foregroundStyle(Sds.text(scheme))
                                 .lineSpacing(4)
                         }
-                        .padding(12)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 10)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(impactBackground, in: RoundedRectangle(cornerRadius: 8))
+                        .background(impactBackground, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                .stroke(impactBorder, lineWidth: 1)
+                        )
 
                         Text(client.systemStatus.summaryLine)
                             .font(.system(size: 13))
@@ -210,6 +215,14 @@ struct StatusView: View {
         case "drift": return Sds.red100(scheme)
         case "watch", "unchecked": return Sds.yellow100(scheme)
         default: return Sds.gray100(scheme)
+        }
+    }
+
+    private var impactBorder: Color {
+        switch client.systemStatus.impactLevel {
+        case "drift": return Color(hex: 0xF4776A)
+        case "watch", "unchecked": return Color(hex: 0xE8B931)
+        default: return Sds.gray300(scheme)
         }
     }
 }

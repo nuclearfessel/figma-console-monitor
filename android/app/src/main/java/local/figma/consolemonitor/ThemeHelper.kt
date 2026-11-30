@@ -8,10 +8,10 @@ object ThemeHelper {
     const val SDS_DARK = "sds-dark"
     const val SDS_SYSTEM = "sds-system"
 
-    fun normalize(theme: String?): String = when (theme) {
-        SDS_DARK -> SDS_DARK
-        SDS_LIGHT -> SDS_LIGHT
-        SDS_SYSTEM -> SDS_SYSTEM
+    fun normalize(theme: String?): String = when (theme?.lowercase()) {
+        SDS_DARK, "dark" -> SDS_DARK
+        SDS_LIGHT, "light" -> SDS_LIGHT
+        SDS_SYSTEM, "system" -> SDS_SYSTEM
         else -> SDS_SYSTEM
     }
 

@@ -22,7 +22,7 @@ final class Prefs: ObservableObject {
         didSet { defaults.set(token, forKey: Key.token) }
     }
 
-    /// light | dark | system
+    /// sds-light | sds-dark | sds-system (same shape as desktop / Android)
     @Published var theme: String {
         didSet { defaults.set(Self.normalizeTheme(theme), forKey: Key.theme) }
     }
@@ -32,7 +32,7 @@ final class Prefs: ObservableObject {
         let storedPort = defaults.object(forKey: Key.port) as? Int
         port = storedPort ?? 9323
         token = defaults.string(forKey: Key.token) ?? ""
-        theme = Self.normalizeTheme(defaults.string(forKey: Key.theme) ?? "system")
+        theme = Self.normalizeTheme(defaults.string(forKey: Key.theme) ?? "sds-system")
     }
 
     var isPaired: Bool {
@@ -54,9 +54,9 @@ final class Prefs: ObservableObject {
 
     static func normalizeTheme(_ raw: String?) -> String {
         switch (raw ?? "").lowercased() {
-        case "light", "sds-light": return "light"
-        case "dark", "sds-dark": return "dark"
-        default: return "system"
+        case "light", "sds-light": return "sds-light"
+        case "dark", "sds-dark": return "sds-dark"
+        default: return "sds-system"
         }
     }
 }
