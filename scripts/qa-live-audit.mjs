@@ -205,6 +205,28 @@ const implIdle = liveImplication(pack, null);
 if (implIdle.level !== 'idle') bad(`expected idle implication, got ${implIdle.level}`);
 else ok('implication idle without file');
 
+const implCompEmpty = liveImplication(pack, {
+  activeFile: { fileKey: pack.componentsFileKey, fileName: 'Simple DS - Components', currentPage: 'Inputs' },
+  selection: { nodes: [] },
+});
+if (implCompEmpty.level !== 'watch') {
+  bad(`Components with empty selection should be watch, got ${implCompEmpty.level}`);
+} else ok('Components empty selection → library in scope (watch)');
+if (!/contracted Components library is open/i.test(implCompEmpty.summary || '')) {
+  bad('Components empty selection summary should say library is open');
+} else ok('Components empty selection summary wording');
+
+const implCompMiss = liveImplication(pack, {
+  activeFile: { fileKey: pack.componentsFileKey, fileName: 'Simple DS - Components' },
+  selection: { nodes: [{ id: '9:9', name: 'ScratchFrame' }] },
+});
+if (implCompMiss.level !== 'untracked') {
+  bad(`unmatched Components selection should be untracked, got ${implCompMiss.level}`);
+} else ok('unmatched Components selection → untracked');
+if (!/ScratchFrame/.test(implCompMiss.summary || '')) {
+  bad('unmatched selection summary should name the selection');
+} else ok('unmatched Components selection names the node');
+
 // --- Untracked component still works ---
 const compSnap = {
   activeFile: { fileKey: pack.componentsFileKey, fileName: 'Components' },

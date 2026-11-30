@@ -326,6 +326,10 @@ function createPanel() {
     panel.setBounds({ ...newBounds, width: 400 });
   });
   panel.webContents.on('did-finish-load', () => {
+    try {
+      panel.webContents.setZoomLevel(0);
+      panel.webContents.setZoomFactor(1);
+    } catch {}
     pushRelayInfo();
   });
 }
