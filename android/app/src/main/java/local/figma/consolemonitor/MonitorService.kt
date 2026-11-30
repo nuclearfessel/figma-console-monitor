@@ -363,7 +363,8 @@ class MonitorService : Service() {
         if (api != -1 && api != MonitorContract.EXPECTED_API_VERSION && api != BuildConfig.MONITOR_API_VERSION) {
             apiMismatch = true
             val msg =
-                "What changed: the PC helper was updated. Where: this phone app. Do this: on the PC run update-mcp, then install the new phone app."
+                "Monitor link API mismatch (PC sends $api, phone expects ${MonitorContract.EXPECTED_API_VERSION}). " +
+                    "This is not the app store version (0.0.x). Install a phone build that matches the PC release, then re-pair."
             updateOngoing("Phone app is out of date")
             notifyHealth("Phone app is out of date", msg)
             stopMonitor()

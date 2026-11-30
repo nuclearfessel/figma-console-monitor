@@ -553,13 +553,18 @@ class MainActivity : AppCompatActivity() {
     private fun renderSnapshot(json: JSONObject) {
         val api = json.optInt("monitorApiVersion", -1)
         val helper = json.optString("version", "").ifBlank { "—" }
-        if (api != -1 && api != MonitorContract.EXPECTED_API_VERSION) {
+        // Accept shared API version (BuildConfig) or the contract constant — not app marketing version.
+        if (
+            api != -1 &&
+            api != MonitorContract.EXPECTED_API_VERSION &&
+            api != BuildConfig.MONITOR_API_VERSION
+        ) {
             liveConnected = false
             setConnectionChrome(
                 DotState.RED,
                 "Phone app is out of date",
                 "PC link ready",
-                "Helper $helper",
+                "Helper $helper · API $api (phone expects ${MonitorContract.EXPECTED_API_VERSION})",
             )
             refreshSetupVisibility()
             return
