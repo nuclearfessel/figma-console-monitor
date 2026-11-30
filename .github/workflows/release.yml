@@ -71,6 +71,8 @@ jobs:
         run: npm ci
 
       - name: Pack portable Windows exe
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: npm run pack:windows
 
       - name: Stage artifact
@@ -108,6 +110,8 @@ jobs:
         run: npm ci
 
       - name: Pack portable macOS zip
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: npm run pack:mac
 
       - name: Stage portable zip
@@ -181,10 +185,12 @@ jobs:
         run: npm ci
 
       - name: Pack portable AppImage
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
           mkdir -p release/linux
-          npx --yes electron-builder --linux AppImage --config.directories.output=release/linux
+          npx --yes electron-builder --linux AppImage --publish never --config.directories.output=release/linux
           find release/linux -mindepth 1 -maxdepth 1 ! -name 'FigmaConsoleMonitor-Portable-*.AppImage' -exec rm -rf {} +
           appimage=$(ls -1 release/linux/FigmaConsoleMonitor-Portable-*.AppImage | head -n 1)
           test -n "$appimage"
@@ -214,6 +220,9 @@ jobs:
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          # Do not request obsolete `tools` package (removed from sdkmanager).
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
 
       - name: Build debug APK
         working-directory: android

@@ -8,7 +8,7 @@
     "postinstall": "node scripts/make-icons.js",
     "pack:portable": "npm run pack:windows",
     "pack:windows": "powershell -ExecutionPolicy Bypass -File scripts/pack-windows.ps1",
-    "pack:mac": "electron-builder --mac zip --config.directories.output=release/mac",
+    "pack:mac": "electron-builder --mac zip --publish never --config.directories.output=release/mac",
     "pack:linux": "powershell -ExecutionPolicy Bypass -File scripts/pack-linux.ps1",
     "pack:android": "powershell -ExecutionPolicy Bypass -File scripts/pack-android.ps1",
     "update-local": "powershell -ExecutionPolicy Bypass -File scripts/update-local-clients.ps1",
@@ -28,6 +28,7 @@
     "directories": {
       "output": "release/windows"
     },
+    "publish": null,
     "files": [
       "main.js",
       "preload.js",

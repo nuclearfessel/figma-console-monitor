@@ -57,5 +57,6 @@ fs.mkdirSync(dir, { recursive: true });
 fs.writeFileSync(path.join(dir, 'tray-green.png'), pngSolid(32, 34, 197, 94));
 fs.writeFileSync(path.join(dir, 'tray-yellow.png'), pngSolid(32, 234, 179, 8));
 fs.writeFileSync(path.join(dir, 'tray-red.png'), pngSolid(32, 239, 68, 68));
-fs.writeFileSync(path.join(dir, 'app.png'), pngSolid(256, 14, 165, 233));
+// electron-builder mac requires ≥512×512
+fs.writeFileSync(path.join(dir, 'app.png'), pngSolid(512, 14, 165, 233));
 console.log('icons written');

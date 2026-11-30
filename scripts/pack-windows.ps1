@@ -14,7 +14,7 @@ Start-Sleep -Milliseconds 800
 New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
 Push-Location $Root
 try {
-  npx --yes electron-builder --win portable --config.directories.output=release/windows
+  npx --yes electron-builder --win portable --publish never --config.directories.output=release/windows
   if ($LASTEXITCODE -ne 0) { throw "electron-builder failed ($LASTEXITCODE)" }
 } finally {
   Pop-Location

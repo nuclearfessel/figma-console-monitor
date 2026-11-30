@@ -12,7 +12,7 @@ Get-ChildItem $OutDir -Force -ErrorAction SilentlyContinue | Remove-Item -Recurs
 
 Push-Location $Root
 try {
-  npx --yes electron-builder --linux AppImage --config.directories.output=release/linux
+  npx --yes electron-builder --linux AppImage --publish never --config.directories.output=release/linux
   $code = $LASTEXITCODE
 } finally {
   Pop-Location
