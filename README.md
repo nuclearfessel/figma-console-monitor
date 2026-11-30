@@ -81,10 +81,17 @@ Pushing app changes to `main` builds **all platforms on GitHub Actions** and pub
 3. Install the Android build from `release/android/`, scan the QR, same Wi‑Fi as the PC.
 
 **After tooling updates**
-Run `npm run update-mcp` on the PC — it refreshes the local helper. Platform apps build on GitHub; after a Release, `npm run update-local` pulls Windows + Android onto this machine.
+Run `npm run update-mcp` on the PC — refreshes local Figma Console MCP to **2.5.1** and re-applies `/monitor` (override with `-Version latest` if needed). See `shared/monitor-api-version.json`. Platform apps build on GitHub; after a Release, `npm run update-local` pulls Windows + Android onto this machine.
 
-**Status pack (fixture)**
-For local QA against Simple DS: `npm run sync-system-status` writes `shared/system-status.json` (and an SDS-named fixture alias). Other design systems can supply their own pack with the same shape.
+**Status pack + Check!**
+The monitor runs a **generalized Check!** against whichever design system it’s hooked into via a profile (`shared/active-check-profile.json`, or `CHECK_PROFILE` / `DS_ROOT`):
+
+```bash
+npm run check                 # lanes + rewrite shared/system-status.json
+npm run sync-system-status    # pack sync only (fixture helper)
+```
+
+Simple DS ships as the fixture profile (`shared/profiles/simple-ds.check.json`). Packs land in `shared/packs/{id}/` and mirror to `shared/system-status.json` for the active system. With **Auto from Figma** (Settings), focusing a Bridge library file switches the active Check! pack by `fileKey`. Lock a system in Settings to stop auto-switching. SDS’s own `npm run check` still pushes here via `report-monitor` after its gate.
 
 More detail for builders lives in [`release/README.md`](release/README.md) and [`android/README.md`](android/README.md).
 

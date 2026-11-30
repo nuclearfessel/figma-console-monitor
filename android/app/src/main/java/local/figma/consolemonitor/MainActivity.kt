@@ -841,8 +841,13 @@ class MainActivity : AppCompatActivity() {
             binding.systemImpactCard.setBackgroundResource(R.drawable.bg_impact_default)
             binding.systemImpactTitle.typeface = weightTypeface(600)
             binding.systemImpactTitle.text = "System Status not loaded on PC"
+            binding.systemImpactWhere.visibility = View.GONE
             binding.systemImpactBody.text =
-                "On the PC run npm run sync-system-status (or update-mcp) after Check!."
+                "This monitor needs a synced status pack before it can mirror Check!."
+            binding.systemImpactNextLabel.visibility = View.VISIBLE
+            binding.systemImpactNext.visibility = View.VISIBLE
+            binding.systemImpactNext.text =
+                "On the PC run npm run sync-system-status (or update-mcp) after Check!, then refresh."
             binding.systemSummary.text = "—"
             binding.systemLanes.removeAllViews()
             binding.systemAreas.removeAllViews()
@@ -861,7 +866,31 @@ class MainActivity : AppCompatActivity() {
         )
         binding.systemImpactTitle.typeface = weightTypeface(600)
         binding.systemImpactTitle.text = impl?.optString("title") ?: "System Status"
-        binding.systemImpactBody.text = impl?.optString("summary") ?: ""
+        val where = impl?.optString("where").orEmpty()
+        if (where.isNotBlank()) {
+            binding.systemImpactWhere.visibility = View.VISIBLE
+            binding.systemImpactWhere.text = where
+        } else {
+            binding.systemImpactWhere.visibility = View.GONE
+        }
+        val meaning = impl?.optString("meaning").orEmpty()
+        val summary = impl?.optString("summary").orEmpty()
+        binding.systemImpactBody.text = when {
+            meaning.isNotBlank() -> meaning
+            where.isBlank() && impl?.optString("next").orEmpty().isBlank() -> summary
+            else -> ""
+        }
+        binding.systemImpactBody.visibility =
+            if (binding.systemImpactBody.text.isNullOrBlank()) View.GONE else View.VISIBLE
+        val next = impl?.optString("next").orEmpty()
+        if (next.isNotBlank()) {
+            binding.systemImpactNextLabel.visibility = View.VISIBLE
+            binding.systemImpactNext.visibility = View.VISIBLE
+            binding.systemImpactNext.text = next
+        } else {
+            binding.systemImpactNextLabel.visibility = View.GONE
+            binding.systemImpactNext.visibility = View.GONE
+        }
         val summary = json.optJSONObject("summary")
         val agree = summary?.optInt("agreeCount") ?: 0
         val total = summary?.optInt("total") ?: 0
@@ -894,7 +923,7 @@ class MainActivity : AppCompatActivity() {
             append(rest)
         }
         renderSystemLanes(json.optJSONObject("lanes"))
-        renderSystemAreas(summary?.optJSONObject("byArea"))
+        renderSystemAreas(json)
         binding.systemDrifts.removeAllViews()
         val drifts = summary?.optJSONArray("drifts") ?: json.optJSONArray("drifts")
         val phoneActions = json.optJSONObject("phoneActions")
@@ -1122,10 +1151,17 @@ class MainActivity : AppCompatActivity() {
     private fun renderSystemLanes(lanes: JSONObject?) {
         binding.systemLanes.removeAllViews()
         if (lanes == null || lanes.length() == 0) return
-        val keys = lanes.keys().asSequence().toList().sorted()
+        val preferred = listOf(
+            "contracts", "lintTokens", "docs", "figma",
+            "storybookLinks", "interactions", "accessibility"
+        )
+        val keys = preferred.filter { lanes.has(it) } +
+            lanes.keys().asSequence().filter { !preferred.contains(it) }.sorted()
         for (key in keys) {
             val value = lanes.optString(key, "")
-            val pass = value.equals("pass", ignoreCase = true)
+            val tone = value.lowercase()
+            val pass = tone == "pass"
+            val fail = tone == "fail"
             // Desktop .chip: 12px / weight 500, 2×6 pad, 4px radius, min-height 18.
             val chip = TextView(this).apply {
                 text = "$key: $value"
@@ -1134,12 +1170,20 @@ class MainActivity : AppCompatActivity() {
                 setTextColor(
                     ContextCompat.getColor(
                         this@MainActivity,
-                        if (pass) R.color.chip_agree_fg else R.color.chip_drift_fg
+                        when {
+                            pass -> R.color.chip_agree_fg
+                            fail -> R.color.chip_drift_fg
+                            else -> R.color.sds_muted
+                        }
                     )
                 )
                 background = ContextCompat.getDrawable(
                     this@MainActivity,
-                    if (pass) R.drawable.bg_chip_agree else R.drawable.bg_chip_drift
+                    when {
+                        pass -> R.drawable.bg_chip_agree
+                        fail -> R.drawable.bg_chip_drift
+                        else -> R.drawable.bg_area_card
+                    }
                 )
                 setPadding(6.dp, 2.dp, 6.dp, 2.dp)
                 minHeight = 18.dp
@@ -1156,17 +1200,48 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun renderSystemAreas(byArea: JSONObject?) {
+    /** Area cards from the loaded status pack — never a fixed Forms/Sections skeleton. */
+    private fun renderSystemAreas(status: JSONObject?) {
         binding.systemAreas.removeAllViews()
-        if (byArea == null || byArea.length() == 0) return
-        val areas = listOf("Foundations", "Components", "Forms", "Sections", "Guidelines")
-            .filter { byArea.has(it) }
-            .ifEmpty { byArea.keys().asSequence().toList().sorted() }
+        if (status == null) return
+        val cards = mutableListOf<Pair<String, Pair<Int, Int>>>()
+        val areasArr = status.optJSONArray("areas")
+        if (areasArr != null && areasArr.length() > 0) {
+            for (i in 0 until areasArr.length()) {
+                val row = areasArr.optJSONObject(i) ?: continue
+                val name = row.optString("name").orEmpty()
+                val total = row.optInt("total", 0)
+                if (name.isBlank() || total <= 0) continue
+                cards.add(name to (row.optInt("agreeCount", 0) to total))
+            }
+        } else {
+            val byArea = status.optJSONObject("summary")?.optJSONObject("byArea")
+                ?: status.optJSONObject("byArea")
+            if (byArea != null && byArea.length() > 0) {
+                val soft = listOf("Foundations", "Components", "Patterns", "Recipes", "Guidelines")
+                val order = status.optJSONObject("summary")?.optJSONArray("areaOrder")
+                val preferred = mutableListOf<String>()
+                if (order != null) {
+                    for (i in 0 until order.length()) {
+                        order.optString(i)?.takeIf { it.isNotBlank() }?.let { preferred.add(it) }
+                    }
+                }
+                if (preferred.isEmpty()) preferred.addAll(soft)
+                val present = byArea.keys().asSequence()
+                    .filter { (byArea.optJSONObject(it)?.optInt("total") ?: 0) > 0 }
+                    .toList()
+                val names = preferred.filter { present.contains(it) } +
+                    present.filter { !preferred.contains(it) }.sorted()
+                for (area in names) {
+                    val stats = byArea.optJSONObject(area) ?: continue
+                    cards.add(area to (stats.optInt("agreeCount") to stats.optInt("total")))
+                }
+            }
+        }
+        if (cards.isEmpty()) return
         val gap = 8.dp
-        areas.forEachIndexed { index, area ->
-            val stats = byArea.optJSONObject(area)
-            val a = stats?.optInt("agreeCount") ?: 0
-            val t = stats?.optInt("total") ?: 0
+        cards.forEachIndexed { index, (area, counts) ->
+            val (a, t) = counts
             val card = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 background = ContextCompat.getDrawable(this@MainActivity, R.drawable.bg_area_card)

@@ -12,8 +12,16 @@
 param(
   [string]$Version = "latest",
   [string]$McpRoot = $(if ($env:FIGMA_CONSOLE_MCP_ROOT) { $env:FIGMA_CONSOLE_MCP_ROOT } else { "D:\ClaudeLocalExperiments\figma-console-mcp-2.0.0" }),
-  [string]$MonitorRoot = $PSScriptRoot | Split-Path -Parent
+  [string]$MonitorRoot = ""
 )
+
+if (-not $MonitorRoot) {
+  if ($PSScriptRoot) {
+    $MonitorRoot = Split-Path -Parent $PSScriptRoot
+  } else {
+    $MonitorRoot = (Get-Location).Path
+  }
+}
 
 $ErrorActionPreference = "Stop"
 

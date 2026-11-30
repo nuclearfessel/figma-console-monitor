@@ -12,8 +12,23 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 
 const { auditLive } = require('../lib/live-audit.js');
-const { profileFromPack, librariesFromPack, dependencyEdges } = require('../lib/ds-profile.js');
-const { publicStatus, liveImplication } = require('../lib/system-status.js');
+const {
+  profileFromPack,
+  librariesFromPack,
+  dependencyEdges,
+  extractTokenVariables,
+} = require('../lib/ds-profile.js');
+const { publicStatus, liveImplication, orderedAreaCards, normalizeLanes } = require('../lib/system-status.js');
+const { loadCheckProfile } = require('../lib/check/load-profile.js');
+const { runCheck } = require('../lib/check/run.js');
+const {
+  listProfiles,
+  resolveProfileIdForFileKey,
+  maybeAutoSwitch,
+  setActiveProfile,
+  getActiveState,
+  activePackPath,
+} = require('../lib/check/registry.js');
 
 let failed = 0;
 function ok(msg) {
@@ -100,6 +115,37 @@ else ok('disk audit ok');
 if (disk.liveDrifts.length !== 0) {
   bad(`disk-only drifts unexpected: ${disk.liveDrifts.map((d) => d.ruleId).join(', ')}`);
 } else ok('disk-only: 0 drifts (healthy fixture)');
+
+// --- MCP 2.5+ library-flagged DTCG tokens must not false-missing against Foundations ---
+{
+  const extracted = extractTokenVariables({
+    $extensions: { 'figma-console-mcp': { mcpVersion: '2.5.1', figmaFileKey: 'found' } },
+    color: {
+      $extensions: { 'figma-console-mcp': { library: true, collectionId: 'libcol', originalName: 'Palette' } },
+      blue: {
+        $type: 'color',
+        $value: '#00f',
+        $extensions: { 'figma-console-mcp': { variableId: 'VariableID:lib:1', collectionId: 'libcol' } },
+      },
+    },
+    local: {
+      $extensions: { 'figma-console-mcp': { collectionId: 'localcol', originalName: 'Local' } },
+      ink: {
+        $type: 'color',
+        $value: '#000',
+        $extensions: { 'figma-console-mcp': { variableId: 'VariableID:local:1', collectionId: 'localcol' } },
+      },
+    },
+  });
+  const libVar = extracted.variables.find((v) => v.variableId === 'VariableID:lib:1');
+  const localVar = extracted.variables.find((v) => v.variableId === 'VariableID:local:1');
+  if (!libVar?.library) bad('MCP 2.5 library-flagged token should set library=true');
+  else ok('extractTokenVariables marks library tokens');
+  if (localVar?.library) bad('local token should not be library-flagged');
+  else ok('extractTokenVariables keeps local tokens local');
+  if (extracted.mcpVersion !== '2.5.1') bad(`expected mcpVersion 2.5.1, got ${extracted.mcpVersion}`);
+  else ok('extractTokenVariables reads mcpVersion');
+}
 
 // --- Multi-upstream arbitrary names ---
 const multi = {
@@ -195,11 +241,67 @@ if (badLegs.length) bad('Libraries drifts missing libraries leg');
 else ok('libraries leg present');
 
 // --- publicStatus wiring ---
+try {
+  const loaded = loadCheckProfile({});
+  if (loaded.profile?.id !== 'simple-ds') bad(`expected simple-ds profile, got ${loaded.profile?.id}`);
+  else ok(`check profile loaded (${loaded.profile.id})`);
+  const checkResult = runCheck({ writePack: true });
+  if (!checkResult.lanes || checkResult.lanes.accessibility == null) {
+    bad('runCheck should emit accessibility lane');
+  } else ok(`runCheck accessibility=${checkResult.lanes.accessibility}`);
+  if (!checkResult.summary?.areaOrder?.includes('Patterns')) {
+    bad('runCheck pack should include Patterns from profile');
+  } else ok('runCheck pack areas follow profile (Patterns)');
+  const profiles = listProfiles();
+  if (!profiles.some((p) => p.id === 'simple-ds')) bad('registry missing simple-ds profile');
+  else ok(`profile registry (${profiles.length})`);
+  const sdsKey = pack.componentsFileKey || pack.foundationsFileKey;
+  const mapped = resolveProfileIdForFileKey(sdsKey);
+  if (mapped !== 'simple-ds') bad(`fileKey ${sdsKey} should map to simple-ds, got ${mapped}`);
+  else ok('fileKey → simple-ds profile map');
+  if (!fs.existsSync(activePackPath('simple-ds'))) {
+    bad('per-profile pack missing at shared/packs/simple-ds/system-status.json');
+  } else ok('per-profile pack written');
+  setActiveProfile('simple-ds', { mode: 'locked' });
+  const locked = maybeAutoSwitch(sdsKey);
+  if (locked.switched) bad('auto-switch should no-op while locked');
+  else ok('locked mode blocks auto-switch');
+  setActiveProfile('simple-ds', { mode: 'auto' });
+  if (getActiveState().mode !== 'auto') bad('failed to restore auto mode');
+  else ok('auto mode restored');
+} catch (err) {
+  bad(`generalized Check! / registry failed: ${err.message}`);
+}
+
 const status = publicStatus(pack, snap);
 if (!status.ok) bad('publicStatus not ok');
 else ok('publicStatus ok');
 if (!Array.isArray(status.liveDrifts)) bad('publicStatus.liveDrifts missing');
 else ok(`publicStatus.liveDrifts (${status.liveDrifts.length})`);
+if (!Array.isArray(status.areas) || !status.areas.length) {
+  bad('publicStatus.areas should list pack areas with surfaces');
+} else ok(`publicStatus.areas (${status.areas.length}: ${status.areas.map((a) => a.name).join(', ')})`);
+if (!status.lanes || status.lanes.accessibility == null) {
+  bad('publicStatus.lanes.accessibility chip missing');
+} else ok(`publicStatus.lanes.accessibility = ${status.lanes.accessibility}`);
+const lanesNorm = normalizeLanes({ lanes: { contracts: 'pass' } }, []);
+if (lanesNorm.accessibility !== 'not-run') {
+  bad(`normalizeLanes should default accessibility to not-run, got ${lanesNorm.accessibility}`);
+} else ok('normalizeLanes defaults accessibility to not-run');
+if (status.areas.some((a) => a.name === 'Forms' || a.name === 'Sections')) {
+  bad('area cards should not invent legacy Forms/Sections when pack uses Patterns/Recipes');
+} else ok('area cards follow pack areas (no legacy Forms/Sections invent)');
+const threeOnly = orderedAreaCards({
+  byArea: {
+    Foundations: { total: 2, agreeCount: 2, driftCount: 0 },
+    Components: { total: 3, agreeCount: 3, driftCount: 0 },
+    Guidelines: { total: 1, agreeCount: 1, driftCount: 0 },
+  },
+  areaOrder: ['Foundations', 'Components', 'Guidelines'],
+});
+if (threeOnly.length !== 3 || threeOnly.map((a) => a.name).join() !== 'Foundations,Components,Guidelines') {
+  bad(`orderedAreaCards should shrink to pack areas, got ${threeOnly.map((a) => a.name).join()}`);
+} else ok('orderedAreaCards shrinks to 3 when pack has 3 areas');
 
 const implIdle = liveImplication(pack, null);
 if (implIdle.level !== 'idle') bad(`expected idle implication, got ${implIdle.level}`);
@@ -212,9 +314,59 @@ const implCompEmpty = liveImplication(pack, {
 if (implCompEmpty.level !== 'watch') {
   bad(`Components with empty selection should be watch, got ${implCompEmpty.level}`);
 } else ok('Components empty selection → library in scope (watch)');
-if (!/contracted Components library is open/i.test(implCompEmpty.summary || '')) {
-  bad('Components empty selection summary should say library is open');
-} else ok('Components empty selection summary wording');
+if (implCompEmpty.title !== 'Components library is open') {
+  bad(`Components empty selection title got "${implCompEmpty.title}"`);
+} else ok('Components empty selection title');
+if (!/contracted Components library/i.test(implCompEmpty.meaning || '')) {
+  bad('Components empty selection meaning should name contracted library');
+} else ok('Components empty selection meaning wording');
+
+const implFoundCover = liveImplication(pack, {
+  activeFile: { fileKey: pack.foundationsFileKey, fileName: 'Simple DS - Foundations', currentPage: 'Cover' },
+  selection: { nodes: [] },
+});
+if (implFoundCover.level !== 'watch') {
+  bad(`Foundations Cover page should be watch, got ${implFoundCover.level}`);
+} else ok('Foundations unmapped page → library in scope (watch)');
+if (implFoundCover.title !== 'Foundations library is open') {
+  bad(`Foundations Cover title got "${implFoundCover.title}"`);
+} else ok('Foundations unmapped page title');
+
+const implFoundColor = liveImplication(pack, {
+  activeFile: { fileKey: pack.foundationsFileKey, fileName: 'Simple DS - Foundations', currentPage: 'Color' },
+  selection: { nodes: [] },
+});
+if (implFoundColor.title !== 'You’re on a tracked surface') {
+  bad(`Foundations Color page title got "${implFoundColor.title}"`);
+} else ok('Foundations Color page → tracked surface');
+if (!/Color/i.test(implFoundColor.where || '')) {
+  bad('Foundations Color where should name Color surface(s)');
+} else ok('Foundations Color where names Color surface(s)');
+
+const implFoundIcons = liveImplication(pack, {
+  activeFile: { fileKey: pack.foundationsFileKey, fileName: 'Simple DS - Foundations', currentPage: 'Icons' },
+  selection: { nodes: [] },
+});
+if (implFoundIcons.title !== 'You’re on a tracked surface') {
+  bad(`Foundations Icons page title got "${implFoundIcons.title}"`);
+} else ok('Foundations Icons page → tracked surface');
+if (!/Iconography/i.test(implFoundIcons.where || '')) {
+  bad('Foundations Icons where should name Iconography');
+} else ok('Foundations Icons where → Iconography');
+if (!/Stroke/i.test(implFoundIcons.where || '')) {
+  ok('Foundations Icons does not pull in Stroke & icon');
+} else bad('Foundations Icons where should not include Stroke & icon');
+
+const implFoundIconSel = liveImplication(pack, {
+  activeFile: { fileKey: pack.foundationsFileKey, fileName: 'Simple DS - Foundations', currentPage: 'Icons' },
+  selection: { nodes: [{ id: '1:2', name: 'arrow-right' }] },
+});
+if (implFoundIconSel.level === 'untracked') {
+  bad('Selecting an icon on Foundations Icons must not be untracked');
+} else ok('Foundations Icons glyph selection stays tracked');
+if (!/Iconography/i.test(implFoundIconSel.where || '')) {
+  bad('Foundations Icons glyph selection where should name Iconography');
+} else ok('Foundations Icons glyph selection → Iconography');
 
 const implCompMiss = liveImplication(pack, {
   activeFile: { fileKey: pack.componentsFileKey, fileName: 'Simple DS - Components' },
@@ -226,6 +378,14 @@ if (implCompMiss.level !== 'untracked') {
 if (!/ScratchFrame/.test(implCompMiss.summary || '')) {
   bad('unmatched selection summary should name the selection');
 } else ok('unmatched Components selection names the node');
+
+const implFoundMiss = liveImplication(pack, {
+  activeFile: { fileKey: pack.foundationsFileKey, fileName: 'Simple DS - Foundations', currentPage: 'Cover' },
+  selection: { nodes: [{ id: '9:9', name: 'ScratchFrame' }] },
+});
+if (implFoundMiss.level !== 'untracked') {
+  bad(`unmatched Foundations selection on unmapped page should be untracked, got ${implFoundMiss.level}`);
+} else ok('unmatched Foundations selection on unmapped page → untracked');
 
 // --- Untracked component still works ---
 const compSnap = {

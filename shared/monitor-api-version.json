@@ -1,3 +1,5 @@
 {
-  "monitorApiVersion": 3
+  "monitorApiVersion": 3,
+  "recommendedConsoleMcp": "2.5.1",
+  "notes": "2.5.1: Desktop Bridge may listen on 127.0.0.1 when ::1 is exhausted; token exports may include library-flagged collections (skip in Foundations local parity)."
 }

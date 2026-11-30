@@ -18,10 +18,17 @@ const {
   matchConnectedFile,
   startForegroundWatcher,
 } = require('./lib/figma-foreground');
+const {
+  maybeAutoSwitch,
+  designSystemInfo,
+  setActiveProfile,
+  getActiveState,
+} = require('./lib/check/registry');
 
 const PORT_START = 9223;
 const PORT_END = 9232;
-const CANDIDATE_HOSTS = ['[::1]', 'localhost', '127.0.0.1'];
+// Prefer IPv4 first — MCP 2.5.1 may fall back to 127.0.0.1 when ::1 is unreachable.
+const CANDIDATE_HOSTS = ['127.0.0.1', 'localhost', '[::1]'];
 const DEFAULT_RELAY_PORT = 9323;
 const MONITOR_API_VERSION = require('./shared/monitor-api-version.json').monitorApiVersion;
 
@@ -37,6 +44,28 @@ let relayToken = null;
 let lastMonitorSnapshot = null;
 let lastFollowedFileKey = null;
 let foregroundWatcher = null;
+let lastDesignSystemProfileId = null;
+
+function notifyDesignSystem(info) {
+  if (panel && !panel.isDestroyed()) {
+    panel.webContents.send('design-system:changed', info);
+  }
+}
+
+/** Auto-switch status pack when Bridge active file belongs to another Check! profile. */
+function considerDesignSystemSwitch(fileKey) {
+  const result = maybeAutoSwitch(fileKey);
+  const state = getActiveState();
+  if (result.switched || state.profileId !== lastDesignSystemProfileId) {
+    lastDesignSystemProfileId = state.profileId;
+    notifyDesignSystem({
+      ...designSystemInfo(),
+      switched: !!result.switched,
+      reason: result.reason || null,
+    });
+  }
+  return result;
+}
 
 function settingsPath() {
   return path.join(app.getPath('userData'), 'relay-settings.json');
@@ -187,6 +216,7 @@ async function followForegroundFigmaFile(title) {
           fileName: match.fileName,
         },
       };
+      considerDesignSystemSwitch(match.fileKey);
     }
   } catch {
     // MCP may be restarting
@@ -389,6 +419,7 @@ async function refreshDiscovery() {
         lastMonitorSnapshot = mon.body;
         if (mon.body.activeFile?.fileKey) {
           lastFollowedFileKey = mon.body.activeFile.fileKey;
+          considerDesignSystemSwitch(mon.body.activeFile.fileKey);
         }
         setTrayState(mon.body.bridgeConnected ? 'green' : 'yellow');
       } else setTrayState('yellow');
@@ -442,9 +473,20 @@ function dismissedStorePath() {
 }
 
 function statusWithDismissals(snapshot) {
-  return publicStatus(loadPack(), snapshot || null, {
+  const fileKey = snapshot?.activeFile?.fileKey || null;
+  if (fileKey) considerDesignSystemSwitch(fileKey);
+  const status = publicStatus(loadPack(), snapshot || null, {
     dismissedUntracked: loadDismissedSet(dismissedStorePath()),
   });
+  const ds = designSystemInfo();
+  return {
+    ...status,
+    designSystem: {
+      mode: ds.mode,
+      activeProfileId: ds.activeProfileId,
+      activeName: ds.activeName,
+    },
+  };
 }
 
 function runDismissUntracked(entries) {
@@ -605,6 +647,31 @@ ipcMain.handle('system-status:list-dismissed', async () => {
 ipcMain.handle('system-status:clear-dismissed', async () => {
   clearDismissed(dismissedStorePath());
   return { ok: true, count: 0, items: [] };
+});
+
+ipcMain.handle('design-system:get', async () => designSystemInfo());
+
+ipcMain.handle('design-system:set', async (_e, payload) => {
+  const mode = payload?.mode === 'locked' ? 'locked' : 'auto';
+  if (mode === 'auto') {
+    const state = getActiveState();
+    if (state.profileId) setActiveProfile(state.profileId, { mode: 'auto' });
+    const fileKey =
+      lastMonitorSnapshot?.activeFile?.fileKey ||
+      payload?.fileKey ||
+      null;
+    if (fileKey) considerDesignSystemSwitch(fileKey);
+    const info = designSystemInfo();
+    notifyDesignSystem({ ...info, switched: true, reason: 'settings-auto' });
+    return info;
+  }
+  const profileId = payload?.profileId;
+  if (!profileId) throw new Error('profileId required when locking design system');
+  setActiveProfile(profileId, { mode: 'locked' });
+  lastDesignSystemProfileId = profileId;
+  const info = designSystemInfo();
+  notifyDesignSystem({ ...info, switched: true, reason: 'settings-lock' });
+  return info;
 });
 
 ipcMain.handle('system-status:fix-live-drifts', async (_e, payload) => {

@@ -25,6 +25,13 @@ contextBridge.exposeInMainWorld('monitorApi', {
   fixLiveDrifts: (payload) => ipcRenderer.invoke('system-status:fix-live-drifts', payload || {}),
   getTheme: () => ipcRenderer.invoke('theme:get'),
   setTheme: (theme) => ipcRenderer.invoke('theme:set', theme),
+  getDesignSystem: () => ipcRenderer.invoke('design-system:get'),
+  setDesignSystem: (payload) => ipcRenderer.invoke('design-system:set', payload || {}),
+  onDesignSystemChanged: (cb) => {
+    const handler = (_e, info) => cb(info);
+    ipcRenderer.on('design-system:changed', handler);
+    return () => ipcRenderer.removeListener('design-system:changed', handler);
+  },
   minimize: () => ipcRenderer.send('window:minimize'),
   quit: () => ipcRenderer.send('window:close'),
 });

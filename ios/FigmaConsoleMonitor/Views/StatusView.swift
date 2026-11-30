@@ -66,14 +66,35 @@ struct SystemStatusContent: View {
                     .buttonStyle(PrimaryButtonStyle())
             }
 
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: 8) {
                 Text(client.systemStatus.impactTitle)
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(Sds.text(scheme))
-                Text(client.systemStatus.impactBody)
-                    .font(.system(size: 13))
-                    .foregroundStyle(Sds.text(scheme))
-                    .lineSpacing(4)
+                if !client.systemStatus.impactWhere.isEmpty {
+                    Text(client.systemStatus.impactWhere)
+                        .font(.system(size: 12))
+                        .foregroundStyle(Sds.muted(scheme))
+                        .lineSpacing(3)
+                }
+                if !client.systemStatus.impactBody.isEmpty {
+                    Text(client.systemStatus.impactBody)
+                        .font(.system(size: 13))
+                        .foregroundStyle(Sds.text(scheme))
+                        .lineSpacing(4)
+                }
+                if !client.systemStatus.impactNext.isEmpty {
+                    Divider().background(Sds.line(scheme))
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("WHAT TO DO")
+                            .font(.system(size: 11, weight: .semibold))
+                            .tracking(0.4)
+                            .foregroundStyle(Sds.muted(scheme))
+                        Text(client.systemStatus.impactNext)
+                            .font(.system(size: 13))
+                            .foregroundStyle(Sds.text(scheme))
+                            .lineSpacing(4)
+                    }
+                }
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 10)
@@ -155,35 +176,31 @@ struct SystemStatusContent: View {
 
     @ViewBuilder
     private func areaGrid(_ areas: [AreaChip]) -> some View {
+        // Order already comes from the status pack (`areas` / areaOrder) — do not re-filter
+        // through a hardcoded Forms/Sections list that drops Patterns/Recipes.
         if !areas.isEmpty {
-            let preferred = ["Foundations", "Components", "Forms", "Sections", "Guidelines"]
-            let ordered = preferred.filter { id in areas.contains(where: { $0.id == id }) }
-                + areas.map(\.id).filter { !preferred.contains($0) }
-            let byId = Dictionary(uniqueKeysWithValues: areas.map { ($0.id, $0) })
             LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
-                ForEach(ordered, id: \.self) { id in
-                    if let area = byId[id] {
-                        let count = area.text
-                            .replacingOccurrences(of: area.id, with: "")
-                            .trimmingCharacters(in: .whitespaces)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(area.id)
-                                .font(.system(size: 11, weight: .medium))
-                                .foregroundStyle(Sds.muted(scheme))
-                            Text(count.isEmpty ? area.text : count)
-                                .font(.system(size: 16, weight: .semibold))
-                                .tracking(-0.32)
-                                .foregroundStyle(Sds.text(scheme))
-                        }
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 8)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(Sds.surface(scheme), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                .stroke(Sds.line(scheme), lineWidth: 1)
-                        )
+                ForEach(areas) { area in
+                    let count = area.text
+                        .replacingOccurrences(of: area.id, with: "")
+                        .trimmingCharacters(in: .whitespaces)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(area.id)
+                            .font(.system(size: 11, weight: .medium))
+                            .foregroundStyle(Sds.muted(scheme))
+                        Text(count.isEmpty ? area.text : count)
+                            .font(.system(size: 16, weight: .semibold))
+                            .tracking(-0.32)
+                            .foregroundStyle(Sds.text(scheme))
                     }
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 8)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Sds.surface(scheme), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 8, style: .continuous)
+                            .stroke(Sds.line(scheme), lineWidth: 1)
+                    )
                 }
             }
         }

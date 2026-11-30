@@ -1,0 +1,135 @@
+{
+  "id": "simple-ds",
+  "name": "Simple DS",
+  "fixture": true,
+  "dsRoot": {
+    "env": ["DS_ROOT", "SIMPLE_DS_ROOT"],
+    "sibling": "simple-ds"
+  },
+  "componentStorybookPrefix": "Components/",
+  "paths": {
+    "contracts": "src/contracts",
+    "components": "src/components",
+    "snapshot": "src/system/system-status.snapshot.json",
+    "figmaResults": ".tmp/figma-system-status.json",
+    "guidelines": "src/guidelines",
+    "tokenCandidates": [
+      "src/styles/generated",
+      "src/styles/tokens",
+      "src/styles"
+    ]
+  },
+  "libraries": [
+    {
+      "id": "foundations",
+      "name": "Foundations",
+      "fileKey": "tb6xrgqtemqZobLxnZw1Dd",
+      "role": "publisher",
+      "dependsOn": []
+    },
+    {
+      "id": "components",
+      "name": "Components",
+      "fileKey": "c4gC14LDU788zhrMOZQk35",
+      "role": "consumer",
+      "dependsOn": ["foundations"]
+    }
+  ],
+  "areaOrder": ["Foundations", "Components", "Patterns", "Recipes", "Guidelines"],
+  "areas": [
+    {
+      "id": "Foundations",
+      "kind": "foundations",
+      "libraryId": "foundations",
+      "surfaces": [
+        { "name": "Color / Primitives", "storybookTitle": "Foundations/Color/Primitives" },
+        { "name": "Color / Semantic", "storybookTitle": "Foundations/Color/Semantic" },
+        { "name": "Iconography", "storybookTitle": "Foundations/Iconography" },
+        { "name": "Radius", "storybookTitle": "Foundations/Radius" },
+        { "name": "Spacing", "storybookTitle": "Foundations/Spacing" },
+        { "name": "Stroke & icon", "storybookTitle": "Foundations/Stroke & icon" },
+        { "name": "Typography", "storybookTitle": "Foundations/Typography" }
+      ]
+    },
+    {
+      "id": "Components",
+      "kind": "contracts",
+      "libraryId": "components"
+    },
+    {
+      "id": "Patterns",
+      "kind": "catalog",
+      "libraryId": "components",
+      "surfaces": [
+        { "name": "Form Register", "nodeId": "197:19742", "storybookTitle": "Patterns/Forms" },
+        { "name": "Form Log In", "nodeId": "197:19740", "storybookTitle": "Patterns/Forms" },
+        { "name": "Form Newsletter", "nodeId": "197:19743", "storybookTitle": "Patterns/Forms" },
+        { "name": "Form Contact", "nodeId": "197:19741", "storybookTitle": "Patterns/Forms" },
+        { "name": "Form Shipping", "nodeId": "197:23153", "storybookTitle": "Patterns/Forms" },
+        { "name": "Form Forgot Password", "nodeId": "197:19744", "storybookTitle": "Patterns/Forms" },
+        { "name": "Hero Basic", "nodeId": "348:15896", "storybookTitle": "Patterns/Heroes" },
+        { "name": "Hero Actions", "nodeId": "348:15901", "storybookTitle": "Patterns/Heroes" },
+        { "name": "Hero Newsletter", "nodeId": "348:15919", "storybookTitle": "Patterns/Heroes" },
+        { "name": "Hero Form", "nodeId": "348:15933", "storybookTitle": "Patterns/Heroes" },
+        { "name": "Hero Image", "nodeId": "348:15970", "storybookTitle": "Patterns/Heroes" },
+        { "name": "Page Newsletter", "nodeId": "348:15133", "storybookTitle": "Patterns/Pages" },
+        { "name": "Page Accordion", "nodeId": "348:13173", "storybookTitle": "Patterns/Pages" },
+        { "name": "Card Grid Icon", "nodeId": "348:13221", "storybookTitle": "Patterns/Card grids" },
+        { "name": "Panel Image Content", "nodeId": "348:13474", "storybookTitle": "Patterns/Panels" },
+        { "name": "Panel Image Content Reverse", "nodeId": "348:15101", "storybookTitle": "Patterns/Panels" },
+        { "name": "Header", "nodeId": "2287:22651", "storybookTitle": "Components/Header" },
+        { "name": "Footer", "nodeId": "321:11357", "storybookTitle": "Components/Footer" }
+      ]
+    },
+    {
+      "id": "Recipes",
+      "kind": "catalog",
+      "libraryId": "components",
+      "surfaces": [
+        { "name": "Register", "nodeId": "197:19742", "storybookTitle": "Recipes/Forms/Register" },
+        { "name": "Log In", "nodeId": "197:19740", "storybookTitle": "Recipes/Forms/Log In" },
+        { "name": "Newsletter", "nodeId": "197:19743", "storybookTitle": "Recipes/Forms/Newsletter" },
+        { "name": "Contact", "nodeId": "197:19741", "storybookTitle": "Recipes/Forms/Contact" },
+        { "name": "Shipping", "nodeId": "197:23153", "storybookTitle": "Recipes/Forms/Shipping" },
+        { "name": "Forgot Password", "nodeId": "197:19744", "storybookTitle": "Recipes/Forms/Forgot Password" },
+        { "name": "Hero Basic", "nodeId": "348:15896", "storybookTitle": "Recipes/Heroes" },
+        { "name": "Hero Actions", "nodeId": "348:15901", "storybookTitle": "Recipes/Heroes" },
+        { "name": "Hero Newsletter", "nodeId": "348:15919", "storybookTitle": "Recipes/Heroes" },
+        { "name": "Hero Form", "nodeId": "348:15933", "storybookTitle": "Recipes/Heroes" },
+        { "name": "Hero Image", "nodeId": "348:15970", "storybookTitle": "Recipes/Heroes" },
+        { "name": "Page Newsletter", "nodeId": "348:15133", "storybookTitle": "Recipes/Pages" },
+        { "name": "Page Accordion", "nodeId": "348:13173", "storybookTitle": "Recipes/Pages" },
+        { "name": "Card Grid Icon", "nodeId": "348:13221", "storybookTitle": "Recipes/Card grids" },
+        { "name": "Panel Image Content", "nodeId": "348:13474", "storybookTitle": "Recipes/Panels" },
+        { "name": "Panel Image Content Reverse", "nodeId": "348:15101", "storybookTitle": "Recipes/Panels" },
+        { "name": "Header chrome", "nodeId": "2287:22651", "storybookTitle": "Recipes/Chrome" },
+        { "name": "Footer chrome", "nodeId": "321:11357", "storybookTitle": "Recipes/Chrome" }
+      ]
+    },
+    {
+      "id": "Guidelines",
+      "kind": "guidelines",
+      "surfaces": [
+        { "name": "Naming", "storybookTitle": "Guidelines/Naming" },
+        { "name": "Spacing and rhythm", "storybookTitle": "Guidelines/Spacing and rhythm" },
+        { "name": "Writing style", "storybookTitle": "Guidelines/Writing style" },
+        { "name": "Composition", "storybookTitle": "Guidelines/Composition" }
+      ]
+    }
+  ],
+  "lanes": {
+    "contracts": { "enabled": true },
+    "lintTokens": { "enabled": true },
+    "docs": { "enabled": true },
+    "storybookLinks": { "enabled": true },
+    "interactions": {
+      "enabled": true,
+      "optional": true,
+      "command": "npm run check:interactions",
+      "skipByDefault": true
+    },
+    "accessibility": { "enabled": true },
+    "figma": { "enabled": true }
+  },
+  "purpose": "Catch drift between Figma design and code/Storybook/docs — same gate vocabulary as Check!. Fixture pack sourced from the Simple DS test repo."
+}

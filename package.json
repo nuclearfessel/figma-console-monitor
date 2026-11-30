@@ -13,8 +13,9 @@
     "pack:android": "powershell -ExecutionPolicy Bypass -File scripts/pack-android.ps1",
     "update-local": "powershell -ExecutionPolicy Bypass -File scripts/update-local-clients.ps1",
     "apply-monitor-api": "node scripts/apply-monitor-api.mjs --build",
+    "check": "node scripts/check.mjs",
     "sync-system-status": "node scripts/sync-simple-ds-status.mjs",
-    "update-mcp": "powershell -ExecutionPolicy Bypass -File scripts/update-mcp.ps1"
+    "update-mcp": "powershell -ExecutionPolicy Bypass -File scripts/update-mcp.ps1 -Version 2.5.1"
   },
   "author": "Fes",
   "license": "MIT",

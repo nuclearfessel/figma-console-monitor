@@ -243,11 +243,25 @@
     const impl = status.implication || {};
     const checked = status.checkedAt ? new Date(status.checkedAt).toLocaleString() : '—';
     const lanes = Object.entries(status.lanes || {})
-      .map(([k, v]) => `<span class="chip ${v === 'pass' ? 'agree' : 'drift'}">${escapeHtml(k)}: ${escapeHtml(v)}</span>`)
+      .map(([k, v]) => {
+        const val = String(v || '').toLowerCase();
+        const tone = val === 'pass' ? 'agree' : val === 'fail' ? 'drift' : 'warn';
+        return `<span class="chip ${tone}">${escapeHtml(k)}: ${escapeHtml(v)}</span>`;
+      })
       .join('');
-    const areas = Object.entries(s.byArea || {})
-      .map(([name, stats]) =>
-        `<li><span class="name">${escapeHtml(name)}</span><span class="count">${stats.agreeCount}/${stats.total}</span></li>`
+    const areaCards = Array.isArray(status.areas) && status.areas.length
+      ? status.areas
+      : Object.entries(s.byArea || {})
+          .filter(([, stats]) => (stats?.total || 0) > 0)
+          .map(([name, stats]) => ({
+            name,
+            agreeCount: stats.agreeCount || 0,
+            total: stats.total || 0,
+          }));
+    const areas = areaCards
+      .map(
+        (card) =>
+          `<li><span class="name">${escapeHtml(card.name)}</span><span class="count">${card.agreeCount}/${card.total}</span></li>`
       )
       .join('');
     const drifts = (s.drifts || status.drifts || [])
@@ -341,15 +355,30 @@
     const liveLabel = liveItems.length
       ? 'Live drift (libraries · design · code · Storybook · docs)'
       : 'No live drift right now.';
+    const impactWhere = impl.where
+      ? `<div class="where">${escapeHtml(impl.where)}</div>`
+      : '';
+    const impactMeaning = impl.meaning
+      ? `<div class="meaning">${escapeHtml(impl.meaning)}</div>`
+      : (!impl.where && !impl.next && impl.summary
+        ? `<div class="meaning">${escapeHtml(impl.summary)}</div>`
+        : '');
+    const impactNext = impl.next
+      ? `<div class="next"><span class="next-label">What to do</span>${escapeHtml(impl.next)}</div>`
+      : '';
+    const dsName = status.designSystem?.activeName || status.checkProfile || '';
+    const dsMeta = dsName ? ` · ${escapeHtml(dsName)}` : '';
     systemStatusEl.innerHTML =
       `<div class="impact ${escapeAttr(impl.level || '')}">` +
         `<div class="title">${escapeHtml(impl.title || 'System Status')}</div>` +
-        `<div>${escapeHtml(impl.summary || '')}</div>` +
+        impactWhere +
+        impactMeaning +
+        impactNext +
       `</div>` +
       `<div><strong>${s.agreeCount || 0} of ${s.total || 0}</strong> surfaces agree` +
         `${s.driftCount ? ` · ${s.driftCount} with drift` : ''}` +
         `${s.notCheckedCount ? ` · some checks not checked` : ''}` +
-        ` · last Check ${escapeHtml(checked)}${escapeHtml(liveMeta)}</div>` +
+        ` · last Check ${escapeHtml(checked)}${escapeHtml(liveMeta)}${dsMeta}</div>` +
       `<div class="chips">${lanes}</div>` +
       `<ul class="area-grid">${areas}</ul>` +
       (liveItems.length
@@ -685,7 +714,77 @@
     }
   }
 
-  document.getElementById('btn-settings')?.addEventListener('click', openSettings);
+  const dsAutoEl = document.getElementById('ds-auto');
+  const dsSelectEl = document.getElementById('ds-profile-select');
+  const dsMetaEl = document.getElementById('ds-profile-meta');
+
+  function renderDesignSystemSettings(info) {
+    if (!info || !dsSelectEl) return;
+    const profiles = info.profiles || [];
+    dsSelectEl.innerHTML = profiles
+      .map(
+        (p) =>
+          `<option value="${escapeAttr(p.id)}"${p.id === info.activeProfileId ? ' selected' : ''}>${escapeHtml(p.name)}</option>`
+      )
+      .join('');
+    const auto = info.mode !== 'locked';
+    if (dsAutoEl) dsAutoEl.checked = auto;
+    dsSelectEl.disabled = auto;
+    if (dsMetaEl) {
+      dsMetaEl.textContent = auto
+        ? `Following Figma · ${info.activeName || info.activeProfileId || '—'}`
+        : `Locked · ${info.activeName || info.activeProfileId || '—'}`;
+    }
+  }
+
+  async function refreshDesignSystemSettings() {
+    try {
+      const info = await window.monitorApi.getDesignSystem();
+      renderDesignSystemSettings(info);
+    } catch {
+      // ignore
+    }
+  }
+
+  dsAutoEl?.addEventListener('change', async () => {
+    try {
+      if (dsAutoEl.checked) {
+        const info = await window.monitorApi.setDesignSystem({ mode: 'auto' });
+        renderDesignSystemSettings(info);
+      } else {
+        const profileId = dsSelectEl?.value;
+        const info = await window.monitorApi.setDesignSystem({ mode: 'locked', profileId });
+        renderDesignSystemSettings(info);
+      }
+      await refreshSystemStatus(lastSnapshot);
+    } catch (err) {
+      showToast(String(err.message || err));
+    }
+  });
+
+  dsSelectEl?.addEventListener('change', async () => {
+    if (dsAutoEl?.checked) return;
+    try {
+      const info = await window.monitorApi.setDesignSystem({
+        mode: 'locked',
+        profileId: dsSelectEl.value,
+      });
+      renderDesignSystemSettings(info);
+      await refreshSystemStatus(lastSnapshot);
+    } catch (err) {
+      showToast(String(err.message || err));
+    }
+  });
+
+  window.monitorApi.onDesignSystemChanged?.(async (info) => {
+    renderDesignSystemSettings(info);
+    await refreshSystemStatus(lastSnapshot);
+  });
+
+  document.getElementById('btn-settings')?.addEventListener('click', () => {
+    openSettings();
+    refreshDesignSystemSettings();
+  });
   document.getElementById('btn-settings-close')?.addEventListener('click', closeSettings);
   settingsScrim?.addEventListener('click', closeSettings);
   window.addEventListener('keydown', (e) => {
@@ -719,6 +818,7 @@
     const ep = await window.monitorApi.getEndpoint();
     startForEndpoint(ep);
     renderRelay(await window.monitorApi.getRelayInfo());
+    await refreshDesignSystemSettings();
     refreshSystemStatus(null);
   })();
 })();

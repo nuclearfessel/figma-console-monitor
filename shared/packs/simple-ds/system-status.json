@@ -1,0 +1,2467 @@
+{
+  "generatedAt": "2026-11-30T20:19:56.280Z",
+  "checkedAt": "2026-11-30T20:19:56.257Z",
+  "source": "D:\\ClaudeLocalExperiments\\simple-ds",
+  "checkProfile": "simple-ds",
+  "foundationsFileKey": "tb6xrgqtemqZobLxnZw1Dd",
+  "componentsFileKey": "c4gC14LDU788zhrMOZQk35",
+  "libraries": [
+    {
+      "id": "foundations",
+      "name": "Foundations",
+      "fileKey": "tb6xrgqtemqZobLxnZw1Dd",
+      "role": "publisher",
+      "dependsOn": []
+    },
+    {
+      "id": "components",
+      "name": "Components",
+      "fileKey": "c4gC14LDU788zhrMOZQk35",
+      "role": "consumer",
+      "dependsOn": [
+        "foundations"
+      ]
+    }
+  ],
+  "lanes": {
+    "contracts": "pass",
+    "lintTokens": "pass",
+    "docs": "pass",
+    "storybookLinks": "pass",
+    "interactions": "pass",
+    "accessibility": "pass",
+    "figma": "pass"
+  },
+  "summary": {
+    "total": 79,
+    "agreeCount": 79,
+    "driftCount": 0,
+    "notMirroredCount": 0,
+    "notCheckedCount": 0,
+    "byArea": {
+      "Foundations": {
+        "total": 7,
+        "agreeCount": 7,
+        "driftCount": 0,
+        "notCheckedCount": 0
+      },
+      "Components": {
+        "total": 32,
+        "agreeCount": 32,
+        "driftCount": 0,
+        "notCheckedCount": 0
+      },
+      "Patterns": {
+        "total": 18,
+        "agreeCount": 18,
+        "driftCount": 0,
+        "notCheckedCount": 0
+      },
+      "Recipes": {
+        "total": 18,
+        "agreeCount": 18,
+        "driftCount": 0,
+        "notCheckedCount": 0
+      },
+      "Guidelines": {
+        "total": 4,
+        "agreeCount": 4,
+        "driftCount": 0,
+        "notCheckedCount": 0
+      }
+    },
+    "areaOrder": [
+      "Foundations",
+      "Components",
+      "Patterns",
+      "Recipes",
+      "Guidelines"
+    ],
+    "drifts": []
+  },
+  "surfaces": [
+    {
+      "area": "Foundations",
+      "name": "Color / Primitives",
+      "storybookTitle": "Foundations/Color/Primitives",
+      "fileKey": "tb6xrgqtemqZobLxnZw1Dd",
+      "nodeId": null,
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "generated-tokens",
+          "label": "Generated tokens",
+          "status": "Agree",
+          "detail": "check:lint-tokens passed · 2026-11-30T20:19:56.253Z"
+        },
+        {
+          "id": "live-parity",
+          "label": "Live Figma parity",
+          "status": "Agree",
+          "detail": "figma_audit_design_system 89/100 overall; gated lanes Naming 94, Token Architecture 99, Consistency 99. Deferred (tokens-only file): Component Metadata category-organization, Accessibility state variants, Coverage core-component presence."
+        }
+      ]
+    },
+    {
+      "area": "Foundations",
+      "name": "Color / Semantic",
+      "storybookTitle": "Foundations/Color/Semantic",
+      "fileKey": "tb6xrgqtemqZobLxnZw1Dd",
+      "nodeId": null,
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "generated-tokens",
+          "label": "Generated tokens",
+          "status": "Agree",
+          "detail": "check:lint-tokens passed · 2026-11-30T20:19:56.253Z"
+        },
+        {
+          "id": "live-parity",
+          "label": "Live Figma parity",
+          "status": "Agree",
+          "detail": "figma_audit_design_system 89/100 overall; gated lanes Naming 94, Token Architecture 99, Consistency 99. Deferred (tokens-only file): Component Metadata category-organization, Accessibility state variants, Coverage core-component presence."
+        }
+      ]
+    },
+    {
+      "area": "Foundations",
+      "name": "Iconography",
+      "storybookTitle": "Foundations/Iconography",
+      "fileKey": "tb6xrgqtemqZobLxnZw1Dd",
+      "nodeId": null,
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "generated-tokens",
+          "label": "Generated tokens",
+          "status": "Agree",
+          "detail": "check:lint-tokens passed · 2026-11-30T20:19:56.253Z"
+        },
+        {
+          "id": "live-parity",
+          "label": "Live Figma parity",
+          "status": "Agree",
+          "detail": "figma_audit_design_system 89/100 overall; gated lanes Naming 94, Token Architecture 99, Consistency 99. Deferred (tokens-only file): Component Metadata category-organization, Accessibility state variants, Coverage core-component presence."
+        }
+      ]
+    },
+    {
+      "area": "Foundations",
+      "name": "Radius",
+      "storybookTitle": "Foundations/Radius",
+      "fileKey": "tb6xrgqtemqZobLxnZw1Dd",
+      "nodeId": null,
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "generated-tokens",
+          "label": "Generated tokens",
+          "status": "Agree",
+          "detail": "check:lint-tokens passed · 2026-11-30T20:19:56.253Z"
+        },
+        {
+          "id": "live-parity",
+          "label": "Live Figma parity",
+          "status": "Agree",
+          "detail": "figma_audit_design_system 89/100 overall; gated lanes Naming 94, Token Architecture 99, Consistency 99. Deferred (tokens-only file): Component Metadata category-organization, Accessibility state variants, Coverage core-component presence."
+        }
+      ]
+    },
+    {
+      "area": "Foundations",
+      "name": "Spacing",
+      "storybookTitle": "Foundations/Spacing",
+      "fileKey": "tb6xrgqtemqZobLxnZw1Dd",
+      "nodeId": null,
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "generated-tokens",
+          "label": "Generated tokens",
+          "status": "Agree",
+          "detail": "check:lint-tokens passed · 2026-11-30T20:19:56.253Z"
+        },
+        {
+          "id": "live-parity",
+          "label": "Live Figma parity",
+          "status": "Agree",
+          "detail": "figma_audit_design_system 89/100 overall; gated lanes Naming 94, Token Architecture 99, Consistency 99. Deferred (tokens-only file): Component Metadata category-organization, Accessibility state variants, Coverage core-component presence."
+        }
+      ]
+    },
+    {
+      "area": "Foundations",
+      "name": "Stroke & icon",
+      "storybookTitle": "Foundations/Stroke & icon",
+      "fileKey": "tb6xrgqtemqZobLxnZw1Dd",
+      "nodeId": null,
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "generated-tokens",
+          "label": "Generated tokens",
+          "status": "Agree",
+          "detail": "check:lint-tokens passed · 2026-11-30T20:19:56.253Z"
+        },
+        {
+          "id": "live-parity",
+          "label": "Live Figma parity",
+          "status": "Agree",
+          "detail": "figma_audit_design_system 89/100 overall; gated lanes Naming 94, Token Architecture 99, Consistency 99. Deferred (tokens-only file): Component Metadata category-organization, Accessibility state variants, Coverage core-component presence."
+        }
+      ]
+    },
+    {
+      "area": "Foundations",
+      "name": "Typography",
+      "storybookTitle": "Foundations/Typography",
+      "fileKey": "tb6xrgqtemqZobLxnZw1Dd",
+      "nodeId": null,
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "generated-tokens",
+          "label": "Generated tokens",
+          "status": "Agree",
+          "detail": "check:lint-tokens passed · 2026-11-30T20:19:56.253Z"
+        },
+        {
+          "id": "live-parity",
+          "label": "Live Figma parity",
+          "status": "Agree",
+          "detail": "figma_audit_design_system 89/100 overall; gated lanes Naming 94, Token Architecture 99, Consistency 99. Deferred (tokens-only file): Component Metadata category-organization, Accessibility state variants, Coverage core-component presence."
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "Accordion",
+      "storybookTitle": "Components/Accordion",
+      "fileKey": "c4gC14LDU788zhrMOZQk35",
+      "nodeId": "7753:4779",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "REST OK · 7753:4779"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Components/Accordion · check:storybook-links pass"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "Button",
+      "storybookTitle": "Components/Button",
+      "fileKey": "c4gC14LDU788zhrMOZQk35",
+      "nodeId": "4185:3778",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "Lint 0 · axes variant/State/size"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Components/Button · check:storybook-links pass"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "ButtonDanger",
+      "storybookTitle": "Components/ButtonDanger",
+      "fileKey": "c4gC14LDU788zhrMOZQk35",
+      "nodeId": "185:852",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "REST OK"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Components/ButtonDanger · check:storybook-links pass"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "ButtonGroup",
+      "storybookTitle": "Components/ButtonGroup",
+      "fileKey": "c4gC14LDU788zhrMOZQk35",
+      "nodeId": "2072:9432",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "REST OK"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Components/ButtonGroup · check:storybook-links pass"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "Card",
+      "storybookTitle": "Components/Card",
+      "fileKey": "c4gC14LDU788zhrMOZQk35",
+      "nodeId": "2142:11380",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "REST OK"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Components/Card · check:storybook-links pass"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "CheckboxField",
+      "storybookTitle": "Components/CheckboxField",
+      "fileKey": "c4gC14LDU788zhrMOZQk35",
+      "nodeId": "9762:1441",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "REST OK"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Components/CheckboxField · check:storybook-links pass"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "DateInputField",
+      "storybookTitle": "Components/DateInputField",
+      "fileKey": "c4gC14LDU788zhrMOZQk35",
+      "nodeId": "4302:7505",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "REST OK"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Components/DateInputField · check:storybook-links pass"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "DatePickerField",
+      "storybookTitle": "Components/DatePickerField",
+      "fileKey": "c4gC14LDU788zhrMOZQk35",
+      "nodeId": "4300:6892",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "REST OK"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Components/DatePickerField · check:storybook-links pass"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "Dialog",
+      "storybookTitle": "Components/Dialog",
+      "fileKey": "c4gC14LDU788zhrMOZQk35",
+      "nodeId": "192:31534",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "REST OK"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Components/Dialog · check:storybook-links pass"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "Flex",
+      "storybookTitle": "Components/Flex",
+      "fileKey": "c4gC14LDU788zhrMOZQk35",
+      "nodeId": "3051:11887",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "REST OK"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Components/Flex · check:storybook-links pass"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "FlexItem",
+      "storybookTitle": "Components/FlexItem",
+      "fileKey": "c4gC14LDU788zhrMOZQk35",
+      "nodeId": "3051:11890",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "REST OK"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Components/FlexItem · check:storybook-links pass"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "Footer",
+      "storybookTitle": "Components/Footer",
+      "fileKey": "c4gC14LDU788zhrMOZQk35",
+      "nodeId": "7717:4142",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "REST OK · Desktop variant"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Components/Footer · check:storybook-links pass"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "Header",
+      "storybookTitle": "Components/Header",
+      "fileKey": "c4gC14LDU788zhrMOZQk35",
+      "nodeId": "7717:3642",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "REST OK · Desktop Default"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Components/Header · check:storybook-links pass"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "IconButton",
+      "storybookTitle": "Components/IconButton",
+      "fileKey": "c4gC14LDU788zhrMOZQk35",
+      "nodeId": "11:11508",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "REST OK"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Components/IconButton · check:storybook-links pass"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "Icons",
+      "storybookTitle": "Components/Icons",
+      "fileKey": "c4gC14LDU788zhrMOZQk35",
+      "nodeId": "3051:11902",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "REST OK"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Components/Icons · check:storybook-links pass"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "Image",
+      "storybookTitle": "Components/Image",
+      "fileKey": "c4gC14LDU788zhrMOZQk35",
+      "nodeId": "3051:11901",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "Lint 0"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Components/Image · check:storybook-links pass"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "InputField",
+      "storybookTitle": "Components/InputField",
+      "fileKey": "c4gC14LDU788zhrMOZQk35",
+      "nodeId": "2136:2263",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "Lint 0"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Components/InputField · check:storybook-links pass"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "Menu",
+      "storybookTitle": "Components/Menu",
+      "fileKey": "c4gC14LDU788zhrMOZQk35",
+      "nodeId": "9762:720",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "REST OK"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Components/Menu · check:storybook-links pass"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "MenuItem",
+      "storybookTitle": "Components/MenuItem",
+      "fileKey": "c4gC14LDU788zhrMOZQk35",
+      "nodeId": "9762:743",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "REST OK"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Components/MenuItem · check:storybook-links pass"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "Navigation",
+      "storybookTitle": "Components/Navigation",
+      "fileKey": "c4gC14LDU788zhrMOZQk35",
+      "nodeId": "2194:14984",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "REST OK"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Components/Navigation · check:storybook-links pass"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "Notification",
+      "storybookTitle": "Components/Notification",
+      "fileKey": "c4gC14LDU788zhrMOZQk35",
+      "nodeId": "124:8256",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "REST OK"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Components/Notification · check:storybook-links pass"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "Pagination",
+      "storybookTitle": "Components/Pagination",
+      "fileKey": "c4gC14LDU788zhrMOZQk35",
+      "nodeId": "9762:899",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "REST OK"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Components/Pagination · check:storybook-links pass"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "RadioField",
+      "storybookTitle": "Components/RadioField",
+      "fileKey": "c4gC14LDU788zhrMOZQk35",
+      "nodeId": "9762:1412",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "REST OK"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Components/RadioField · check:storybook-links pass"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "Search",
+      "storybookTitle": "Components/Search",
+      "fileKey": "c4gC14LDU788zhrMOZQk35",
+      "nodeId": "2236:14989",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "REST OK"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Components/Search · check:storybook-links pass"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "SelectField",
+      "storybookTitle": "Components/SelectField",
+      "fileKey": "c4gC14LDU788zhrMOZQk35",
+      "nodeId": "2136:2336",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "REST OK"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Components/SelectField · check:storybook-links pass"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "SliderField",
+      "storybookTitle": "Components/SliderField",
+      "fileKey": "c4gC14LDU788zhrMOZQk35",
+      "nodeId": "589:17676",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "REST OK"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Components/SliderField · check:storybook-links pass"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "SwitchField",
+      "storybookTitle": "Components/SwitchField",
+      "fileKey": "c4gC14LDU788zhrMOZQk35",
+      "nodeId": "9762:1902",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "REST OK"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Components/SwitchField · check:storybook-links pass"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "Tabs",
+      "storybookTitle": "Components/Tabs",
+      "fileKey": "c4gC14LDU788zhrMOZQk35",
+      "nodeId": "3729:13362",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "REST OK"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Components/Tabs · check:storybook-links pass"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "Tag",
+      "storybookTitle": "Components/Tag",
+      "fileKey": "c4gC14LDU788zhrMOZQk35",
+      "nodeId": "56:8830",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "REST OK"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Components/Tag · check:storybook-links pass"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "TextareaField",
+      "storybookTitle": "Components/TextareaField",
+      "fileKey": "c4gC14LDU788zhrMOZQk35",
+      "nodeId": "9762:3088",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "REST OK"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Components/TextareaField · check:storybook-links pass"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "TextLink",
+      "storybookTitle": "Components/TextLink",
+      "fileKey": "c4gC14LDU788zhrMOZQk35",
+      "nodeId": "2087:8483",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "REST OK"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Components/TextLink · check:storybook-links pass"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "Tooltip",
+      "storybookTitle": "Components/Tooltip",
+      "fileKey": "c4gC14LDU788zhrMOZQk35",
+      "nodeId": "315:32700",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "REST OK"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Components/Tooltip · check:storybook-links pass"
+        }
+      ]
+    },
+    {
+      "area": "Patterns",
+      "name": "Form Register",
+      "storybookTitle": "Patterns/Forms",
+      "fileKey": "c4gC14LDU788zhrMOZQk35",
+      "nodeId": "197:19742",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "197:19742"
+        },
+        {
+          "id": "pattern-code",
+          "label": "Pattern code",
+          "status": "Agree"
+        },
+        {
+          "id": "storybook-story",
+          "label": "Storybook story",
+          "status": "Agree",
+          "detail": "Patterns/Forms"
+        },
+        {
+          "id": "composition-parity",
+          "label": "Composition parity",
+          "status": "Agree",
+          "detail": "Lint Patterns 3069:4685: 0 findings (1943 nodes). Library parity 32/32 contracts in sync; Patterns masters expected figmaOnly. Storybook Examples section removed this session (Figma Examples page unchanged)."
+        }
+      ]
+    },
+    {
+      "area": "Patterns",
+      "name": "Form Log In",
+      "storybookTitle": "Patterns/Forms",
+      "fileKey": "c4gC14LDU788zhrMOZQk35",
+      "nodeId": "197:19740",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "197:19740"
+        },
+        {
+          "id": "pattern-code",
+          "label": "Pattern code",
+          "status": "Agree"
+        },
+        {
+          "id": "storybook-story",
+          "label": "Storybook story",
+          "status": "Agree",
+          "detail": "Patterns/Forms"
+        },
+        {
+          "id": "composition-parity",
+          "label": "Composition parity",
+          "status": "Agree",
+          "detail": "Lint Patterns 3069:4685: 0 findings (1943 nodes). Library parity 32/32 contracts in sync; Patterns masters expected figmaOnly. Storybook Examples section removed this session (Figma Examples page unchanged)."
+        }
+      ]
+    },
+    {
+      "area": "Patterns",
+      "name": "Form Newsletter",
+      "storybookTitle": "Patterns/Forms",
+      "fileKey": "c4gC14LDU788zhrMOZQk35",
+      "nodeId": "197:19743",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "197:19743"
+        },
+        {
+          "id": "pattern-code",
+          "label": "Pattern code",
+          "status": "Agree"
+        },
+        {
+          "id": "storybook-story",
+          "label": "Storybook story",
+          "status": "Agree",
+          "detail": "Patterns/Forms"
+        },
+        {
+          "id": "composition-parity",
+          "label": "Composition parity",
+          "status": "Agree",
+          "detail": "Lint Patterns 3069:4685: 0 findings (1943 nodes). Library parity 32/32 contracts in sync; Patterns masters expected figmaOnly. Storybook Examples section removed this session (Figma Examples page unchanged)."
+        }
+      ]
+    },
+    {
+      "area": "Patterns",
+      "name": "Form Contact",
+      "storybookTitle": "Patterns/Forms",
+      "fileKey": "c4gC14LDU788zhrMOZQk35",
+      "nodeId": "197:19741",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "197:19741"
+        },
+        {
+          "id": "pattern-code",
+          "label": "Pattern code",
+          "status": "Agree"
+        },
+        {
+          "id": "storybook-story",
+          "label": "Storybook story",
+          "status": "Agree",
+          "detail": "Patterns/Forms"
+        },
+        {
+          "id": "composition-parity",
+          "label": "Composition parity",
+          "status": "Agree",
+          "detail": "Lint Patterns 3069:4685: 0 findings (1943 nodes). Library parity 32/32 contracts in sync; Patterns masters expected figmaOnly. Storybook Examples section removed this session (Figma Examples page unchanged)."
+        }
+      ]
+    },
+    {
+      "area": "Patterns",
+      "name": "Form Shipping",
+      "storybookTitle": "Patterns/Forms",
+      "fileKey": "c4gC14LDU788zhrMOZQk35",
+      "nodeId": "197:23153",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "197:23153"
+        },
+        {
+          "id": "pattern-code",
+          "label": "Pattern code",
+          "status": "Agree"
+        },
+        {
+          "id": "storybook-story",
+          "label": "Storybook story",
+          "status": "Agree",
+          "detail": "Patterns/Forms"
+        },
+        {
+          "id": "composition-parity",
+          "label": "Composition parity",
+          "status": "Agree",
+          "detail": "Lint Patterns 3069:4685: 0 findings (1943 nodes). Library parity 32/32 contracts in sync; Patterns masters expected figmaOnly. Storybook Examples section removed this session (Figma Examples page unchanged)."
+        }
+      ]
+    },
+    {
+      "area": "Patterns",
+      "name": "Form Forgot Password",
+      "storybookTitle": "Patterns/Forms",
+      "fileKey": "c4gC14LDU788zhrMOZQk35",
+      "nodeId": "197:19744",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "197:19744"
+        },
+        {
+          "id": "pattern-code",
+          "label": "Pattern code",
+          "status": "Agree"
+        },
+        {
+          "id": "storybook-story",
+          "label": "Storybook story",
+          "status": "Agree",
+          "detail": "Patterns/Forms"
+        },
+        {
+          "id": "composition-parity",
+          "label": "Composition parity",
+          "status": "Agree",
+          "detail": "Lint Patterns 3069:4685: 0 findings (1943 nodes). Library parity 32/32 contracts in sync; Patterns masters expected figmaOnly. Storybook Examples section removed this session (Figma Examples page unchanged)."
+        }
+      ]
+    },
+    {
+      "area": "Patterns",
+      "name": "Hero Basic",
+      "storybookTitle": "Patterns/Heroes",
+      "fileKey": "c4gC14LDU788zhrMOZQk35",
+      "nodeId": "348:15896",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "348:15896"
+        },
+        {
+          "id": "pattern-code",
+          "label": "Pattern code",
+          "status": "Agree"
+        },
+        {
+          "id": "storybook-story",
+          "label": "Storybook story",
+          "status": "Agree",
+          "detail": "Patterns/Heroes"
+        },
+        {
+          "id": "composition-parity",
+          "label": "Composition parity",
+          "status": "Agree",
+          "detail": "Lint Patterns 3069:4685: 0 findings (1943 nodes). Library parity 32/32 contracts in sync; Patterns masters expected figmaOnly. Storybook Examples section removed this session (Figma Examples page unchanged)."
+        }
+      ]
+    },
+    {
+      "area": "Patterns",
+      "name": "Hero Actions",
+      "storybookTitle": "Patterns/Heroes",
+      "fileKey": "c4gC14LDU788zhrMOZQk35",
+      "nodeId": "348:15901",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "348:15901"
+        },
+        {
+          "id": "pattern-code",
+          "label": "Pattern code",
+          "status": "Agree"
+        },
+        {
+          "id": "storybook-story",
+          "label": "Storybook story",
+          "status": "Agree",
+          "detail": "Patterns/Heroes"
+        },
+        {
+          "id": "composition-parity",
+          "label": "Composition parity",
+          "status": "Agree",
+          "detail": "Lint Patterns 3069:4685: 0 findings (1943 nodes). Library parity 32/32 contracts in sync; Patterns masters expected figmaOnly. Storybook Examples section removed this session (Figma Examples page unchanged)."
+        }
+      ]
+    },
+    {
+      "area": "Patterns",
+      "name": "Hero Newsletter",
+      "storybookTitle": "Patterns/Heroes",
+      "fileKey": "c4gC14LDU788zhrMOZQk35",
+      "nodeId": "348:15919",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "348:15919"
+        },
+        {
+          "id": "pattern-code",
+          "label": "Pattern code",
+          "status": "Agree"
+        },
+        {
+          "id": "storybook-story",
+          "label": "Storybook story",
+          "status": "Agree",
+          "detail": "Patterns/Heroes"
+        },
+        {
+          "id": "composition-parity",
+          "label": "Composition parity",
+          "status": "Agree",
+          "detail": "Lint Patterns 3069:4685: 0 findings (1943 nodes). Library parity 32/32 contracts in sync; Patterns masters expected figmaOnly. Storybook Examples section removed this session (Figma Examples page unchanged)."
+        }
+      ]
+    },
+    {
+      "area": "Patterns",
+      "name": "Hero Form",
+      "storybookTitle": "Patterns/Heroes",
+      "fileKey": "c4gC14LDU788zhrMOZQk35",
+      "nodeId": "348:15933",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "348:15933"
+        },
+        {
+          "id": "pattern-code",
+          "label": "Pattern code",
+          "status": "Agree"
+        },
+        {
+          "id": "storybook-story",
+          "label": "Storybook story",
+          "status": "Agree",
+          "detail": "Patterns/Heroes"
+        },
+        {
+          "id": "composition-parity",
+          "label": "Composition parity",
+          "status": "Agree",
+          "detail": "Lint Patterns 3069:4685: 0 findings (1943 nodes). Library parity 32/32 contracts in sync; Patterns masters expected figmaOnly. Storybook Examples section removed this session (Figma Examples page unchanged)."
+        }
+      ]
+    },
+    {
+      "area": "Patterns",
+      "name": "Hero Image",
+      "storybookTitle": "Patterns/Heroes",
+      "fileKey": "c4gC14LDU788zhrMOZQk35",
+      "nodeId": "348:15970",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "348:15970"
+        },
+        {
+          "id": "pattern-code",
+          "label": "Pattern code",
+          "status": "Agree"
+        },
+        {
+          "id": "storybook-story",
+          "label": "Storybook story",
+          "status": "Agree",
+          "detail": "Patterns/Heroes"
+        },
+        {
+          "id": "composition-parity",
+          "label": "Composition parity",
+          "status": "Agree",
+          "detail": "Lint Patterns 3069:4685: 0 findings (1943 nodes). Library parity 32/32 contracts in sync; Patterns masters expected figmaOnly. Storybook Examples section removed this session (Figma Examples page unchanged)."
+        }
+      ]
+    },
+    {
+      "area": "Patterns",
+      "name": "Page Newsletter",
+      "storybookTitle": "Patterns/Pages",
+      "fileKey": "c4gC14LDU788zhrMOZQk35",
+      "nodeId": "348:15133",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "348:15133"
+        },
+        {
+          "id": "pattern-code",
+          "label": "Pattern code",
+          "status": "Agree"
+        },
+        {
+          "id": "storybook-story",
+          "label": "Storybook story",
+          "status": "Agree",
+          "detail": "Patterns/Pages"
+        },
+        {
+          "id": "composition-parity",
+          "label": "Composition parity",
+          "status": "Agree",
+          "detail": "Lint Patterns 3069:4685: 0 findings (1943 nodes). Library parity 32/32 contracts in sync; Patterns masters expected figmaOnly. Storybook Examples section removed this session (Figma Examples page unchanged)."
+        }
+      ]
+    },
+    {
+      "area": "Patterns",
+      "name": "Page Accordion",
+      "storybookTitle": "Patterns/Pages",
+      "fileKey": "c4gC14LDU788zhrMOZQk35",
+      "nodeId": "348:13173",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "348:13173"
+        },
+        {
+          "id": "pattern-code",
+          "label": "Pattern code",
+          "status": "Agree"
+        },
+        {
+          "id": "storybook-story",
+          "label": "Storybook story",
+          "status": "Agree",
+          "detail": "Patterns/Pages"
+        },
+        {
+          "id": "composition-parity",
+          "label": "Composition parity",
+          "status": "Agree",
+          "detail": "Lint Patterns 3069:4685: 0 findings (1943 nodes). Library parity 32/32 contracts in sync; Patterns masters expected figmaOnly. Storybook Examples section removed this session (Figma Examples page unchanged)."
+        }
+      ]
+    },
+    {
+      "area": "Patterns",
+      "name": "Card Grid Icon",
+      "storybookTitle": "Patterns/Card grids",
+      "fileKey": "c4gC14LDU788zhrMOZQk35",
+      "nodeId": "348:13221",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "348:13221"
+        },
+        {
+          "id": "pattern-code",
+          "label": "Pattern code",
+          "status": "Agree"
+        },
+        {
+          "id": "storybook-story",
+          "label": "Storybook story",
+          "status": "Agree",
+          "detail": "Patterns/Card grids"
+        },
+        {
+          "id": "composition-parity",
+          "label": "Composition parity",
+          "status": "Agree",
+          "detail": "Lint Patterns 3069:4685: 0 findings (1943 nodes). Library parity 32/32 contracts in sync; Patterns masters expected figmaOnly. Storybook Examples section removed this session (Figma Examples page unchanged)."
+        }
+      ]
+    },
+    {
+      "area": "Patterns",
+      "name": "Panel Image Content",
+      "storybookTitle": "Patterns/Panels",
+      "fileKey": "c4gC14LDU788zhrMOZQk35",
+      "nodeId": "348:13474",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "348:13474"
+        },
+        {
+          "id": "pattern-code",
+          "label": "Pattern code",
+          "status": "Agree"
+        },
+        {
+          "id": "storybook-story",
+          "label": "Storybook story",
+          "status": "Agree",
+          "detail": "Patterns/Panels"
+        },
+        {
+          "id": "composition-parity",
+          "label": "Composition parity",
+          "status": "Agree",
+          "detail": "Lint Patterns 3069:4685: 0 findings (1943 nodes). Library parity 32/32 contracts in sync; Patterns masters expected figmaOnly. Storybook Examples section removed this session (Figma Examples page unchanged)."
+        }
+      ]
+    },
+    {
+      "area": "Patterns",
+      "name": "Panel Image Content Reverse",
+      "storybookTitle": "Patterns/Panels",
+      "fileKey": "c4gC14LDU788zhrMOZQk35",
+      "nodeId": "348:15101",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "348:15101"
+        },
+        {
+          "id": "pattern-code",
+          "label": "Pattern code",
+          "status": "Agree"
+        },
+        {
+          "id": "storybook-story",
+          "label": "Storybook story",
+          "status": "Agree",
+          "detail": "Patterns/Panels"
+        },
+        {
+          "id": "composition-parity",
+          "label": "Composition parity",
+          "status": "Agree",
+          "detail": "Lint Patterns 3069:4685: 0 findings (1943 nodes). Library parity 32/32 contracts in sync; Patterns masters expected figmaOnly. Storybook Examples section removed this session (Figma Examples page unchanged)."
+        }
+      ]
+    },
+    {
+      "area": "Patterns",
+      "name": "Header",
+      "storybookTitle": "Components/Header",
+      "fileKey": "c4gC14LDU788zhrMOZQk35",
+      "nodeId": "2287:22651",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "2287:22651"
+        },
+        {
+          "id": "pattern-code",
+          "label": "Pattern code",
+          "status": "Agree"
+        },
+        {
+          "id": "storybook-story",
+          "label": "Storybook story",
+          "status": "Agree",
+          "detail": "Components/Header"
+        },
+        {
+          "id": "composition-parity",
+          "label": "Composition parity",
+          "status": "Agree",
+          "detail": "Lint Patterns 3069:4685: 0 findings (1943 nodes). Library parity 32/32 contracts in sync; Patterns masters expected figmaOnly. Storybook Examples section removed this session (Figma Examples page unchanged)."
+        }
+      ]
+    },
+    {
+      "area": "Patterns",
+      "name": "Footer",
+      "storybookTitle": "Components/Footer",
+      "fileKey": "c4gC14LDU788zhrMOZQk35",
+      "nodeId": "321:11357",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "321:11357"
+        },
+        {
+          "id": "pattern-code",
+          "label": "Pattern code",
+          "status": "Agree"
+        },
+        {
+          "id": "storybook-story",
+          "label": "Storybook story",
+          "status": "Agree",
+          "detail": "Components/Footer"
+        },
+        {
+          "id": "composition-parity",
+          "label": "Composition parity",
+          "status": "Agree",
+          "detail": "Lint Patterns 3069:4685: 0 findings (1943 nodes). Library parity 32/32 contracts in sync; Patterns masters expected figmaOnly. Storybook Examples section removed this session (Figma Examples page unchanged)."
+        }
+      ]
+    },
+    {
+      "area": "Recipes",
+      "name": "Register",
+      "storybookTitle": "Recipes/Forms/Register",
+      "fileKey": "c4gC14LDU788zhrMOZQk35",
+      "nodeId": "197:19742",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "197:19742"
+        },
+        {
+          "id": "pattern-code",
+          "label": "Pattern code",
+          "status": "Agree"
+        },
+        {
+          "id": "storybook-story",
+          "label": "Storybook story",
+          "status": "Agree",
+          "detail": "Recipes/Forms/Register"
+        },
+        {
+          "id": "composition-parity",
+          "label": "Composition parity",
+          "status": "Agree",
+          "detail": "Lint Recipes 370:5433: 0 findings (989 nodes). Adherence Forms patterns + Hero Sections score 100."
+        }
+      ]
+    },
+    {
+      "area": "Recipes",
+      "name": "Log In",
+      "storybookTitle": "Recipes/Forms/Log In",
+      "fileKey": "c4gC14LDU788zhrMOZQk35",
+      "nodeId": "197:19740",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "197:19740"
+        },
+        {
+          "id": "pattern-code",
+          "label": "Pattern code",
+          "status": "Agree"
+        },
+        {
+          "id": "storybook-story",
+          "label": "Storybook story",
+          "status": "Agree",
+          "detail": "Recipes/Forms/Log In"
+        },
+        {
+          "id": "composition-parity",
+          "label": "Composition parity",
+          "status": "Agree",
+          "detail": "Lint Recipes 370:5433: 0 findings (989 nodes). Adherence Forms patterns + Hero Sections score 100."
+        }
+      ]
+    },
+    {
+      "area": "Recipes",
+      "name": "Newsletter",
+      "storybookTitle": "Recipes/Forms/Newsletter",
+      "fileKey": "c4gC14LDU788zhrMOZQk35",
+      "nodeId": "197:19743",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "197:19743"
+        },
+        {
+          "id": "pattern-code",
+          "label": "Pattern code",
+          "status": "Agree"
+        },
+        {
+          "id": "storybook-story",
+          "label": "Storybook story",
+          "status": "Agree",
+          "detail": "Recipes/Forms/Newsletter"
+        },
+        {
+          "id": "composition-parity",
+          "label": "Composition parity",
+          "status": "Agree",
+          "detail": "Lint Recipes 370:5433: 0 findings (989 nodes). Adherence Forms patterns + Hero Sections score 100."
+        }
+      ]
+    },
+    {
+      "area": "Recipes",
+      "name": "Contact",
+      "storybookTitle": "Recipes/Forms/Contact",
+      "fileKey": "c4gC14LDU788zhrMOZQk35",
+      "nodeId": "197:19741",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "197:19741"
+        },
+        {
+          "id": "pattern-code",
+          "label": "Pattern code",
+          "status": "Agree"
+        },
+        {
+          "id": "storybook-story",
+          "label": "Storybook story",
+          "status": "Agree",
+          "detail": "Recipes/Forms/Contact"
+        },
+        {
+          "id": "composition-parity",
+          "label": "Composition parity",
+          "status": "Agree",
+          "detail": "Lint Recipes 370:5433: 0 findings (989 nodes). Adherence Forms patterns + Hero Sections score 100."
+        }
+      ]
+    },
+    {
+      "area": "Recipes",
+      "name": "Shipping",
+      "storybookTitle": "Recipes/Forms/Shipping",
+      "fileKey": "c4gC14LDU788zhrMOZQk35",
+      "nodeId": "197:23153",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "197:23153"
+        },
+        {
+          "id": "pattern-code",
+          "label": "Pattern code",
+          "status": "Agree"
+        },
+        {
+          "id": "storybook-story",
+          "label": "Storybook story",
+          "status": "Agree",
+          "detail": "Recipes/Forms/Shipping"
+        },
+        {
+          "id": "composition-parity",
+          "label": "Composition parity",
+          "status": "Agree",
+          "detail": "Lint Recipes 370:5433: 0 findings (989 nodes). Adherence Forms patterns + Hero Sections score 100."
+        }
+      ]
+    },
+    {
+      "area": "Recipes",
+      "name": "Forgot Password",
+      "storybookTitle": "Recipes/Forms/Forgot Password",
+      "fileKey": "c4gC14LDU788zhrMOZQk35",
+      "nodeId": "197:19744",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "197:19744"
+        },
+        {
+          "id": "pattern-code",
+          "label": "Pattern code",
+          "status": "Agree"
+        },
+        {
+          "id": "storybook-story",
+          "label": "Storybook story",
+          "status": "Agree",
+          "detail": "Recipes/Forms/Forgot Password"
+        },
+        {
+          "id": "composition-parity",
+          "label": "Composition parity",
+          "status": "Agree",
+          "detail": "Lint Recipes 370:5433: 0 findings (989 nodes). Adherence Forms patterns + Hero Sections score 100."
+        }
+      ]
+    },
+    {
+      "area": "Recipes",
+      "name": "Hero Basic",
+      "storybookTitle": "Recipes/Heroes",
+      "fileKey": "c4gC14LDU788zhrMOZQk35",
+      "nodeId": "348:15896",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "348:15896"
+        },
+        {
+          "id": "pattern-code",
+          "label": "Pattern code",
+          "status": "Agree"
+        },
+        {
+          "id": "storybook-story",
+          "label": "Storybook story",
+          "status": "Agree",
+          "detail": "Recipes/Heroes"
+        },
+        {
+          "id": "composition-parity",
+          "label": "Composition parity",
+          "status": "Agree",
+          "detail": "Lint Recipes 370:5433: 0 findings (989 nodes). Adherence Forms patterns + Hero Sections score 100."
+        }
+      ]
+    },
+    {
+      "area": "Recipes",
+      "name": "Hero Actions",
+      "storybookTitle": "Recipes/Heroes",
+      "fileKey": "c4gC14LDU788zhrMOZQk35",
+      "nodeId": "348:15901",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "348:15901"
+        },
+        {
+          "id": "pattern-code",
+          "label": "Pattern code",
+          "status": "Agree"
+        },
+        {
+          "id": "storybook-story",
+          "label": "Storybook story",
+          "status": "Agree",
+          "detail": "Recipes/Heroes"
+        },
+        {
+          "id": "composition-parity",
+          "label": "Composition parity",
+          "status": "Agree",
+          "detail": "Lint Recipes 370:5433: 0 findings (989 nodes). Adherence Forms patterns + Hero Sections score 100."
+        }
+      ]
+    },
+    {
+      "area": "Recipes",
+      "name": "Hero Newsletter",
+      "storybookTitle": "Recipes/Heroes",
+      "fileKey": "c4gC14LDU788zhrMOZQk35",
+      "nodeId": "348:15919",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "348:15919"
+        },
+        {
+          "id": "pattern-code",
+          "label": "Pattern code",
+          "status": "Agree"
+        },
+        {
+          "id": "storybook-story",
+          "label": "Storybook story",
+          "status": "Agree",
+          "detail": "Recipes/Heroes"
+        },
+        {
+          "id": "composition-parity",
+          "label": "Composition parity",
+          "status": "Agree",
+          "detail": "Lint Recipes 370:5433: 0 findings (989 nodes). Adherence Forms patterns + Hero Sections score 100."
+        }
+      ]
+    },
+    {
+      "area": "Recipes",
+      "name": "Hero Form",
+      "storybookTitle": "Recipes/Heroes",
+      "fileKey": "c4gC14LDU788zhrMOZQk35",
+      "nodeId": "348:15933",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "348:15933"
+        },
+        {
+          "id": "pattern-code",
+          "label": "Pattern code",
+          "status": "Agree"
+        },
+        {
+          "id": "storybook-story",
+          "label": "Storybook story",
+          "status": "Agree",
+          "detail": "Recipes/Heroes"
+        },
+        {
+          "id": "composition-parity",
+          "label": "Composition parity",
+          "status": "Agree",
+          "detail": "Lint Recipes 370:5433: 0 findings (989 nodes). Adherence Forms patterns + Hero Sections score 100."
+        }
+      ]
+    },
+    {
+      "area": "Recipes",
+      "name": "Hero Image",
+      "storybookTitle": "Recipes/Heroes",
+      "fileKey": "c4gC14LDU788zhrMOZQk35",
+      "nodeId": "348:15970",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "348:15970"
+        },
+        {
+          "id": "pattern-code",
+          "label": "Pattern code",
+          "status": "Agree"
+        },
+        {
+          "id": "storybook-story",
+          "label": "Storybook story",
+          "status": "Agree",
+          "detail": "Recipes/Heroes"
+        },
+        {
+          "id": "composition-parity",
+          "label": "Composition parity",
+          "status": "Agree",
+          "detail": "Lint Recipes 370:5433: 0 findings (989 nodes). Adherence Forms patterns + Hero Sections score 100."
+        }
+      ]
+    },
+    {
+      "area": "Recipes",
+      "name": "Page Newsletter",
+      "storybookTitle": "Recipes/Pages",
+      "fileKey": "c4gC14LDU788zhrMOZQk35",
+      "nodeId": "348:15133",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "348:15133"
+        },
+        {
+          "id": "pattern-code",
+          "label": "Pattern code",
+          "status": "Agree"
+        },
+        {
+          "id": "storybook-story",
+          "label": "Storybook story",
+          "status": "Agree",
+          "detail": "Recipes/Pages"
+        },
+        {
+          "id": "composition-parity",
+          "label": "Composition parity",
+          "status": "Agree",
+          "detail": "Lint Recipes 370:5433: 0 findings (989 nodes). Adherence Forms patterns + Hero Sections score 100."
+        }
+      ]
+    },
+    {
+      "area": "Recipes",
+      "name": "Page Accordion",
+      "storybookTitle": "Recipes/Pages",
+      "fileKey": "c4gC14LDU788zhrMOZQk35",
+      "nodeId": "348:13173",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "348:13173"
+        },
+        {
+          "id": "pattern-code",
+          "label": "Pattern code",
+          "status": "Agree"
+        },
+        {
+          "id": "storybook-story",
+          "label": "Storybook story",
+          "status": "Agree",
+          "detail": "Recipes/Pages"
+        },
+        {
+          "id": "composition-parity",
+          "label": "Composition parity",
+          "status": "Agree",
+          "detail": "Lint Recipes 370:5433: 0 findings (989 nodes). Adherence Forms patterns + Hero Sections score 100."
+        }
+      ]
+    },
+    {
+      "area": "Recipes",
+      "name": "Card Grid Icon",
+      "storybookTitle": "Recipes/Card grids",
+      "fileKey": "c4gC14LDU788zhrMOZQk35",
+      "nodeId": "348:13221",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "348:13221"
+        },
+        {
+          "id": "pattern-code",
+          "label": "Pattern code",
+          "status": "Agree"
+        },
+        {
+          "id": "storybook-story",
+          "label": "Storybook story",
+          "status": "Agree",
+          "detail": "Recipes/Card grids"
+        },
+        {
+          "id": "composition-parity",
+          "label": "Composition parity",
+          "status": "Agree",
+          "detail": "Lint Recipes 370:5433: 0 findings (989 nodes). Adherence Forms patterns + Hero Sections score 100."
+        }
+      ]
+    },
+    {
+      "area": "Recipes",
+      "name": "Panel Image Content",
+      "storybookTitle": "Recipes/Panels",
+      "fileKey": "c4gC14LDU788zhrMOZQk35",
+      "nodeId": "348:13474",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "348:13474"
+        },
+        {
+          "id": "pattern-code",
+          "label": "Pattern code",
+          "status": "Agree"
+        },
+        {
+          "id": "storybook-story",
+          "label": "Storybook story",
+          "status": "Agree",
+          "detail": "Recipes/Panels"
+        },
+        {
+          "id": "composition-parity",
+          "label": "Composition parity",
+          "status": "Agree",
+          "detail": "Lint Recipes 370:5433: 0 findings (989 nodes). Adherence Forms patterns + Hero Sections score 100."
+        }
+      ]
+    },
+    {
+      "area": "Recipes",
+      "name": "Panel Image Content Reverse",
+      "storybookTitle": "Recipes/Panels",
+      "fileKey": "c4gC14LDU788zhrMOZQk35",
+      "nodeId": "348:15101",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "348:15101"
+        },
+        {
+          "id": "pattern-code",
+          "label": "Pattern code",
+          "status": "Agree"
+        },
+        {
+          "id": "storybook-story",
+          "label": "Storybook story",
+          "status": "Agree",
+          "detail": "Recipes/Panels"
+        },
+        {
+          "id": "composition-parity",
+          "label": "Composition parity",
+          "status": "Agree",
+          "detail": "Lint Recipes 370:5433: 0 findings (989 nodes). Adherence Forms patterns + Hero Sections score 100."
+        }
+      ]
+    },
+    {
+      "area": "Recipes",
+      "name": "Header chrome",
+      "storybookTitle": "Recipes/Chrome",
+      "fileKey": "c4gC14LDU788zhrMOZQk35",
+      "nodeId": "2287:22651",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "2287:22651"
+        },
+        {
+          "id": "pattern-code",
+          "label": "Pattern code",
+          "status": "Agree"
+        },
+        {
+          "id": "storybook-story",
+          "label": "Storybook story",
+          "status": "Agree",
+          "detail": "Recipes/Chrome"
+        },
+        {
+          "id": "composition-parity",
+          "label": "Composition parity",
+          "status": "Agree",
+          "detail": "Lint Recipes 370:5433: 0 findings (989 nodes). Adherence Forms patterns + Hero Sections score 100."
+        }
+      ]
+    },
+    {
+      "area": "Recipes",
+      "name": "Footer chrome",
+      "storybookTitle": "Recipes/Chrome",
+      "fileKey": "c4gC14LDU788zhrMOZQk35",
+      "nodeId": "321:11357",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "321:11357"
+        },
+        {
+          "id": "pattern-code",
+          "label": "Pattern code",
+          "status": "Agree"
+        },
+        {
+          "id": "storybook-story",
+          "label": "Storybook story",
+          "status": "Agree",
+          "detail": "Recipes/Chrome"
+        },
+        {
+          "id": "composition-parity",
+          "label": "Composition parity",
+          "status": "Agree",
+          "detail": "Lint Recipes 370:5433: 0 findings (989 nodes). Adherence Forms patterns + Hero Sections score 100."
+        }
+      ]
+    },
+    {
+      "area": "Guidelines",
+      "name": "Naming",
+      "storybookTitle": "Guidelines/Naming",
+      "fileKey": null,
+      "nodeId": null,
+      "source": "code",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "design-code-intent",
+          "label": "Design ↔ code intent",
+          "status": "Agree",
+          "detail": "Guidelines docs · docs pass · storybook-links pass · 2026-11-30T20:19:56.253Z"
+        }
+      ]
+    },
+    {
+      "area": "Guidelines",
+      "name": "Spacing and rhythm",
+      "storybookTitle": "Guidelines/Spacing and rhythm",
+      "fileKey": null,
+      "nodeId": null,
+      "source": "code",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "design-code-intent",
+          "label": "Design ↔ code intent",
+          "status": "Agree",
+          "detail": "Guidelines docs · docs pass · storybook-links pass · 2026-11-30T20:19:56.253Z"
+        }
+      ]
+    },
+    {
+      "area": "Guidelines",
+      "name": "Writing style",
+      "storybookTitle": "Guidelines/Writing style",
+      "fileKey": null,
+      "nodeId": null,
+      "source": "code",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "design-code-intent",
+          "label": "Design ↔ code intent",
+          "status": "Agree",
+          "detail": "Guidelines docs · docs pass · storybook-links pass · 2026-11-30T20:19:56.253Z"
+        }
+      ]
+    },
+    {
+      "area": "Guidelines",
+      "name": "Composition",
+      "storybookTitle": "Guidelines/Composition",
+      "fileKey": null,
+      "nodeId": null,
+      "source": "code",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "design-code-intent",
+          "label": "Design ↔ code intent",
+          "status": "Agree",
+          "detail": "Guidelines docs · docs pass · storybook-links pass · 2026-11-30T20:19:56.253Z"
+        }
+      ]
+    }
+  ],
+  "purpose": "Catch drift between Figma design and code/Storybook/docs — same gate vocabulary as Check!. Fixture pack sourced from the Simple DS test repo.",
+  "fixture": "simple-ds"
+}

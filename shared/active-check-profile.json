@@ -1,0 +1,6 @@
+{
+  "profile": "shared/profiles/simple-ds.check.json",
+  "profileId": "simple-ds",
+  "mode": "auto",
+  "note": "mode=auto switches from Bridge fileKey; mode=locked holds Settings picker until Auto is chosen again."
+}

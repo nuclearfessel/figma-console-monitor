@@ -200,16 +200,47 @@
                                 android:fontFamily="sans-serif-medium"
                                 android:text="Waiting for PC System Status…"
                                 android:textColor="@color/sds_text"
-                                android:textSize="13sp" />
+                                android:textSize="13sp"
+                                android:textStyle="bold" />
+                            <TextView
+                                android:id="@+id/systemImpactWhere"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="8dp"
+                                android:lineSpacingMultiplier="1.4"
+                                android:textColor="@color/sds_muted"
+                                android:textSize="12sp"
+                                android:visibility="gone" />
                             <TextView
                                 android:id="@+id/systemImpactBody"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:layout_marginTop="4dp"
+                                android:layout_marginTop="8dp"
                                 android:lineSpacingMultiplier="1.45"
                                 android:text="Same gate vocabulary as Check!: Agree, Drift, Not checked."
                                 android:textColor="@color/sds_text"
                                 android:textSize="13sp" />
+                            <TextView
+                                android:id="@+id/systemImpactNextLabel"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="10dp"
+                                android:letterSpacing="0.04"
+                                android:text="WHAT TO DO"
+                                android:textAllCaps="true"
+                                android:textColor="@color/sds_muted"
+                                android:textSize="11sp"
+                                android:textStyle="bold"
+                                android:visibility="gone" />
+                            <TextView
+                                android:id="@+id/systemImpactNext"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:lineSpacingMultiplier="1.45"
+                                android:textColor="@color/sds_text"
+                                android:textSize="13sp"
+                                android:visibility="gone" />
                         </LinearLayout>
                         <TextView
                             android:id="@+id/systemSummary"

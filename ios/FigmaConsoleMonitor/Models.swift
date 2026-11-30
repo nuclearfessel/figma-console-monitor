@@ -57,7 +57,9 @@ struct MonitorSnapshot {
 struct SystemStatusModel {
     var ok: Bool = false
     var impactTitle: String = "System Status not loaded on PC"
-    var impactBody: String = "On the PC run npm run sync-system-status (or update-mcp) after Check!."
+    var impactWhere: String = ""
+    var impactBody: String = "This monitor needs a synced status pack before it can mirror Check!."
+    var impactNext: String = "On the PC run npm run sync-system-status (or update-mcp) after Check!, then refresh."
     var impactLevel: String = ""
     var summaryLine: String = "—"
     var lanes: [LaneChip] = []
@@ -197,7 +199,14 @@ enum SnapshotParser {
         let impl = json["implication"] as? [String: Any]
         model.impactLevel = (impl?["level"] as? String ?? "").lowercased()
         model.impactTitle = impl?["title"] as? String ?? "System Status"
-        model.impactBody = impl?["summary"] as? String ?? ""
+        model.impactWhere = impl?["where"] as? String ?? ""
+        let meaning = impl?["meaning"] as? String ?? ""
+        let next = impl?["next"] as? String ?? ""
+        let summary = impl?["summary"] as? String ?? ""
+        model.impactBody = !meaning.isEmpty
+            ? meaning
+            : (model.impactWhere.isEmpty && next.isEmpty ? summary : "")
+        model.impactNext = next
 
         let summary = json["summary"] as? [String: Any]
         let agree = summary?["agreeCount"] as? Int ?? 0
@@ -232,20 +241,48 @@ enum SnapshotParser {
         }
 
         if let lanes = json["lanes"] as? [String: Any] {
-            model.lanes = lanes.keys.sorted().map { key in
-                let value = "\(lanes[key] ?? "")"
+            let preferred = [
+                "contracts", "lintTokens", "docs", "figma",
+                "storybookLinks", "interactions", "accessibility",
+            ]
+            let keys = preferred.filter { lanes[$0] != nil }
+                + lanes.keys.filter { !preferred.contains($0) }.sorted()
+            model.lanes = keys.compactMap { key in
+                guard let raw = lanes[key] else { return nil }
+                let value = "\(raw)"
                 return LaneChip(id: key, text: "\(key): \(value)", pass: value.lowercased() == "pass")
+            }
+            // Always surface accessibility once System Status is loaded.
+            if !model.lanes.contains(where: { $0.id == "accessibility" }) {
+                model.lanes.append(LaneChip(id: "accessibility", text: "accessibility: not-run", pass: false))
             }
         }
 
-        if let byArea = summary?["byArea"] as? [String: Any] {
-            model.areas = byArea.keys.sorted().compactMap { key in
+        // Prefer server-ordered `areas` from the loaded status pack (dynamic per system).
+        if let areasArr = json["areas"] as? [[String: Any]], !areasArr.isEmpty {
+            model.areas = areasArr.compactMap { row in
+                let name = row["name"] as? String ?? ""
+                let a = row["agreeCount"] as? Int ?? 0
+                let t = row["total"] as? Int ?? 0
+                let d = row["driftCount"] as? Int ?? 0
+                guard !name.isEmpty, t > 0 else { return nil }
+                return AreaChip(id: name, text: "\(name) \(a)/\(t)", pass: d == 0)
+            }
+        } else if let byArea = summary?["byArea"] as? [String: Any] {
+            let soft = ["Foundations", "Components", "Patterns", "Recipes", "Guidelines"]
+            let order = (summary?["areaOrder"] as? [String]) ?? soft
+            let present = byArea.keys.filter { key in
+                let t = (byArea[key] as? [String: Any])?["total"] as? Int ?? 0
+                return t > 0
+            }
+            let names = order.filter { present.contains($0) }
+                + present.filter { !order.contains($0) }.sorted()
+            model.areas = names.compactMap { key in
                 guard let area = byArea[key] as? [String: Any] else { return nil }
                 let a = area["agreeCount"] as? Int ?? 0
                 let t = area["total"] as? Int ?? 0
                 let d = area["driftCount"] as? Int ?? 0
-                let pass = d == 0 && t > 0
-                return AreaChip(id: key, text: "\(key) \(a)/\(t)", pass: pass)
+                return AreaChip(id: key, text: "\(key) \(a)/\(t)", pass: d == 0 && t > 0)
             }
         }
 

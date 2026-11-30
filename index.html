@@ -258,11 +258,33 @@
       border: 1px solid var(--gray-300);
       background: var(--gray-100);
       margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
     .impact.drift { border-color: #F4776A; background: var(--red-100); }
     .impact.watch, .impact.unchecked { border-color: #E8B931; background: var(--yellow-100); }
     .impact.outside, .impact.untracked, .impact.idle { border-color: var(--gray-300); }
-    .impact .title { font-weight: 600; margin-bottom: 4px; }
+    .impact .title { font-weight: 600; font-size: 13px; margin: 0; }
+    .impact .where { margin: 0; font-size: 12px; color: var(--muted); line-height: 1.4; }
+    .impact .meaning { margin: 0; font-size: 13px; line-height: 1.45; color: var(--text); }
+    .impact .next {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--text);
+      padding-top: 8px;
+      border-top: 1px solid var(--line);
+    }
+    .impact .next-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
     .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
     .chip {
       display: inline-flex; align-items: center;
@@ -585,6 +607,15 @@
           <button type="button" id="btn-theme-system" role="radio" aria-checked="true" aria-label="System" class="is-active">System</button>
         </div>
         <div class="meta" style="margin-top:8px">Storybook-style chrome. System follows your OS appearance.</div>
+      </div>
+
+      <div class="drawer-block">
+        <h2>Design system</h2>
+        <label class="toggle"><input type="checkbox" id="ds-auto" checked /> Auto from Figma file</label>
+        <div class="meta" style="margin-top:6px">When on, the monitor follows the open Bridge library’s Check! pack.</div>
+        <label class="meta" for="ds-profile-select" style="display:block;margin-top:10px">Active system</label>
+        <select id="ds-profile-select" class="btn" style="width:100%;margin-top:4px;text-align:left" disabled></select>
+        <div class="meta" id="ds-profile-meta" style="margin-top:8px">—</div>
       </div>
 
       <div class="drawer-block">
