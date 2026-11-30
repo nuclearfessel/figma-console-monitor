@@ -263,10 +263,13 @@ jobs:
             dist/FigmaConsoleMonitor-debug.apk
           if-no-files-found: error
 
+  # Uses macos-latest; same queue risk as the desktop macOS job. Publish does not
+  # wait — TestFlight may land slightly after the GitHub Release.
   ios:
     needs: version
     runs-on: macos-latest
     timeout-minutes: 75
+    continue-on-error: true
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -313,8 +316,10 @@ jobs:
           if-no-files-found: error
 
   publish:
-    # macOS intentionally omitted — stuck runner queues must not block Win/Linux/Android/iOS.
-    needs: [version, windows, linux, android, ios]
+    # macOS + iOS intentionally omitted — both use macos-latest and GitHub's
+    # mac runner queue can sit forever. Win/Linux/Android still ship; TestFlight
+    # / mac zip land when those jobs finish (or are skipped if the queue never clears).
+    needs: [version, windows, linux, android]
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
