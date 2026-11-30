@@ -19,6 +19,15 @@ android/captures/
 android/release/
 android/*.apk
 
+# iOS / Xcode
+ios/**/xcuserdata/
+ios/**/DerivedData/
+ios/**/*.xcuserstate
+*.ipa
+*.mobileprovision
+*.p12
+*.p8
+
 # Editor / OS noise
 .idea/
 *.iml

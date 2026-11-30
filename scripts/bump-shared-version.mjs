@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Shared app version for desktop + Android.
+ * Shared app version for desktop + Android + iOS.
  * Scheme: 0.0.1 … 0.0.9 → 0.1.0 … 0.9.9 → 1.0.0 → 1.0.1 … (same forever).
  */
 import fs from 'fs';
@@ -11,6 +11,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 const PKG = path.join(ROOT, 'package.json');
 const GRADLE = path.join(ROOT, 'android', 'app', 'build.gradle.kts');
+const IOS_PBX = path.join(ROOT, 'ios', 'FigmaConsoleMonitor.xcodeproj', 'project.pbxproj');
 
 function parseVersion(raw) {
   const m = String(raw || '').trim().match(/^(\d+)\.(\d+)\.(\d+)$/);
@@ -60,6 +61,16 @@ function applyVersion(versionStr) {
   gradle = gradle.replace(/versionCode\s*=\s*\d+/, `versionCode = ${code}`);
   gradle = gradle.replace(/versionName\s*=\s*"[^"]*"/, `versionName = "${formatted}"`);
   fs.writeFileSync(GRADLE, gradle);
+
+  if (fs.existsSync(IOS_PBX)) {
+    let pbx = fs.readFileSync(IOS_PBX, 'utf8');
+    if (!/MARKETING_VERSION\s*=/.test(pbx) || !/CURRENT_PROJECT_VERSION\s*=/.test(pbx)) {
+      throw new Error('ios project.pbxproj missing MARKETING_VERSION/CURRENT_PROJECT_VERSION');
+    }
+    pbx = pbx.replace(/MARKETING_VERSION = [^;]+;/g, `MARKETING_VERSION = ${formatted};`);
+    pbx = pbx.replace(/CURRENT_PROJECT_VERSION = [^;]+;/g, `CURRENT_PROJECT_VERSION = ${code};`);
+    fs.writeFileSync(IOS_PBX, pbx);
+  }
 
   return { version: formatted, versionCode: code };
 }

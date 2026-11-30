@@ -4,7 +4,7 @@
 
 ## Shared versioning
 
-Desktop and Android share one version (`package.json` + Android `versionName`).
+Desktop, Android, and iOS share one version (`package.json` + Android `versionName` + iOS `MARKETING_VERSION`).
 
 - Starts at **0.0.1**
 - Patch goes **0.0.1 → … → 0.0.9**, then minor **0.1.0**
@@ -18,7 +18,7 @@ Desktop and Android share one version (`package.json` + Android `versionName`).
 | **Linux** | GitHub Release — portable AppImage |
 | **Android** | GitHub Release — sideload `FigmaConsoleMonitor-<version>.apk` |
 | **macOS** | App Store Connect / **TestFlight** when signing is ready; portable zip also on the Release |
-| **iOS** | App Store Connect / **TestFlight** when `ios/` exists |
+| **iOS** | App Store Connect / **TestFlight** (see `ios/README.md` + `IOS-TESTFLIGHT-STATUS.txt`) |
 
 After CI publishes a Release, **Go!** runs `scripts/update-local-clients.ps1`, which downloads the new **Windows** + **Android** assets into:
 
@@ -29,4 +29,4 @@ release/android/   ← FigmaConsoleMonitor-debug.apk (from GitHub)
 
 …then relaunches Windows and `adb install -r` on a connected phone.
 
-`release/mac/` and `release/ios/` are not filled by local packs anymore — use TestFlight (and the Release status text files) for those.
+`release/mac/` and `release/ios/` are not filled by local packs anymore — use TestFlight (and the Release status text files) for those. Signing secrets for iOS are documented in [`ios/README.md`](../ios/README.md).

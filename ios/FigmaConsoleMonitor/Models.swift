@@ -1,0 +1,279 @@
+import Foundation
+
+enum DotState: Equatable {
+    case red, yellow, green
+}
+
+struct SelectionNode: Identifiable, Equatable {
+    let id: String
+    let name: String
+    let type: String
+    let dims: String
+}
+
+struct LogItem: Identifiable, Equatable {
+    let id: String
+    let time: String
+    let body: String
+    let level: String
+}
+
+struct DriftItem: Identifiable, Equatable {
+    let id: String
+    let label: String
+    let detail: String
+}
+
+struct LaneChip: Identifiable, Equatable {
+    let id: String
+    let text: String
+    let pass: Bool
+}
+
+struct AreaChip: Identifiable, Equatable {
+    let id: String
+    let text: String
+    let pass: Bool
+}
+
+struct MonitorSnapshot {
+    var apiVersion: Int = -1
+    var helperVersion: String = "—"
+    var bridgeConnected: Bool = false
+    var fileName: String = "No Figma file is sharing yet"
+    var fileMeta: String = ""
+    var selection: [SelectionNode] = []
+    var changes: [LogItem] = []
+    var console: [LogItem] = []
+}
+
+struct SystemStatusModel {
+    var ok: Bool = false
+    var impactTitle: String = "System Status not loaded on PC"
+    var impactBody: String = "On the PC run npm run sync-system-status (or update-mcp) after Check!."
+    var impactLevel: String = ""
+    var summaryLine: String = "—"
+    var lanes: [LaneChip] = []
+    var areas: [AreaChip] = []
+    var driftsMeta: String = ""
+    var drifts: [DriftItem] = []
+}
+
+enum SnapshotParser {
+    static func formatTs(_ raw: Int64) -> String {
+        let ms: TimeInterval
+        if raw > 1_000_000_000_000 {
+            ms = TimeInterval(raw) / 1000.0
+        } else if raw > 1_000_000_000 {
+            ms = TimeInterval(raw)
+        } else {
+            return ""
+        }
+        let date = Date(timeIntervalSince1970: ms)
+        let f = DateFormatter()
+        f.dateStyle = .none
+        f.timeStyle = .medium
+        return f.string(from: date)
+    }
+
+    static func toMillis(_ raw: Int64) -> Int64 {
+        if raw > 1_000_000_000_000 { return raw }
+        if raw > 1_000_000_000 { return raw * 1000 }
+        return 0
+    }
+
+    static func parseSnapshot(_ json: [String: Any], activityClearedAtMs: Int64, messagesClearedAtMs: Int64) -> MonitorSnapshot {
+        var snap = MonitorSnapshot()
+        snap.apiVersion = json["monitorApiVersion"] as? Int ?? -1
+        snap.helperVersion = (json["version"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? "—"
+        snap.bridgeConnected = json["bridgeConnected"] as? Bool ?? false
+
+        if let active = json["activeFile"] as? [String: Any] {
+            snap.fileName = active["fileName"] as? String ?? "—"
+            let page = active["currentPage"] as? String ?? "—"
+            var extras = ""
+            if let connected = json["connectedFiles"] as? [[String: Any]] {
+                let names = connected.compactMap { item -> String? in
+                    if item["isActive"] as? Bool == true { return nil }
+                    let name = item["fileName"] as? String ?? ""
+                    return name.isEmpty ? nil : name
+                }
+                if !names.isEmpty {
+                    extras = "\nAlso open with Bridge: \(names.joined(separator: ", "))"
+                }
+            }
+            snap.fileMeta = "Page: \(page)\(extras)"
+        } else {
+            snap.fileName = "No Figma file is sharing yet"
+            snap.fileMeta = ""
+        }
+
+        if let sel = json["selection"] as? [String: Any],
+           let nodes = sel["nodes"] as? [[String: Any]] {
+            snap.selection = nodes.compactMap { n in
+                let id = n["id"] as? String ?? UUID().uuidString
+                let name = n["name"] as? String ?? "—"
+                let type = n["type"] as? String ?? ""
+                let w = (n["width"] as? Double).map { Int($0.rounded()) }
+                let h = (n["height"] as? Double).map { Int($0.rounded()) }
+                let dims: String
+                if let w, let h { dims = " · \(w)×\(h)" } else { dims = "" }
+                return SelectionNode(id: id, name: name, type: type, dims: dims)
+            }
+        }
+
+        if let items = json["documentChanges"] as? [[String: Any]] {
+            let start = max(0, items.count - 40)
+            var out: [LogItem] = []
+            for i in stride(from: items.count - 1, through: start, by: -1) {
+                let c = items[i]
+                let rawTs = (c["timestamp"] as? Int64)
+                    ?? (c["timestamp"] as? Int).map { Int64($0) }
+                    ?? 0
+                let ts = toMillis(rawTs)
+                if activityClearedAtMs > 0 && (ts <= 0 || ts <= activityClearedAtMs) { continue }
+                var parts: [String] = []
+                if c["hasNodeChanges"] as? Bool == true { parts.append("layers") }
+                if c["hasStyleChanges"] as? Bool == true { parts.append("look & style") }
+                let what = parts.isEmpty ? "the design" : parts.joined(separator: " and ")
+                let count = c["changeCount"] as? Int ?? 0
+                var whereText = ""
+                if let ids = c["changedNodeIds"] as? [String], !ids.isEmpty {
+                    whereText = " Where: \(ids.prefix(4).joined(separator: ", "))"
+                }
+                out.append(LogItem(
+                    id: "chg-\(i)-\(rawTs)",
+                    time: formatTs(rawTs),
+                    body: "Changed \(what) in Figma (\(count)).\(whereText)",
+                    level: "change"
+                ))
+            }
+            snap.changes = out
+        }
+
+        if let items = json["consoleLogs"] as? [[String: Any]] {
+            let start = max(0, items.count - 50)
+            var out: [LogItem] = []
+            for i in stride(from: items.count - 1, through: start, by: -1) {
+                let l = items[i]
+                let rawTs = (l["timestamp"] as? Int64)
+                    ?? (l["timestamp"] as? Int).map { Int64($0) }
+                    ?? 0
+                let ts = toMillis(rawTs)
+                if messagesClearedAtMs > 0 && (ts <= 0 || ts <= messagesClearedAtMs) { continue }
+                let level = (l["level"] as? String ?? "log").lowercased()
+                let msg = l["message"] as? String ?? ""
+                out.append(LogItem(
+                    id: "log-\(i)-\(rawTs)",
+                    time: formatTs(rawTs),
+                    body: "[\(level)] \(msg)",
+                    level: level
+                ))
+            }
+            snap.console = out
+        }
+
+        return snap
+    }
+
+    static func parseSystemStatus(_ json: [String: Any]) -> SystemStatusModel {
+        var model = SystemStatusModel()
+        guard json["ok"] as? Bool == true else {
+            return model
+        }
+        model.ok = true
+        let impl = json["implication"] as? [String: Any]
+        model.impactLevel = (impl?["level"] as? String ?? "").lowercased()
+        model.impactTitle = impl?["title"] as? String ?? "System Status"
+        model.impactBody = impl?["summary"] as? String ?? ""
+
+        let summary = json["summary"] as? [String: Any]
+        let agree = summary?["agreeCount"] as? Int ?? 0
+        let total = summary?["total"] as? Int ?? 0
+        let drift = summary?["driftCount"] as? Int ?? 0
+        let notChecked = summary?["notCheckedCount"] as? Int ?? 0
+        let checkedAt = json["checkedAt"] as? String ?? ""
+        let checkedLabel: String
+        if !checkedAt.isEmpty, let date = ISO8601DateFormatter().date(from: checkedAt) {
+            let f = DateFormatter()
+            f.dateStyle = .short
+            f.timeStyle = .medium
+            checkedLabel = f.string(from: date)
+        } else if !checkedAt.isEmpty {
+            checkedLabel = checkedAt
+        } else {
+            checkedLabel = "—"
+        }
+
+        let liveDrifts = json["liveDrifts"] as? [[String: Any]] ?? []
+        let liveCount = liveDrifts.count
+        var rest = " surfaces agree"
+        if drift > 0 { rest += " · \(drift) with drift" }
+        if notChecked > 0 { rest += " · some checks not checked" }
+        rest += " · last Check \(checkedLabel)"
+        if liveCount > 0 { rest += " · live \(liveCount)" }
+        model.summaryLine = "\(agree) of \(total)\(rest)"
+
+        if let lanes = json["lanes"] as? [String: Any] {
+            model.lanes = lanes.keys.sorted().map { key in
+                let value = "\(lanes[key] ?? "")"
+                return LaneChip(id: key, text: "\(key): \(value)", pass: value.lowercased() == "pass")
+            }
+        }
+
+        if let byArea = summary?["byArea"] as? [String: Any] {
+            model.areas = byArea.keys.sorted().compactMap { key in
+                guard let area = byArea[key] as? [String: Any] else { return nil }
+                let a = area["agreeCount"] as? Int ?? 0
+                let t = area["total"] as? Int ?? 0
+                let d = area["driftCount"] as? Int ?? 0
+                let pass = d == 0 && t > 0
+                return AreaChip(id: key, text: "\(key) \(a)/\(t)", pass: pass)
+            }
+        }
+
+        if liveCount > 0 {
+            model.driftsMeta = "Live drift (libraries · design · code · Storybook · docs)"
+            model.drifts = liveDrifts.prefix(10).enumerated().map { idx, d in
+                let legs = (d["legs"] as? [String])?.joined(separator: " · ") ?? ""
+                let area = d["area"] as? String ?? ""
+                let page = d["page"] as? String ?? ""
+                let name = d["name"] as? String ?? ""
+                let ruleId = d["ruleId"] as? String ?? ""
+                let label: String
+                if ruleId == "untracked-component" {
+                    let pagePart = page.isEmpty ? "—" : page
+                    label = area.isEmpty ? "\(pagePart) / \(name)" : "\(area) / \(pagePart) / \(name)"
+                } else if !area.isEmpty {
+                    label = "\(area) / \(name)"
+                } else {
+                    label = name
+                }
+                let summaryText = d["summary"] as? String ?? ""
+                let detail = legs.isEmpty ? " — \(summaryText)" : " [\(legs)] — \(summaryText)"
+                return DriftItem(id: "live-\(idx)", label: label, detail: detail)
+            }
+        } else {
+            let drifts = (summary?["drifts"] as? [[String: Any]]) ?? (json["drifts"] as? [[String: Any]]) ?? []
+            if drifts.isEmpty {
+                model.driftsMeta = "No live drift · no Check! Drift tags."
+                model.drifts = []
+            } else {
+                model.driftsMeta = "Check! snapshot drift (fix toward system source of truth)"
+                model.drifts = drifts.prefix(8).enumerated().map { idx, d in
+                    let checks = d["checks"] as? [[String: Any]] ?? []
+                    let labels = checks.compactMap { $0["label"] as? String }.joined(separator: ", ")
+                    let area = d["area"] as? String ?? ""
+                    let name = d["name"] as? String ?? ""
+                    return DriftItem(
+                        id: "snap-\(idx)",
+                        label: "\(area) / \(name)",
+                        detail: " — \(labels.isEmpty ? "Drift" : labels)"
+                    )
+                }
+            }
+        }
+
+        return model
+    }
+}

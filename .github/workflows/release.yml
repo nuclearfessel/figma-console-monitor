@@ -4,7 +4,7 @@ name: Release
 # Win/Linux/Android → GitHub Release assets (portable / sideload).
 # macOS/iOS → App Store Connect / TestFlight when signing + app projects exist;
 #             mac also attaches a portable zip to the Release for convenience.
-# Shared version (desktop + Android): 0.0.1…0.0.9→0.1.0…→0.9.9→1.0.0→…
+# Shared version (desktop + Android + iOS): 0.0.1…0.0.9→0.1.0…→0.9.9→1.0.0→…
 # Each ship creates a new GitHub Release tag; then bumps package.json for next time.
 # README / docs / .cursor-only pushes are not a new release.
 # Keeps only the three newest GitHub Releases.
@@ -264,43 +264,33 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
       - name: iOS companion → TestFlight
         env:
+          VERSION: ${{ needs.version.outputs.name }}
           APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
           APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
           APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
+          IOS_DISTRIBUTION_P12: ${{ secrets.IOS_DISTRIBUTION_P12 }}
+          IOS_DISTRIBUTION_P12_PASSWORD: ${{ secrets.IOS_DISTRIBUTION_P12_PASSWORD }}
+          IOS_PROVISIONING_PROFILE: ${{ secrets.IOS_PROVISIONING_PROFILE }}
+          IOS_TEAM_ID: ${{ secrets.IOS_TEAM_ID }}
         run: |
           set -euo pipefail
-          mkdir -p dist
-          if [[ ! -d ios ]] || [[ -z "$(find ios -type f 2>/dev/null | head -n 1)" ]]; then
-            cat > dist/IOS-TESTFLIGHT-STATUS.txt <<EOF
-          iOS companion not in this repo yet (no ios/ project).
-          When the SwiftUI app lands, this job will archive, sign, and upload
-          to TestFlight using APP_STORE_CONNECT_* (already on the repository)
-          plus iOS distribution cert / provisioning secrets.
-          EOF
-            echo "Skipping iOS TestFlight — no ios/ project."
-            exit 0
-          fi
-          if [[ -z "${APP_STORE_CONNECT_KEY_ID:-}" || -z "${APP_STORE_CONNECT_ISSUER_ID:-}" || -z "${APP_STORE_CONNECT_PRIVATE_KEY:-}" ]]; then
-            cat > dist/IOS-TESTFLIGHT-STATUS.txt <<EOF
-          ios/ is present but APP_STORE_CONNECT_* secrets are incomplete.
-          EOF
-            echo "::warning::iOS TestFlight skipped — ASC secrets incomplete."
-            exit 0
-          fi
-          cat > dist/IOS-TESTFLIGHT-STATUS.txt <<EOF
-          ios/ is present and ASC API secrets exist, but the Xcode archive +
-          TestFlight upload steps are not wired in this workflow yet.
-          Add signing certs / profiles and fastlane or xcodebuild upload next.
-          EOF
-          echo "::warning::iOS project present — wire archive + TestFlight upload next."
+          chmod +x ios/ci/upload-testflight.sh
+          ios/ci/upload-testflight.sh
 
-      - name: Upload iOS status
+      - name: Upload iOS status (+ IPA when produced)
         uses: actions/upload-artifact@v4
         with:
           name: ios-status
-          path: dist/IOS-TESTFLIGHT-STATUS.txt
+          path: |
+            dist/IOS-TESTFLIGHT-STATUS.txt
+            dist/FigmaConsoleMonitor-*.ipa
           if-no-files-found: error
 
   publish:
@@ -329,7 +319,7 @@ jobs:
           ls -la packages
 
           notes=$(cat <<EOF
-          Figma Console Monitor **${VERSION}** (shared desktop + Android).
+          Figma Console Monitor **${VERSION}** (shared desktop + Android + iOS).
 
           Built entirely on GitHub Actions.
 
@@ -341,7 +331,7 @@ jobs:
 
           **macOS:** portable zip on this Release when attached; **TestFlight / App Store Connect** is the intended team install path once Mac signing is configured (see \`MAC-TESTFLIGHT-STATUS.txt\`).
 
-          **iOS:** **TestFlight** via App Store Connect when the companion ships (see \`IOS-TESTFLIGHT-STATUS.txt\`).
+          **iOS:** **TestFlight** via App Store Connect (see \`IOS-TESTFLIGHT-STATUS.txt\` and \`ios/README.md\`). Install from TestFlight — not from the Releases tab.
           EOF
           )
 
@@ -352,6 +342,7 @@ jobs:
             "packages/FigmaConsoleMonitor-Portable-${VERSION}.AppImage" \
             "packages/FigmaConsoleMonitor-${ANDROID_VERSION}.apk" \
             "packages/FigmaConsoleMonitor-debug.apk" \
+            "packages/FigmaConsoleMonitor-${VERSION}.ipa" \
             "packages/MAC-TESTFLIGHT-STATUS.txt" \
             "packages/IOS-TESTFLIGHT-STATUS.txt"
           do
@@ -392,7 +383,7 @@ jobs:
           git pull --ff-only origin main
           node scripts/bump-shared-version.mjs --bump
           next=$(node scripts/bump-shared-version.mjs --print)
-          git add package.json android/app/build.gradle.kts
+          git add package.json android/app/build.gradle.kts ios/FigmaConsoleMonitor.xcodeproj/project.pbxproj
           if git diff --cached --quiet; then
             echo "No version bump to commit"
             exit 0

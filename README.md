@@ -23,10 +23,10 @@ A lightweight desktop window that watches your local Figma setup. Think of it as
 - Light / Dark / System theme
 - A QR code so your phone can join over Wi‑Fi
 
-### On your phone (Android today)
+### On your phone (Android + iOS)
 The same story in a pocket-sized app: Status, Activity, Messages, and Settings. Pair once with the QR from the desktop; after that it stays in sync on your network.
 
-**iOS** is planned (TestFlight). **Mac** and **Linux** desktop builds are wired up for when you’re ready — Windows is what we use day to day right now.
+**Android** sideloads from the GitHub Release. **iOS** installs from **TestFlight** (see [`ios/README.md`](ios/README.md)). **Mac** and **Linux** desktop builds are wired up for when you’re ready — Windows is what we use day to day right now.
 
 ---
 
@@ -61,10 +61,10 @@ release/
   mac/       ← portable zipped .app
   linux/     ← portable AppImage
   android/   ← phone APK
-  ios/       ← TestFlight / device builds (when ready)
+  ios/       ← source only; install via TestFlight
 ```
 
-Pushing app changes to `main` builds **all platforms on GitHub Actions** and publishes a **new versioned GitHub Release** (shared desktop + Android version: `0.0.1`…`0.0.9`→`0.1.0`…→`1.0.0`… — see [`release/README.md`](release/README.md)). Windows / Linux / Android land on the **Releases** tab as portable / sideload files; **macOS** and **iOS** go through **App Store Connect / TestFlight** when those apps and signing are ready. **Go!** then pulls only the new Windows + Android builds onto this machine — it does not pack locally.
+Pushing app changes to `main` builds **all platforms on GitHub Actions** and publishes a **new versioned GitHub Release** (shared desktop + Android + iOS version: `0.0.1`…`0.0.9`→`0.1.0`…→`1.0.0`… — see [`release/README.md`](release/README.md)). Windows / Linux / Android land on the **Releases** tab as portable / sideload files; **macOS** and **iOS** go through **App Store Connect / TestFlight** when signing secrets are ready. **Go!** then pulls only the new Windows + Android builds onto this machine — it does not pack locally.
 
 ---
 
