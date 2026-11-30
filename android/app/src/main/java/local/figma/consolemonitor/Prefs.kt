@@ -24,6 +24,15 @@ class Prefs(context: Context) {
 
     fun isPaired(): Boolean = host.isNotBlank() && token.isNotBlank()
 
+    /** Persist pairing before starting the monitor service (commit, not apply). */
+    fun savePairing(host: String, port: Int, token: String) {
+        sp.edit()
+            .putString("host", host.trim())
+            .putInt("port", port)
+            .putString("token", token.trim())
+            .commit()
+    }
+
     fun baseHttp(): String? {
         if (!isPaired()) return null
         return "http://$host:$port"

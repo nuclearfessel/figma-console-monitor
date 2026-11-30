@@ -1,0 +1,21 @@
+---
+description: All code changes happen on updates-fixes, never directly on main
+alwaysApply: true
+---
+
+# Work on updates-fixes
+
+Every change starts on the **`updates-fixes`** branch — the same branch **New!** creates. This includes plan implementation, bug fixes, docs, and small edits. Planning mode does not waive it. The user does **not** need to say **New!** for you to use this branch.
+
+Before the first edit in a task:
+
+1. Check the current branch with `git branch --show-current`.
+2. If it is `main` or `master` (or any branch other than `updates-fixes`):
+   - If `updates-fixes` already exists locally, check it out and continue on it.
+   - If it does not exist, create it from the latest `main` and switch to it (`git checkout -b updates-fixes main` after fetching if needed).
+3. Do **not** invent other feature branch names (`list-handoff`, `android-connect-speed`, etc.). Always use `updates-fixes`.
+4. Leave `main` for merging a finished branch via **Go!**. Do not commit the work directly on `main`.
+
+**New!** still means “start fresh”: delete and recreate `updates-fixes` from the latest `main` (see the New! and Go! rule). Everyday work without **New!** reuses the existing `updates-fixes` branch.
+
+If the working tree already has unrelated uncommitted files, leave those files unstaged. Do not move or rewrite existing commits on `main` unless the user asks.

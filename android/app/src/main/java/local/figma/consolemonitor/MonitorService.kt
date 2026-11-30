@@ -7,6 +7,7 @@ import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
+import android.net.Network
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -18,21 +19,26 @@ import okhttp3.Response
 import okio.BufferedSource
 import org.json.JSONObject
 import java.io.IOException
+import java.net.InetSocketAddress
+import java.net.Socket
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
 
 class MonitorService : Service() {
-    private val client = OkHttpClient.Builder()
-        .readTimeout(0, TimeUnit.MILLISECONDS)
-        .retryOnConnectionFailure(true)
-        .build()
+    /** Default client — replaced with a Wi‑Fi–bound client when possible. */
+    @Volatile
+    private var client: OkHttpClient = buildClient(null)
 
     private var call: Call? = null
     private var statusCall: Call? = null
+    private var probeCall: Call? = null
     private val running = AtomicBoolean(false)
+    private val generation = AtomicInteger(0)
     private var lastBridge: Boolean? = null
     private var apiMismatch = false
     private var lastSystemStatusFetch = 0L
+    private var wifiNetwork: Network? = null
     private val statusHandler = android.os.Handler(android.os.Looper.getMainLooper())
     private val statusTick = object : Runnable {
         override fun run() {
@@ -53,6 +59,9 @@ class MonitorService : Service() {
                 return START_NOT_STICKY
             }
             else -> {
+                // Always restart so a fresh QR / host takes effect immediately
+                // instead of waiting out a hung prior connect.
+                stopMonitor()
                 startForeground(NOTIF_ONGOING, buildOngoing("Connecting to your PC…"))
                 startMonitor()
             }
@@ -60,8 +69,25 @@ class MonitorService : Service() {
         return START_STICKY
     }
 
+    private fun buildClient(network: Network?): OkHttpClient {
+        val builder = OkHttpClient.Builder()
+            .connectTimeout(3, TimeUnit.SECONDS)
+            .readTimeout(0, TimeUnit.MILLISECONDS) // SSE stays open
+            .writeTimeout(8, TimeUnit.SECONDS)
+            .callTimeout(0, TimeUnit.MILLISECONDS)
+            .retryOnConnectionFailure(true)
+        if (network != null) {
+            builder.socketFactory(network.socketFactory)
+        }
+        return builder.build()
+    }
+
     private fun startMonitor() {
-        if (!running.compareAndSet(false, true)) return
+        val gen = generation.incrementAndGet()
+        running.set(true)
+        apiMismatch = false
+        lastBridge = null
+
         val prefs = Prefs(this)
         val base = prefs.baseHttp()
         if (base == null) {
@@ -74,35 +100,129 @@ class MonitorService : Service() {
             stopSelf()
             return
         }
+
         publishStatus(
             "Connecting to your PC…",
-            "Reaching ${prefs.host}:${prefs.port}. Keep the desktop monitor open on the same Wi‑Fi."
+            "Reaching ${prefs.host}:${prefs.port} on Wi‑Fi. Keep the desktop monitor open."
+        )
+
+        // Bind to Wi‑Fi first — cellular default route is the usual “hangs forever” cause on LAN.
+        WifiHelper.bindProcessToWifi(this, timeoutMs = 5_000L) { network ->
+            if (generation.get() != gen || !running.get()) return@bindProcessToWifi
+            wifiNetwork = network
+            client = buildClient(network)
+            if (network == null) {
+                publishStatus(
+                    "Connecting to your PC…",
+                    "Wi‑Fi not confirmed yet — still trying ${prefs.host}:${prefs.port}."
+                )
+            }
+            probeThenStream(gen, prefs, base)
+        }
+    }
+
+    private fun probeThenStream(gen: Int, prefs: Prefs, base: String) {
+        if (generation.get() != gen || !running.get()) return
+
+        // Fast TCP reachability on the Wi‑Fi network (fails in ~1.5s, not a long HTTP hang).
+        val network = wifiNetwork
+        Thread {
+            val reachable = tryTcp(network, prefs.host, prefs.port, 1_500)
+            statusHandler.post {
+                if (generation.get() != gen || !running.get()) return@post
+                if (!reachable) {
+                    val title = "Can't reach your PC yet"
+                    val body =
+                        "What changed: no answer from ${prefs.host}:${prefs.port}. Where: Wi‑Fi / firewall. Do this: same network as the PC, desktop monitor open, firewall allows 9323. Retrying…"
+                    publishStatus(title, body)
+                    scheduleRestart(gen, 1_200L)
+                    return@post
+                }
+                // Public /pair is cheap auth-free proof the relay is up.
+                val probeReq = Request.Builder()
+                    .url("$base/pair")
+                    .get()
+                    .build()
+                probeCall?.cancel()
+                probeCall = client.newCall(probeReq)
+                probeCall?.enqueue(object : Callback {
+                    override fun onFailure(call: Call, e: IOException) {
+                        if (generation.get() != gen || !running.get()) return
+                        publishStatus(
+                            "Can't reach your PC yet",
+                            "What changed: probe failed (${e.message ?: "error"}). Where: Wi‑Fi to ${prefs.host}. Retrying…"
+                        )
+                        scheduleRestart(gen, 1_200L)
+                    }
+
+                    override fun onResponse(call: Call, response: Response) {
+                        response.close()
+                        if (generation.get() != gen || !running.get()) return
+                        if (!response.isSuccessful) {
+                            publishStatus(
+                                "PC refused the probe",
+                                "What changed: HTTP ${response.code} from the relay. Where: desktop monitor. Retrying…"
+                            )
+                            scheduleRestart(gen, 1_500L)
+                            return
+                        }
+                        openSse(gen, prefs, base)
+                    }
+                })
+            }
+        }.start()
+    }
+
+    private fun tryTcp(network: Network?, host: String, port: Int, timeoutMs: Int): Boolean {
+        return try {
+            val socket = if (network != null) {
+                network.socketFactory.createSocket()
+            } else {
+                Socket()
+            }
+            socket.use { s ->
+                s.connect(InetSocketAddress(host, port), timeoutMs)
+                true
+            }
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    private fun openSse(gen: Int, prefs: Prefs, base: String) {
+        if (generation.get() != gen || !running.get()) return
+        publishStatus(
+            "Connected to relay — waiting for live data…",
+            "PC link ${prefs.host}:${prefs.port}. Opening live stream…"
         )
         statusHandler.removeCallbacks(statusTick)
         statusHandler.post(statusTick)
+
         val url = "$base/monitor/stream"
         val req = Request.Builder()
             .url(url)
             .header("Authorization", "Bearer ${prefs.token}")
             .get()
             .build()
+        call?.cancel()
         call = client.newCall(req)
         call?.enqueue(object : Callback {
             override fun onFailure(call: Call, e: IOException) {
-                if (!running.get()) return
+                if (generation.get() != gen || !running.get()) return
                 val title = "Can't reach your PC"
                 val body =
                     "What changed: the phone lost contact. Where: your Wi‑Fi. Do this: keep the desktop monitor open and stay on the same network. (${e.message ?: "connection failed"})"
                 publishStatus(title, body)
                 notifyHealth(title, body)
                 lastBridge = null
-                running.set(false)
-                android.os.Handler(mainLooper).postDelayed({
-                    if (running.get().not()) startMonitor()
-                }, 4000)
+                scheduleRestart(gen, 1_500L)
             }
 
             override fun onResponse(call: Call, response: Response) {
+                if (generation.get() != gen) {
+                    response.close()
+                    return
+                }
                 if (!response.isSuccessful) {
                     val title = if (response.code == 401) "Access code doesn't match" else "PC refused the connection"
                     val body = if (response.code == 401) {
@@ -113,30 +233,50 @@ class MonitorService : Service() {
                     publishStatus(title, body)
                     notifyHealth(title, body)
                     response.close()
-                    running.set(false)
-                    android.os.Handler(mainLooper).postDelayed({ startMonitor() }, 4000)
+                    // Don't hammer on bad token
+                    val delay = if (response.code == 401) 5_000L else 1_500L
+                    scheduleRestart(gen, delay)
                     return
                 }
                 val source = response.body?.source() ?: return
                 try {
                     readSse(source)
                 } catch (e: Exception) {
-                    if (running.get()) {
+                    if (running.get() && generation.get() == gen) {
                         val title = "Live updates paused"
                         val body =
-                            "What changed: the live link stopped. Where: Wi‑Fi to your PC. Do this: wait a moment or tap Save and watch again. (${e.message ?: "disconnected"})"
+                            "What changed: the live link stopped. Where: Wi‑Fi to your PC. Do this: wait a moment or tap refresh. (${e.message ?: "disconnected"})"
                         publishStatus(title, body)
                         notifyHealth(title, body)
                     }
                 } finally {
                     response.close()
-                    running.set(false)
-                    if (!apiMismatch) {
-                        android.os.Handler(mainLooper).postDelayed({ startMonitor() }, 2500)
+                    if (running.get() && generation.get() == gen && !apiMismatch) {
+                        scheduleRestart(gen, 1_200L)
                     }
                 }
             }
         })
+    }
+
+    private fun scheduleRestart(gen: Int, delayMs: Long) {
+        if (generation.get() != gen) return
+        statusHandler.postDelayed({
+            if (generation.get() != gen) return@postDelayed
+            if (!running.get()) return@postDelayed
+            // Soft restart without tearing down the foreground service.
+            call?.cancel()
+            probeCall?.cancel()
+            statusCall?.cancel()
+            val prefs = Prefs(this)
+            val base = prefs.baseHttp() ?: return@postDelayed
+            WifiHelper.bindProcessToWifi(this, timeoutMs = 3_000L) { network ->
+                if (generation.get() != gen || !running.get()) return@bindProcessToWifi
+                wifiNetwork = network
+                client = buildClient(network)
+                probeThenStream(gen, prefs, base)
+            }
+        }, delayMs)
     }
 
     private fun publishStatus(title: String, detail: String) {
@@ -246,12 +386,21 @@ class MonitorService : Service() {
     }
 
     private fun stopMonitor() {
+        generation.incrementAndGet() // invalidate in-flight callbacks
         running.set(false)
-        statusHandler.removeCallbacks(statusTick)
+        statusHandler.removeCallbacksAndMessages(null)
         call?.cancel()
         call = null
+        probeCall?.cancel()
+        probeCall = null
         statusCall?.cancel()
         statusCall = null
+        try {
+            val cm = getSystemService(CONNECTIVITY_SERVICE) as android.net.ConnectivityManager
+            cm.bindProcessToNetwork(null)
+        } catch (_: Exception) {
+        }
+        wifiNetwork = null
     }
 
     private fun nm() = getSystemService(NOTIFICATION_SERVICE) as NotificationManager

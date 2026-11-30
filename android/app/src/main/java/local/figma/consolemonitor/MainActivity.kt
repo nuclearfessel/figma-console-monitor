@@ -452,9 +452,8 @@ class MainActivity : AppCompatActivity() {
 
     private fun applyPairingAndWatch(pairing: PairingTarget) {
         pendingPairing = null
-        prefs.host = pairing.host
-        prefs.port = pairing.port
-        prefs.token = pairing.token
+        // Commit before the service reads prefs — apply() can race and look "unpaired".
+        prefs.savePairing(pairing.host, pairing.port, pairing.token)
         fillFields(pairing)
         maybeRequestNotifPermission()
         refreshSetupVisibility()
@@ -465,7 +464,16 @@ class MainActivity : AppCompatActivity() {
             "Helper —",
         )
         Toast.makeText(this, "Linked to ${pairing.host}. Watching now.", Toast.LENGTH_SHORT).show()
-        MonitorService.start(this)
+        // Bind to Wi‑Fi before the service starts so the first connect isn't tried on cellular.
+        WifiHelper.bindProcessToWifi(this, timeoutMs = 4_000L) {
+            setConnectionChrome(
+                DotState.YELLOW,
+                "Connecting to your PC…",
+                "PC link ready",
+                "Helper —",
+            )
+            MonitorService.start(this)
+        }
     }
 
     private fun fillFields(pairing: PairingTarget) {

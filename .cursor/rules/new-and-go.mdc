@@ -1,0 +1,41 @@
+---
+description: New! resets updates-fixes; Go! commits, merges, pushes, builds all five platforms into release/, and deletes other branches
+alwaysApply: true
+---
+
+# New! and Go!
+
+These words are commands. Quoting them while defining or explaining the rule is not a command.
+
+Same trigger style as Shopped and TimeIt: **`New!`** and **`Go!`** are case-sensitive and include the exclamation mark.
+
+All day-to-day work uses the **`updates-fixes`** branch, even when the user never says **New!** (see the work-on-branches rule).
+
+## New!
+
+When the user says **New!**:
+
+1. Check out the latest `main`.
+2. Create a branch named `updates-fixes` from that `main` and switch to it.
+3. If `updates-fixes` already exists, delete that local branch and create it again from the latest `main`. If deleting it would discard uncommitted work, stop and say so.
+
+Leave unrelated uncommitted files unstaged.
+
+## Go!
+
+When the user says **Go!**, that is an explicit request to finish the current work (commit, merge, push, release builds, branch cleanup). Scope it down only if the user says so (e.g. `docs only`, `no release builds`).
+
+1. On `updates-fixes`, commit the work for this session. Do not commit secrets or unrelated dirty files. Do not create an empty commit.
+2. Merge `updates-fixes` into `main`. Do not force-push `main`.
+3. Push `main`.
+4. **Release builds** for **all five platforms** into `release/` unless the ship is docs-only / no release builds, or the push only changes `README.md` / `docs/**` / `.cursor/**`:
+   - Windows → `release/windows/` (`npm run pack:windows`)
+   - macOS → `release/mac/` (`npm run pack:mac`)
+   - Linux → `release/linux/` (`npm run pack:linux`)
+   - Android → `release/android/` (`npm run pack:android`)
+   - iOS → `release/ios/` (Xcode / TestFlight pack path when the iOS app exists)
+   - Attempt every platform. If this machine cannot produce one (e.g. macOS/iOS on Windows), say so clearly and continue the others — do not silently skip the requirement.
+   - If `.github/workflows/release.yml` (or similar) exists and a push to `main` should start it, confirm with `gh run list --workflow=release.yml`. If it did not start, say why. Also update `release/README.md` description if the five-platform expectation changes.
+5. After `main` is pushed, delete every local and remote branch except `main`. Do not delete `main` or any tags.
+
+Report the commit, merge/push result, what landed under `release/`, and which branches were deleted.
