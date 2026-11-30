@@ -30,6 +30,8 @@ Pushing app changes to `main` (or **Go!**) runs `.github/workflows/release.yml` 
 
 Add yourself as an **Internal** TestFlight tester in App Store Connect the first time the app appears.
 
+`Info.plist` sets `ITSAppUsesNonExemptEncryption` to `false` (HTTPS-only), so App Store Connect should not ask for export compliance on each build.
+
 ## Local (Mac only)
 
 ```bash
