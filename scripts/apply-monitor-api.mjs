@@ -139,53 +139,39 @@ const methodsBlock = `
     };
   }
 
-  /** Debounced inventories for whatever file is open (DS-agnostic). */
+  /** Debounced inventories for every Bridge-connected file (not only the active tab). */
   private scheduleDesignInventoryRefresh(): void {
-    const active = this.getConnectedFileInfo();
-    if (!active?.fileKey) {
+    const connected = this.getConnectedFiles();
+    if (!connected.length) {
       this._componentsInventory = null;
       this._variablesInventory = null;
       return;
     }
-    this.scheduleComponentsInventoryRefresh();
-    this.scheduleVariablesInventoryRefresh();
-    this.scheduleLibrarySyncRefresh();
-  }
-
-  private scheduleLibrarySyncRefresh(): void {
     if (this._librarySyncBusy) return;
-    if (Date.now() - this._librarySyncAt < 3000) return;
+    if (Date.now() - this._librarySyncAt < 4000) return;
     this._librarySyncBusy = true;
-    void this.refreshLibrarySyncInventory()
+    void this.refreshAllConnectedInventories()
       .catch(() => {})
       .finally(() => {
         this._librarySyncBusy = false;
+        this._librarySyncAt = Date.now();
       });
   }
 
-  private scheduleComponentsInventoryRefresh(): void {
-    if (this._componentsInventoryBusy) return;
-    if (Date.now() - this._componentsInventoryAt < 2500) return;
-    this._componentsInventoryBusy = true;
-    void this.refreshComponentsInventory()
-      .catch(() => {})
-      .finally(() => {
-        this._componentsInventoryBusy = false;
-      });
+  private async refreshAllConnectedInventories(): Promise<void> {
+    const connected = this.getConnectedFiles();
+    const active = this.getConnectedFileInfo();
+    for (const f of connected) {
+      if (!f.fileKey) continue;
+      await this.refreshVariablesInventory(f.fileKey).catch(() => {});
+      await this.refreshLibrarySyncInventory(f.fileKey).catch(() => {});
+    }
+    if (active?.fileKey) {
+      await this.refreshComponentsInventory(active.fileKey).catch(() => {});
+    }
   }
 
-  private scheduleVariablesInventoryRefresh(): void {
-    if (this._variablesInventoryBusy) return;
-    if (Date.now() - this._variablesInventoryAt < 2500) return;
-    this._variablesInventoryBusy = true;
-    void this.refreshVariablesInventory()
-      .catch(() => {})
-      .finally(() => {
-        this._variablesInventoryBusy = false;
-      });
-  }
-
-  private async refreshComponentsInventory(): Promise<void> {
+  private async refreshComponentsInventory(fileKey: string): Promise<void> {
     try {
       const code = \`
         const sets = []; const comps = [];
@@ -236,7 +222,7 @@ const methodsBlock = `
           sets, components: comps
         };
       \`;
-      const crawl = await this.sendCommand('EXECUTE_CODE', { code, timeout: 45000 }, 50000);
+      const crawl = await this.sendCommand('EXECUTE_CODE', { code, timeout: 45000 }, 50000, fileKey);
       const payload = crawl?.result ?? crawl;
       if (payload && (payload.sets || payload.components)) {
         this._componentsInventory = payload as Record<string, unknown>;
@@ -248,7 +234,7 @@ const methodsBlock = `
     }
   }
 
-  private async refreshVariablesInventory(): Promise<void> {
+  private async refreshVariablesInventory(fileKey: string): Promise<void> {
     try {
       const code = \`
         const collections = [];
@@ -308,12 +294,19 @@ const methodsBlock = `
           unpublishedCount
         };
       \`;
-      const crawl = await this.sendCommand('EXECUTE_CODE', { code, timeout: 45000 }, 50000);
+      const crawl = await this.sendCommand('EXECUTE_CODE', { code, timeout: 45000 }, 50000, fileKey);
       const payload = crawl?.result ?? crawl;
       if (payload && (payload.variables || payload.collections)) {
-        this._variablesInventory = payload as Record<string, unknown>;
+        const fk =
+          (typeof payload.fileKey === 'string' && payload.fileKey) ||
+          fileKey ||
+          this.getConnectedFileInfo()?.fileKey;
+        // Keep "active" mirrors for the file we just crawled when it is active.
+        const active = this.getConnectedFileInfo();
+        if (active?.fileKey && fk === active.fileKey) {
+          this._variablesInventory = payload as Record<string, unknown>;
+        }
         this._variablesInventoryAt = Date.now();
-        const fk = typeof payload.fileKey === 'string' ? payload.fileKey : this.getConnectedFileInfo()?.fileKey;
         if (fk) this._libraryInventories[fk] = payload as Record<string, unknown>;
         this.broadcastMonitorSnapshot();
       }
@@ -322,7 +315,7 @@ const methodsBlock = `
     }
   }
 
-  private async refreshLibrarySyncInventory(): Promise<void> {
+  private async refreshLibrarySyncInventory(fileKey: string): Promise<void> {
     try {
       const code = \`
         const fileKey = figma.fileKey || null;
@@ -405,10 +398,11 @@ const methodsBlock = `
           }
         };
       \`;
-      const crawl = await this.sendCommand('EXECUTE_CODE', { code, timeout: 55000 }, 60000);
+      const crawl = await this.sendCommand('EXECUTE_CODE', { code, timeout: 55000 }, 60000, fileKey);
       const payload = crawl?.result ?? crawl;
       const fk =
         (typeof payload?.fileKey === 'string' && payload.fileKey) ||
+        fileKey ||
         this.getConnectedFileInfo()?.fileKey ||
         null;
       if (fk && payload) {

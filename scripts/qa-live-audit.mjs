@@ -102,10 +102,37 @@ const multi = {
     },
   ],
 };
-const offline = auditLive({ pack: multi, snapshot: { activeFile: { fileKey: 'DDD' } } });
+const offline = auditLive({
+  pack: multi,
+  snapshot: {
+    activeFile: { fileKey: 'DDD' },
+    connectedFiles: [{ fileKey: 'DDD' }, { fileKey: 'AAA' }, { fileKey: 'BBB' }],
+    monitorApiVersion: 3,
+    libraryInventories: {},
+  },
+});
 const offlineLib = offline.liveDrifts.filter((d) => d.ruleId === 'dependency-file-offline');
 if (offlineLib.length !== 2) bad(`expected 2 offline edges, got ${offlineLib.length}`);
 else ok('multi-upstream offline limps (2)');
+if (!offlineLib.every((d) => /both libraries are Bridge-connected/i.test(d.summary))) {
+  bad('offline message should say both connected when inventories pending');
+} else ok('offline message distinguishes connected-but-pending');
+
+const staleMcp = auditLive({
+  pack,
+  snapshot: {
+    activeFile: { fileKey: pack.componentsFileKey },
+    connectedFiles: [
+      { fileKey: pack.componentsFileKey },
+      { fileKey: pack.foundationsFileKey },
+    ],
+    // no monitorApiVersion / libraryInventories → stale MCP process
+  },
+});
+const staleMsg = staleMcp.liveDrifts.find((d) => d.ruleId === 'dependency-file-offline');
+if (!staleMsg || !/monitorApiVersion missing/i.test(staleMsg.summary)) {
+  bad('stale MCP should explain monitorApiVersion missing');
+} else ok('stale MCP messaging');
 
 const snap = {
   activeFile: { fileKey: 'DDD' },
@@ -201,7 +228,7 @@ const patch = fs.readFileSync(path.join(ROOT, 'scripts', 'apply-monitor-api.mjs'
 for (const needle of [
   'monitorApiVersion: 3',
   'libraryInventories',
-  'scheduleLibrarySyncRefresh',
+  'refreshAllConnectedInventories',
   'refreshLibrarySyncInventory',
 ]) {
   if (!patch.includes(needle)) bad(`apply-monitor-api missing ${needle}`);
