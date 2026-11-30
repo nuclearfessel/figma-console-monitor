@@ -66,9 +66,9 @@ Write-Host "Syncing Simple DS System Status (Check! drift pack) into monitors...
 node (Join-Path $MonitorRoot "scripts\sync-simple-ds-status.mjs")
 
 if (-not $SkipWindowsPack) {
-  Write-Host "Rebuilding Windows portable EXE..."
+  Write-Host "Rebuilding Windows portable EXE → release\windows\ ..."
   Push-Location $MonitorRoot
-  npm run pack:portable
+  npm run pack:windows
   Pop-Location
 }
 
@@ -76,20 +76,7 @@ if (-not $SkipAndroid) {
   if (-not (Test-Path (Join-Path $AndroidRoot "gradlew.bat"))) {
     Write-Warning "Android project missing gradlew.bat at $AndroidRoot — skipped"
   } else {
-    Write-Host "Building Android debug APK..."
-    Push-Location $AndroidRoot
-    .\gradlew.bat assembleDebug
-    Pop-Location
-    $apk = Get-ChildItem (Join-Path $AndroidRoot "app\build\outputs\apk\debug\*.apk") | Select-Object -First 1
-    if ($apk) {
-      $outDir = Join-Path $MonitorRoot "release\android"
-      New-Item -ItemType Directory -Force -Path $outDir | Out-Null
-      $dest = Join-Path $outDir "FigmaConsoleMonitor-debug.apk"
-      Copy-Item $apk.FullName $dest -Force
-      New-Item -ItemType Directory -Force -Path (Join-Path $AndroidRoot "release") | Out-Null
-      Copy-Item $apk.FullName (Join-Path $AndroidRoot "release\FigmaConsoleMonitor-debug.apk") -Force
-      Write-Host "Android APK: $dest"
-    }
+    & (Join-Path $MonitorRoot "scripts\pack-android.ps1")
   }
 }
 
@@ -99,6 +86,6 @@ Write-Host ""
 Write-Host "Done. Local MCP is $pkgVersion with /monitor (monitorApiVersion=$api)."
 Write-Host "1) Fully quit and reopen Cursor"
 Write-Host "2) Open Desktop Bridge in Figma"
-Write-Host "3) Relaunch Windows monitor: $MonitorRoot\release\FigmaConsoleMonitor-Portable-*.exe"
+Write-Host "3) Relaunch Windows monitor: $MonitorRoot\release\windows\FigmaConsoleMonitor-Portable-*.exe"
 Write-Host "4) Sideload Android APK: $MonitorRoot\release\android\FigmaConsoleMonitor-debug.apk"
 Write-Host "   adb install -r `"$MonitorRoot\release\android\FigmaConsoleMonitor-debug.apk`""

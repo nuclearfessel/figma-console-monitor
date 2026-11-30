@@ -2,9 +2,12 @@
 node_modules/
 *.log
 .DS_Store
-release/
 
-# Android
+# Built installs (all platforms land under release/)
+/release/*
+!/release/README.md
+
+# Android build junk (APKs go to ../../release/android)
 android/.gradle/
 android/.kotlin/
 android/local.properties
@@ -13,8 +16,8 @@ android/*.iml
 android/build/
 android/app/build/
 android/captures/
+android/release/
 android/*.apk
-!android/release/*.apk
 
 # Secrets / local machine
 .env

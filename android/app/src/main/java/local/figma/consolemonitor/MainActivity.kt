@@ -49,6 +49,14 @@ class MainActivity : AppCompatActivity() {
     /** Hide activity / message items at or before these wall-clock millis after Clear. */
     private var activityClearedAtMs = 0L
     private var messagesClearedAtMs = 0L
+    /** Bottom-nav page to show; restored after theme recreate. */
+    private var currentNavId = R.id.nav_status
+
+    companion object {
+        private const val STATE_NAV_ID = "nav_id"
+        private const val STATE_ACTIVITY_CLEARED = "activity_cleared_at"
+        private const val STATE_MESSAGES_CLEARED = "messages_cleared_at"
+    }
 
     private val notifPermission = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -173,8 +181,12 @@ class MainActivity : AppCompatActivity() {
         showEmptyIn(binding.consoleBody, "No messages yet")
         refreshThemeButtons()
         refreshSetupVisibility()
-        binding.bottomNav.selectedItemId = R.id.nav_status
-        showPage(R.id.nav_status)
+        // Theme switches recreate the Activity; keep the user on Settings (or whichever tab).
+        currentNavId = savedInstanceState?.getInt(STATE_NAV_ID, R.id.nav_status) ?: R.id.nav_status
+        activityClearedAtMs = savedInstanceState?.getLong(STATE_ACTIVITY_CLEARED, 0L) ?: 0L
+        messagesClearedAtMs = savedInstanceState?.getLong(STATE_MESSAGES_CLEARED, 0L) ?: 0L
+        binding.bottomNav.selectedItemId = currentNavId
+        showPage(currentNavId)
         if (prefs.isPaired()) {
             setConnectionChrome(DotState.YELLOW, "Connecting to your PC…", "PC link ready", "Helper —")
             MonitorService.start(this)
@@ -229,7 +241,15 @@ class MainActivity : AppCompatActivity() {
         handlePairIntent(intent)
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putInt(STATE_NAV_ID, currentNavId)
+        outState.putLong(STATE_ACTIVITY_CLEARED, activityClearedAtMs)
+        outState.putLong(STATE_MESSAGES_CLEARED, messagesClearedAtMs)
+    }
+
     private fun showPage(itemId: Int) {
+        currentNavId = itemId
         binding.pageStatus.visibility = if (itemId == R.id.nav_status) View.VISIBLE else View.GONE
         binding.pageActivity.visibility = if (itemId == R.id.nav_activity) View.VISIBLE else View.GONE
         binding.pageMessages.visibility = if (itemId == R.id.nav_messages) View.VISIBLE else View.GONE

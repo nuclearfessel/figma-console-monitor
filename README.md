@@ -1,55 +1,94 @@
 ﻿# Figma Console Monitor
 
-Private tooling for monitoring local Figma Console MCP / Simple DS Check! status.
+A small companion for Simple DS work in Figma.
 
-| Piece | Path | What it is |
-|---|---|---|
-| Desktop | repo root (Electron) | Windows (and soon Mac/Linux) panel + LAN relay on TCP **9323** |
-| Android | `android/` | Phone companion over Wi‑Fi (QR / token pairing) |
+It sits next to your design file and shows, in realtime, whether the system is healthy — **what file you’re in**, **what’s selected**, **recent edits**, **messages from Figma**, and the latest **Check! / System Status** (Agree, Drift, Not checked). Same picture on your **desk** and on your **phone**, so you can glance at status without digging through plugins or consoles.
 
-## Prerequisites
+This is **private team tooling** — not an App Store product. You install it yourself and use it while you design.
 
-1. Local Figma Console MCP running (Cursor `figma-console` MCP)
-2. `/monitor` patch applied (`npm run apply-monitor-api`)
-3. Figma Desktop Bridge open (`Local · ready`)
+---
 
-## Desktop (Electron)
+## What you get
 
-```powershell
-npm start
-# portable Windows EXE
-npm run pack:portable
+### On your computer
+A lightweight desktop window that watches your local Figma setup. Think of it as a status board:
+
+- Connection health (is Figma sharing? is the helper alive?)
+- System Status from Check! — impact summary, pass/drift chips, area counts
+- The file and page you’re in
+- What’s selected on the canvas
+- Recent edits and messages from Figma
+- Theme that matches Simple DS (Light / Dark / System)
+- A QR code so your phone can join over Wi‑Fi
+
+### On your phone (Android today)
+The same story in a pocket-sized app: Status, Activity, Messages, and Settings. Pair once with the QR from the desktop; after that it stays in sync on your network.
+
+**iOS** is planned (TestFlight). **Mac** and **Linux** desktop builds are wired up for when you’re ready — Windows is what we use day to day right now.
+
+---
+
+## Who it’s for
+
+| You… | You’ll care about… |
+|---|---|
+| **Designers** | Seeing Check! drift and selection without leaving the flow of designing. Glancing at status on your phone in a review. |
+| **Developers** | A live feed of file, selection, edits, and console messages while Desktop Bridge is running — plus a clear place built installs go. |
+
+You don’t need to understand the internals to use it. Designers: open the desktop app, connect Figma, optionally scan the QR. Developers: see **Getting set up** below when you’re installing or updating.
+
+---
+
+## How the pieces fit
+
+```
+Figma (with Desktop Bridge)
+        ↓
+  Local helper on your PC
+        ↓
+  Desktop Monitor  ←→  Phone (same Wi‑Fi)
 ```
 
-Output: `release\FigmaConsoleMonitor-Portable-*.exe`
+Everything stays on your machine and your network. Nothing is published to a public store for end users.
 
-## Android
+Built installs for every platform live in one place:
 
-```powershell
-cd android
-.\gradlew.bat assembleDebug
-adb install -r .\release\FigmaConsoleMonitor-debug.apk
+```
+release/
+  windows/   ← desktop app for PC
+  mac/       ← desktop app for Mac (when built)
+  linux/     ← desktop app for Linux (when built)
+  android/   ← phone APK
+  ios/       ← TestFlight / device builds (when ready)
 ```
 
-`npm run update-mcp` also rebuilds the APK into `release\android\` from the desktop scripts.
+---
 
-## Wi‑Fi relay
+## Getting set up (short version)
 
-1. Enable phone sharing in the desktop Settings (QR + access code)
-2. Allow the firewall rule once:
+**Desktop**
+1. Have Figma open with **Desktop Bridge** running.
+2. Launch the monitor (`npm start`, or the portable app under `release/windows/`).
+3. Confirm the status pills look connected.
 
-```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\add-firewall-rule.ps1
-```
+**Phone**
+1. In the desktop app, open **Settings** and turn on phone sharing (QR + access code).
+2. Allow the one-time firewall prompt if Windows asks.
+3. Install the Android build from `release/android/`, scan the QR, same Wi‑Fi as the PC.
 
-3. On the phone (same Wi‑Fi), scan the QR or paste host / port / token
+**After tooling updates**
+Run `npm run update-mcp` on the PC — it refreshes the local helper and rebuilds Windows + Android into `release/`.
 
-Shared contract: `monitorApiVersion` in `shared\monitor-api-version.json`. If the phone shows an API mismatch, run `npm run update-mcp` and reinstall the APK.
+More detail for builders lives in [`release/README.md`](release/README.md) and [`android/README.md`](android/README.md).
 
-## Keeping clients in sync after MCP upgrades
+---
 
-```powershell
-npm run update-mcp
-```
+## Design language
 
-That downloads the latest Console MCP, re-applies `/monitor`, rebuilds the Windows portable EXE, and assembles the Android debug APK.
+The UI follows **Simple DS** chrome — the same light/dark feel as Storybook — so the monitor feels like part of the system, not a random utility window.
+
+---
+
+## Privacy
+
+This repo is private. Builds are for people on the team. Phone pairing uses a local access code on your Wi‑Fi; it is not a cloud service.

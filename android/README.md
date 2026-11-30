@@ -2,13 +2,14 @@
 
 Health client for the desktop monitor **LAN relay** (not a direct MCP bind).
 
-Lives in this monorepo under `android/`. See the [root README](../README.md) for pairing and `update-mcp`.
-
-## Install
+Built APKs are copied to the monorepo **`release/android/`** folder (same tree as Windows / Mac / Linux / iOS builds).
 
 ```powershell
-.\gradlew.bat assembleDebug
-adb install -r .\release\FigmaConsoleMonitor-debug.apk
+# from repo root
+npm run pack:android
+adb install -r .\release\android\FigmaConsoleMonitor-debug.apk
 ```
 
 Expected `monitorApiVersion`: **1** (`MonitorContract.EXPECTED_API_VERSION`).
+
+See the [root README](../README.md) for pairing and `update-mcp`.
