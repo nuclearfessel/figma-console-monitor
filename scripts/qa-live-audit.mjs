@@ -521,5 +521,128 @@ try {
   else ok(`package.json version ${ver}`);
 }
 
+// --- phone LAN relay Clear / Fix + dismissals on /system-status ---
+{
+  const { LanRelay } = require('../lib/lan-relay.js');
+  const http = require('http');
+  const dismissedMod = require('../lib/dismissed-untracked.js');
+  const { publicStatus, loadPack } = require('../lib/system-status.js');
+  const tmpDismiss = path.join(ROOT, '.tmp-qa-phone-dismissed.json');
+  dismissedMod.clearDismissed(tmpDismiss);
+
+  let dismissCalls = 0;
+  let fixCalls = 0;
+  const relay = new LanRelay({
+    port: 19323,
+    token: 'qa-token',
+    getUpstream: () => null,
+    getSystemStatus: (snapshot) =>
+      publicStatus(loadPack(), snapshot, {
+        dismissedUntracked: dismissedMod.loadDismissedSet(tmpDismiss),
+      }),
+    dismissUntracked: (entries) => {
+      dismissCalls += 1;
+      const items = dismissedMod.dismissUntracked(tmpDismiss, entries || []);
+      return { ok: true, count: items.length, items };
+    },
+    fixLiveDrifts: async (payload) => {
+      fixCalls += 1;
+      return {
+        ok: true,
+        repaired: (payload.drifts || []).map((d) => ({ name: d.name, ruleId: d.ruleId })),
+        failed: [],
+        status: publicStatus(loadPack(), null, {
+          dismissedUntracked: dismissedMod.loadDismissedSet(tmpDismiss),
+        }),
+      };
+    },
+  });
+
+  function req(method, urlPath, body) {
+    return new Promise((resolve, reject) => {
+      const data = body ? Buffer.from(JSON.stringify(body)) : null;
+      const r = http.request(
+        {
+          hostname: '127.0.0.1',
+          port: 19323,
+          path: urlPath,
+          method,
+          headers: {
+            Authorization: 'Bearer qa-token',
+            ...(data
+              ? { 'Content-Type': 'application/json', 'Content-Length': data.length }
+              : {}),
+          },
+        },
+        (res) => {
+          const chunks = [];
+          res.on('data', (c) => chunks.push(c));
+          res.on('end', () => {
+            const text = Buffer.concat(chunks).toString('utf8');
+            let json = null;
+            try {
+              json = JSON.parse(text);
+            } catch {}
+            resolve({ status: res.statusCode, json, text });
+          });
+        }
+      );
+      r.on('error', reject);
+      if (data) r.write(data);
+      r.end();
+    });
+  }
+
+  await relay.start();
+  try {
+    const status1 = await req('GET', '/system-status');
+    if (status1.status !== 200 || !status1.json?.phoneActions?.clearUntracked) {
+      bad('system-status missing phoneActions.clearUntracked');
+    } else ok('system-status advertises phoneActions');
+
+    const cleared = await req('POST', '/system-status/dismiss-untracked', {
+      entries: [{ fileKey: 'fk', nodeId: '1:2', name: 'Ghost' }],
+    });
+    if (cleared.status !== 200 || !cleared.json?.ok || dismissCalls !== 1) {
+      bad('dismiss-untracked POST failed');
+    } else ok('dismiss-untracked POST works');
+    if (!cleared.json?.status) bad('dismiss response missing status');
+    else ok('dismiss response includes refreshed status');
+
+    const fixed = await req('POST', '/system-status/fix-live-drifts', {
+      drifts: [{ ruleId: 'code-path-gap', name: 'Widget', area: 'Components' }],
+    });
+    if (fixed.status !== 200 || fixCalls !== 1 || !(fixed.json?.repaired || []).length) {
+      bad('fix-live-drifts POST failed');
+    } else ok('fix-live-drifts POST works');
+
+    const unauthorized = await new Promise((resolve, reject) => {
+      const r = http.request(
+        {
+          hostname: '127.0.0.1',
+          port: 19323,
+          path: '/system-status/dismiss-untracked',
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Content-Length': 2 },
+        },
+        (res) => {
+          resolve(res.statusCode);
+          res.resume();
+        }
+      );
+      r.on('error', reject);
+      r.write('{}');
+      r.end();
+    });
+    if (unauthorized !== 401) bad(`expected 401 without token, got ${unauthorized}`);
+    else ok('phone actions require bearer token');
+  } finally {
+    await relay.stop();
+    try {
+      fs.unlinkSync(tmpDismiss);
+    } catch {}
+  }
+}
+
 console.log(failed ? `\n${failed} failure(s)` : '\nAll QA checks passed');
 process.exit(failed ? 1 : 0);

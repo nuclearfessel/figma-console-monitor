@@ -23,6 +23,10 @@ android/*.apk
 ios/**/xcuserdata/
 ios/**/DerivedData/
 ios/**/*.xcuserstate
+ios/fastlane/signing-cache/
+ios/fastlane/report.xml
+ios/fastlane/README.md
+ios/fastlane/ExportOptions.plist
 *.ipa
 *.mobileprovision
 *.p12

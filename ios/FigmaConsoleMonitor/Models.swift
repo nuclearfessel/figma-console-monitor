@@ -22,6 +22,13 @@ struct DriftItem: Identifiable, Equatable {
     let id: String
     let label: String
     let detail: String
+    let ruleId: String
+    let fileKey: String
+    let nodeId: String
+    let name: String
+    let area: String
+    let page: String
+    var isUntracked: Bool { ruleId == "untracked-component" }
 }
 
 struct LaneChip: Identifiable, Equatable {
@@ -57,6 +64,11 @@ struct SystemStatusModel {
     var areas: [AreaChip] = []
     var driftsMeta: String = ""
     var drifts: [DriftItem] = []
+    var liveFixable: [DriftItem] = []
+    var untracked: [DriftItem] = []
+    var snapshotDrifts: [DriftItem] = []
+    var canClearUntracked: Bool = true
+    var canFixLiveDrifts: Bool = true
 }
 
 enum SnapshotParser {
@@ -214,6 +226,11 @@ enum SnapshotParser {
         if liveCount > 0 { rest += " · live \(liveCount)" }
         model.summaryLine = "\(agree) of \(total)\(rest)"
 
+        if let actions = json["phoneActions"] as? [String: Any] {
+            model.canClearUntracked = actions["clearUntracked"] as? Bool ?? true
+            model.canFixLiveDrifts = actions["fixLiveDrifts"] as? Bool ?? true
+        }
+
         if let lanes = json["lanes"] as? [String: Any] {
             model.lanes = lanes.keys.sorted().map { key in
                 let value = "\(lanes[key] ?? "")"
@@ -232,35 +249,53 @@ enum SnapshotParser {
             }
         }
 
+        func liveItem(_ idx: Int, _ d: [String: Any]) -> DriftItem {
+            let legs = (d["legs"] as? [String])?.joined(separator: " · ") ?? ""
+            let area = d["area"] as? String ?? ""
+            let page = d["page"] as? String ?? ""
+            let name = d["name"] as? String ?? ""
+            let ruleId = d["ruleId"] as? String ?? ""
+            let fileKey = d["fileKey"] as? String ?? ""
+            let nodeId = d["nodeId"] as? String ?? ""
+            let label: String
+            if ruleId == "untracked-component" {
+                let pagePart = page.isEmpty ? "—" : page
+                label = area.isEmpty ? "\(pagePart) / \(name)" : "\(area) / \(pagePart) / \(name)"
+            } else if !area.isEmpty {
+                label = "\(area) / \(name)"
+            } else {
+                label = name
+            }
+            let summaryText = d["summary"] as? String ?? ""
+            let detail = legs.isEmpty ? summaryText : "[\(legs)] — \(summaryText)"
+            return DriftItem(
+                id: "\(ruleId)-\(fileKey)-\(nodeId)-\(name)-\(idx)",
+                label: label,
+                detail: detail,
+                ruleId: ruleId,
+                fileKey: fileKey,
+                nodeId: nodeId,
+                name: name,
+                area: area,
+                page: page
+            )
+        }
+
+        let parsedLive = liveDrifts.enumerated().map { liveItem($0.offset, $0.element) }
+        model.liveFixable = parsedLive.filter { !$0.isUntracked }
+        model.untracked = parsedLive.filter(\.isUntracked)
+        model.drifts = parsedLive
+
         if liveCount > 0 {
             model.driftsMeta = "Live drift (libraries · design · code · Storybook · docs)"
-            model.drifts = liveDrifts.prefix(10).enumerated().map { idx, d in
-                let legs = (d["legs"] as? [String])?.joined(separator: " · ") ?? ""
-                let area = d["area"] as? String ?? ""
-                let page = d["page"] as? String ?? ""
-                let name = d["name"] as? String ?? ""
-                let ruleId = d["ruleId"] as? String ?? ""
-                let label: String
-                if ruleId == "untracked-component" {
-                    let pagePart = page.isEmpty ? "—" : page
-                    label = area.isEmpty ? "\(pagePart) / \(name)" : "\(area) / \(pagePart) / \(name)"
-                } else if !area.isEmpty {
-                    label = "\(area) / \(name)"
-                } else {
-                    label = name
-                }
-                let summaryText = d["summary"] as? String ?? ""
-                let detail = legs.isEmpty ? " — \(summaryText)" : " [\(legs)] — \(summaryText)"
-                return DriftItem(id: "live-\(idx)", label: label, detail: detail)
-            }
         } else {
             let drifts = (summary?["drifts"] as? [[String: Any]]) ?? (json["drifts"] as? [[String: Any]]) ?? []
             if drifts.isEmpty {
                 model.driftsMeta = "No live drift · no Check! Drift tags."
-                model.drifts = []
+                model.snapshotDrifts = []
             } else {
                 model.driftsMeta = "Check! snapshot drift (fix toward system source of truth)"
-                model.drifts = drifts.prefix(8).enumerated().map { idx, d in
+                model.snapshotDrifts = drifts.prefix(8).enumerated().map { idx, d in
                     let checks = d["checks"] as? [[String: Any]] ?? []
                     let labels = checks.compactMap { $0["label"] as? String }.joined(separator: ", ")
                     let area = d["area"] as? String ?? ""
@@ -268,7 +303,13 @@ enum SnapshotParser {
                     return DriftItem(
                         id: "snap-\(idx)",
                         label: "\(area) / \(name)",
-                        detail: " — \(labels.isEmpty ? "Drift" : labels)"
+                        detail: labels.isEmpty ? "Drift" : labels,
+                        ruleId: "",
+                        fileKey: "",
+                        nodeId: "",
+                        name: name,
+                        area: area,
+                        page: ""
                     )
                 }
             }

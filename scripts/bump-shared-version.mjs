@@ -105,6 +105,7 @@ function main() {
   node scripts/bump-shared-version.mjs --set X.Y.Z
   node scripts/bump-shared-version.mjs --bump
   node scripts/bump-shared-version.mjs --print
+  node scripts/bump-shared-version.mjs --print-code
   node scripts/bump-shared-version.mjs --print-next
   node scripts/bump-shared-version.mjs --self-test`);
     process.exit(0);
@@ -116,6 +117,10 @@ function main() {
   }
   if (args[0] === '--print') {
     process.stdout.write(readPackageVersion());
+    return;
+  }
+  if (args[0] === '--print-code') {
+    process.stdout.write(String(versionCodeFor(readPackageVersion())));
     return;
   }
   if (args[0] === '--print-next') {
@@ -136,7 +141,7 @@ function main() {
     return;
   }
 
-  throw new Error('Pass --set, --bump, --print, --print-next, or --self-test');
+  throw new Error('Pass --set, --bump, --print, --print-code, --print-next, or --self-test');
 }
 
 main();

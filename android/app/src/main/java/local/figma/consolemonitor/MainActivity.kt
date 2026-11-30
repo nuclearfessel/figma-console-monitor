@@ -24,10 +24,13 @@ import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Button
+import android.widget.CheckBox
 import android.widget.GridLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import java.util.concurrent.Executors
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
@@ -55,6 +58,9 @@ class MainActivity : AppCompatActivity() {
     private var messagesClearedAtMs = 0L
     /** Bottom-nav page to show; restored after theme recreate. */
     private var currentNavId = R.id.nav_status
+    private val actionExecutor = Executors.newSingleThreadExecutor()
+    private var lastUntracked: List<JSONObject> = emptyList()
+    private var lastLiveFixable: List<JSONObject> = emptyList()
 
     companion object {
         private const val STATE_NAV_ID = "nav_id"
@@ -891,43 +897,47 @@ class MainActivity : AppCompatActivity() {
         renderSystemAreas(summary?.optJSONObject("byArea"))
         binding.systemDrifts.removeAllViews()
         val drifts = summary?.optJSONArray("drifts") ?: json.optJSONArray("drifts")
-        if (liveCount > 0) {
+        val phoneActions = json.optJSONObject("phoneActions")
+        val canClear = phoneActions?.optBoolean("clearUntracked", true) != false
+        val canFix = phoneActions?.optBoolean("fixLiveDrifts", true) != false
+        val allLive = mutableListOf<JSONObject>()
+        if (liveDrifts != null) {
+            for (i in 0 until liveDrifts.length()) {
+                liveDrifts.optJSONObject(i)?.let { allLive.add(it) }
+            }
+        }
+        val untracked = allLive.filter { it.optString("ruleId") == "untracked-component" }
+        val fixable = allLive.filter { it.optString("ruleId") != "untracked-component" }
+        lastUntracked = untracked
+        lastLiveFixable = fixable
+
+        if (fixable.isNotEmpty() || untracked.isNotEmpty()) {
             binding.systemDriftsMeta.text = "Live drift (libraries · design · code · Storybook · docs)"
-            for (i in 0 until minOf(10, liveCount)) {
-                val d = liveDrifts!!.optJSONObject(i) ?: continue
-                val legs = d.optJSONArray("legs")
-                val legText = buildString {
-                    if (legs != null) {
-                        for (j in 0 until legs.length()) {
-                            if (j > 0) append(" · ")
-                            append(legs.optString(j))
-                        }
-                    }
-                }
-                val area = d.optString("area")
-                val page = d.optString("page")
-                val name = d.optString("name")
-                val ruleId = d.optString("ruleId")
-                val line = SpannableStringBuilder().apply {
-                    val label = when {
-                        ruleId == "untracked-component" -> {
-                            val pagePart = if (page.isNotBlank()) page else "—"
-                            if (area.isNotBlank()) "$area / $pagePart / $name" else "$pagePart / $name"
-                        }
-                        area.isNotBlank() -> "$area / $name"
-                        else -> name
-                    }
-                    append(label)
-                    setSpan(StyleSpan(Typeface.BOLD), 0, label.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-                    if (legText.isNotBlank()) append(" [$legText]")
-                    append(" — ${d.optString("summary")}")
-                }
-                binding.systemDrifts.addView(TextView(this).apply {
-                    text = line
-                    setTextColor(ContextCompat.getColor(this@MainActivity, R.color.sds_gray_700))
-                    textSize = 12f
-                    setPadding(0, 2.dp, 0, 2.dp)
-                })
+            if (fixable.isNotEmpty()) {
+                binding.systemDrifts.addView(
+                    buildActionSection(
+                        title = "Live drift (${fixable.size})",
+                        hint = "Fix repairs contracts/stubs on the PC. Figma-only issues stay until fixed in Figma.",
+                        items = fixable,
+                        selectAllId = "live",
+                        actionLabel = "Fix selected",
+                        enabled = canFix,
+                        onAction = { selected -> runFixSelected(selected) },
+                    )
+                )
+            }
+            if (untracked.isNotEmpty()) {
+                binding.systemDrifts.addView(
+                    buildActionSection(
+                        title = "Untracked components (${untracked.size})",
+                        hint = "In the Components file, but not in a contract. Clear hides them on this PC.",
+                        items = untracked,
+                        selectAllId = "untracked",
+                        actionLabel = "Clear selected",
+                        enabled = canClear,
+                        onAction = { selected -> runClearSelected(selected) },
+                    )
+                )
             }
         } else if (drifts == null || drifts.length() == 0) {
             binding.systemDriftsMeta.text = "No live drift · no Check! Drift tags."
@@ -956,6 +966,155 @@ class MainActivity : AppCompatActivity() {
                     textSize = 12f
                     setPadding(0, 2.dp, 0, 2.dp)
                 })
+            }
+        }
+    }
+
+    private fun liveDriftLabel(d: JSONObject): String {
+        val area = d.optString("area")
+        val page = d.optString("page")
+        val name = d.optString("name")
+        val ruleId = d.optString("ruleId")
+        return when {
+            ruleId == "untracked-component" -> {
+                val pagePart = if (page.isNotBlank()) page else "—"
+                if (area.isNotBlank()) "$area / $pagePart / $name" else "$pagePart / $name"
+            }
+            area.isNotBlank() -> "$area / $name"
+            else -> name
+        }
+    }
+
+    private fun buildActionSection(
+        title: String,
+        hint: String,
+        items: List<JSONObject>,
+        selectAllId: String,
+        actionLabel: String,
+        enabled: Boolean,
+        onAction: (List<JSONObject>) -> Unit,
+    ): LinearLayout {
+        val section = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(0, 8.dp, 0, 8.dp)
+        }
+        section.addView(TextView(this).apply {
+            text = title
+            typeface = weightTypeface(600)
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.sds_text))
+            textSize = 13f
+        })
+        section.addView(TextView(this).apply {
+            text = hint
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.sds_muted))
+            textSize = 12f
+            setPadding(0, 2.dp, 0, 6.dp)
+        })
+
+        val itemChecks = mutableListOf<CheckBox>()
+        val master = CheckBox(this).apply {
+            text = "Select all"
+            isEnabled = enabled
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.sds_text))
+            textSize = 13f
+            tag = selectAllId
+        }
+        val actionBtn = Button(this, null, android.R.attr.buttonStyleSmall).apply {
+            text = actionLabel
+            isEnabled = enabled
+            isAllCaps = false
+        }
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        row.addView(master, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        row.addView(actionBtn)
+        section.addView(row)
+
+        fun syncMaster() {
+            val checked = itemChecks.count { it.isChecked }
+            master.setOnCheckedChangeListener(null)
+            master.isChecked = checked == itemChecks.size && itemChecks.isNotEmpty()
+            master.setOnCheckedChangeListener { _, isChecked ->
+                itemChecks.forEach { it.isChecked = isChecked }
+            }
+        }
+
+        master.setOnCheckedChangeListener { _, isChecked ->
+            itemChecks.forEach { it.isChecked = isChecked }
+        }
+
+        items.forEach { d ->
+            val box = CheckBox(this).apply {
+                isEnabled = enabled
+                tag = d
+                text = buildString {
+                    append(liveDriftLabel(d))
+                    val rule = d.optString("ruleId")
+                    if (rule.isNotBlank()) append(" · $rule")
+                }
+                setTextColor(ContextCompat.getColor(this@MainActivity, R.color.sds_gray_700))
+                textSize = 12f
+                setOnCheckedChangeListener { _, _ -> syncMaster() }
+            }
+            itemChecks.add(box)
+            section.addView(box)
+            section.addView(TextView(this).apply {
+                text = d.optString("summary")
+                setTextColor(ContextCompat.getColor(this@MainActivity, R.color.sds_muted))
+                textSize = 11f
+                setPadding(40.dp, 0, 0, 6.dp)
+            })
+        }
+
+        actionBtn.setOnClickListener {
+            val selected = itemChecks.filter { it.isChecked }.mapNotNull { it.tag as? JSONObject }
+            if (selected.isEmpty()) {
+                Toast.makeText(this, "Select items first", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+            onAction(selected)
+        }
+        return section
+    }
+
+    private fun runClearSelected(selected: List<JSONObject>) {
+        val base = prefs.baseHttp() ?: return
+        Toast.makeText(this, "Clearing ${selected.size}…", Toast.LENGTH_SHORT).show()
+        actionExecutor.execute {
+            val entries = selected.map { d ->
+                JSONObject()
+                    .put("fileKey", d.optString("fileKey").ifBlank { JSONObject.NULL })
+                    .put("nodeId", d.optString("nodeId").ifBlank { JSONObject.NULL })
+                    .put("name", d.optString("name").ifBlank { JSONObject.NULL })
+            }
+            val result = PhoneActions.dismissUntracked(base, prefs.token, entries)
+            mainHandler.post {
+                Toast.makeText(this, result.message, Toast.LENGTH_LONG).show()
+                result.statusJson?.let { renderSystemStatus(it) }
+                    ?: MonitorService.restart(this)
+            }
+        }
+    }
+
+    private fun runFixSelected(selected: List<JSONObject>) {
+        val base = prefs.baseHttp() ?: return
+        Toast.makeText(this, "Fixing ${selected.size}…", Toast.LENGTH_SHORT).show()
+        actionExecutor.execute {
+            val drifts = selected.map { d ->
+                JSONObject()
+                    .put("ruleId", d.optString("ruleId"))
+                    .put("fileKey", d.optString("fileKey"))
+                    .put("nodeId", d.optString("nodeId"))
+                    .put("name", d.optString("name"))
+                    .put("area", d.optString("area"))
+            }
+            val result = PhoneActions.fixLiveDrifts(base, prefs.token, drifts)
+            mainHandler.post {
+                Toast.makeText(this, result.message, Toast.LENGTH_LONG).show()
+                result.statusJson?.let { renderSystemStatus(it) }
+                    ?: MonitorService.restart(this)
             }
         }
     }

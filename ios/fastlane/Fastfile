@@ -1,0 +1,294 @@
+require "fileutils"
+require "securerandom"
+
+default_platform(:ios)
+
+BUNDLE_ID = "com.nuclearfessel.figmaconsolemonitor"
+APP_NAME = "Figma Console Monitor"
+APP_SKU = "figma-console-monitor"
+XCODE_PROJECT = "FigmaConsoleMonitor.xcodeproj"
+XCODE_TARGET = "FigmaConsoleMonitor"
+
+platform :ios do
+  desc "Sign the iOS companion, build an IPA, and upload to TestFlight"
+  lane :testflight_release do
+    api_key = app_store_connect_api_key(
+      key_id: ENV.fetch("APP_STORE_CONNECT_KEY_ID"),
+      issuer_id: ENV.fetch("APP_STORE_CONNECT_ISSUER_ID"),
+      key_content: ENV.fetch("APP_STORE_CONNECT_PRIVATE_KEY"),
+      duration: 1200,
+      in_house: false
+    )
+
+    setup_ci(force: true) if ENV["CI"]
+
+    ensure_app_store_connect_app!
+
+    keychain_name = ENV.fetch("MATCH_KEYCHAIN_NAME", "fastlane_tmp_keychain")
+    keychain_password = ENV.fetch("MATCH_KEYCHAIN_PASSWORD", "")
+    keychain_path = File.expand_path("~/Library/Keychains/#{keychain_name}-db")
+    cache_dir = File.expand_path("signing-cache", __dir__)
+    FileUtils.mkdir_p(cache_dir)
+
+    ensure_distribution_certificate!(
+      api_key: api_key,
+      keychain_path: keychain_path,
+      keychain_password: keychain_password,
+      cache_dir: cache_dir
+    )
+
+    begin
+      get_provisioning_profile(
+        api_key: api_key,
+        app_identifier: BUNDLE_ID,
+        force: true
+      )
+    rescue StandardError => error
+      unless error.message.include?("matching code signing identity")
+        raise error
+      end
+
+      UI.important(
+        "Cached Distribution certificate does not match App Store profiles; recreating"
+      )
+      clear_distribution_certificate_cache!(cache_dir)
+      ensure_distribution_certificate!(
+        api_key: api_key,
+        keychain_path: keychain_path,
+        keychain_password: keychain_password,
+        cache_dir: cache_dir,
+        force_new: true
+      )
+      get_provisioning_profile(
+        api_key: api_key,
+        app_identifier: BUNDLE_ID,
+        force: true
+      )
+    end
+
+    profile_name = lane_context[SharedValues::SIGH_NAME]
+    profile_path = lane_context[SharedValues::SIGH_PROFILE_PATH]
+    parsed_profile = FastlaneCore::ProvisioningProfile.parse(profile_path)
+    team_id = Array(parsed_profile["TeamIdentifier"]).first
+    team_id ||= parsed_profile.dig("Entitlements", "com.apple.developer.team-identifier")
+    UI.user_error!("Could not read Team ID from provisioning profile at #{profile_path}") if team_id.to_s.empty?
+    UI.message("Using Team ID #{team_id} from #{profile_name}")
+
+    build_name = ENV.fetch("BUILD_NAME")
+    build_number = ENV.fetch("BUILD_NUMBER")
+
+    increment_version_number(
+      version_number: build_name,
+      xcodeproj: XCODE_PROJECT
+    )
+    increment_build_number(
+      build_number: build_number,
+      xcodeproj: XCODE_PROJECT
+    )
+
+    update_code_signing_settings(
+      use_automatic_signing: false,
+      path: XCODE_PROJECT,
+      targets: [XCODE_TARGET],
+      build_configurations: ["Release"],
+      code_sign_identity: "iPhone Distribution",
+      bundle_identifier: BUNDLE_ID,
+      profile_name: profile_name,
+      team_id: team_id
+    )
+    update_project_team(path: XCODE_PROJECT, teamid: team_id)
+
+    export_plist = File.expand_path("ExportOptions.plist", __dir__)
+    File.write(
+      export_plist,
+      <<~PLIST
+        <?xml version="1.0" encoding="UTF-8"?>
+        <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+        <plist version="1.0">
+        <dict>
+        	<key>method</key>
+        	<string>app-store</string>
+        	<key>teamID</key>
+        	<string>#{team_id}</string>
+        	<key>signingStyle</key>
+        	<string>manual</string>
+        	<key>provisioningProfiles</key>
+        	<dict>
+        		<key>#{BUNDLE_ID}</key>
+        		<string>#{profile_name}</string>
+        	</dict>
+        	<key>uploadSymbols</key>
+        	<true/>
+        	<key>compileBitcode</key>
+        	<false/>
+        	<key>destination</key>
+        	<string>export</string>
+        </dict>
+        </plist>
+      PLIST
+    )
+
+    output_dir = File.expand_path("../../dist", __dir__)
+    FileUtils.mkdir_p(output_dir)
+
+    build_app(
+      project: XCODE_PROJECT,
+      scheme: XCODE_TARGET,
+      configuration: "Release",
+      clean: true,
+      export_options: export_plist,
+      output_directory: output_dir,
+      output_name: "FigmaConsoleMonitor-#{build_name}",
+      skip_profile_detection: true
+    )
+
+    ipa = File.join(output_dir, "FigmaConsoleMonitor-#{build_name}.ipa")
+    UI.user_error!("No IPA at #{ipa}") unless File.exist?(ipa)
+    UI.message("Uploading #{ipa} (profile #{profile_name})")
+
+    upload_to_testflight(
+      api_key: api_key,
+      ipa: ipa,
+      skip_waiting_for_build_processing: true,
+      distribute_external: false
+    )
+  end
+end
+
+def clear_distribution_certificate_cache!(cache_dir)
+  FileUtils.rm_f(
+    [
+      File.join(cache_dir, "dist.p12"),
+      File.join(cache_dir, "password.txt")
+    ]
+  )
+end
+
+def distribution_identity_present?(keychain_path)
+  output = sh(
+    "security", "find-identity", "-v", "-p", "codesigning", keychain_path,
+    log: false
+  ).to_s
+  output.match?(/Apple Distribution|iPhone Distribution/)
+rescue StandardError
+  false
+end
+
+def ensure_distribution_certificate!(
+  api_key:,
+  keychain_path:,
+  keychain_password:,
+  cache_dir:,
+  force_new: false
+)
+  cached_p12 = File.join(cache_dir, "dist.p12")
+  cached_password_file = File.join(cache_dir, "password.txt")
+
+  if !force_new && File.exist?(cached_p12) && File.exist?(cached_password_file)
+    UI.success("Importing cached Distribution certificate")
+    import_certificate(
+      certificate_path: cached_p12,
+      certificate_password: File.read(cached_password_file).strip,
+      keychain_path: keychain_path,
+      keychain_password: keychain_password
+    )
+    if distribution_identity_present?(keychain_path)
+      return
+    end
+
+    UI.important("Cached Distribution certificate imported but is not usable")
+    clear_distribution_certificate_cache!(cache_dir)
+  end
+
+  if force_new
+    UI.important("Revoking portal Distribution certificates before minting a new one")
+    revoke_orphaned_distribution_certificates!
+  end
+
+  begin
+    get_certificates(
+      api_key: api_key,
+      keychain_path: keychain_path,
+      keychain_password: keychain_password
+    )
+  rescue StandardError => error
+    raise error unless error.message.include?("maximum number")
+
+    UI.important("Distribution certificate limit reached; revoking orphans and retrying")
+    revoke_orphaned_distribution_certificates!
+    get_certificates(
+      api_key: api_key,
+      keychain_path: keychain_path,
+      keychain_password: keychain_password
+    )
+  end
+
+  export_password = SecureRandom.hex(16)
+  File.write(cached_password_file, export_password)
+  sh(
+    "security", "export",
+    "-k", keychain_path,
+    "-t", "identities",
+    "-f", "pkcs12",
+    "-P", export_password,
+    "-o", cached_p12
+  )
+  UI.success("Cached Distribution certificate for later CI runs")
+end
+
+def connect_api_token!
+  require "spaceship"
+  token = Spaceship::ConnectAPI::Token.create(
+    key_id: ENV.fetch("APP_STORE_CONNECT_KEY_ID"),
+    issuer_id: ENV.fetch("APP_STORE_CONNECT_ISSUER_ID"),
+    key: ENV.fetch("APP_STORE_CONNECT_PRIVATE_KEY")
+  )
+  Spaceship::ConnectAPI.token = token
+  token
+end
+
+def ensure_app_store_connect_app!
+  connect_api_token!
+
+  existing_bundle = Spaceship::ConnectAPI::BundleId.all.find { |b| b.identifier == BUNDLE_ID }
+  if existing_bundle.nil?
+    UI.message("Creating Developer Portal Bundle ID #{BUNDLE_ID}")
+    Spaceship::ConnectAPI::BundleId.create(
+      name: APP_NAME,
+      identifier: BUNDLE_ID,
+      platform: Spaceship::ConnectAPI::Platform::IOS
+    )
+  else
+    UI.success("Bundle ID #{BUNDLE_ID} already exists")
+  end
+
+  existing_app = Spaceship::ConnectAPI::App.find(BUNDLE_ID)
+  if existing_app.nil?
+    UI.message("Creating App Store Connect app #{APP_NAME}")
+    Spaceship::ConnectAPI::App.create(
+      name: APP_NAME,
+      primary_locale: "en-US",
+      version_string: "0.0.1",
+      sku: APP_SKU,
+      bundle_id: BUNDLE_ID
+    )
+  else
+    UI.success("App Store Connect app for #{BUNDLE_ID} already exists")
+  end
+end
+
+def revoke_orphaned_distribution_certificates!
+  connect_api_token!
+
+  Spaceship::ConnectAPI::Certificate.all.each do |cert|
+    type = cert.certificate_type.to_s
+    next unless type.include?("DISTRIBUTION")
+
+    UI.important("Revoking Distribution certificate #{cert.id} (#{type})")
+    begin
+      cert.delete!
+    rescue StandardError => error
+      UI.error("Could not revoke #{cert.id}: #{error}")
+    end
+  end
+end

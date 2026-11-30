@@ -59,7 +59,7 @@
 	<array>
 		<dict>
 			<key>CFBundleURLName</key>
-			<string>local.figma.consolemonitor</string>
+			<string>com.nuclearfessel.figmaconsolemonitor</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>fcm</string>

@@ -246,4 +246,90 @@ final class MonitorClient: ObservableObject {
         }
     }
 
+    func clearUntracked(_ items: [DriftItem]) async {
+        guard prefs.baseHttp() != nil, !items.isEmpty else {
+            toast = "Select untracked items to clear"
+            return
+        }
+        toast = "Clearing \(items.count)…"
+        let entries: [[String: Any?]] = items.map { item in
+            [
+                "fileKey": item.fileKey.isEmpty ? nil : item.fileKey,
+                "nodeId": item.nodeId.isEmpty ? nil : item.nodeId,
+                "name": item.name.isEmpty ? nil : item.name,
+            ]
+        }
+        let body: [String: Any] = ["entries": entries.map { dict -> [String: Any] in
+            var out: [String: Any] = [:]
+            for (k, v) in dict {
+                if let v { out[k] = v }
+            }
+            return out
+        }]
+        await postAction(path: "/system-status/dismiss-untracked", body: body, successFallback: "Cleared \(items.count)")
+    }
+
+    func fixLiveDrifts(_ items: [DriftItem]) async {
+        guard prefs.baseHttp() != nil, !items.isEmpty else {
+            toast = "Select live drifts to fix"
+            return
+        }
+        toast = "Fixing \(items.count)…"
+        let drifts: [[String: Any]] = items.map { item in
+            [
+                "ruleId": item.ruleId,
+                "fileKey": item.fileKey,
+                "nodeId": item.nodeId,
+                "name": item.name,
+                "area": item.area,
+            ]
+        }
+        await postAction(path: "/system-status/fix-live-drifts", body: ["drifts": drifts], successFallback: "Done")
+    }
+
+    private func postAction(path: String, body: [String: Any], successFallback: String) async {
+        guard let base = prefs.baseHttp(),
+              let url = URL(string: "\(base)\(path)"),
+              let payload = try? JSONSerialization.data(withJSONObject: body)
+        else {
+            toast = "Not paired"
+            return
+        }
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        request.setValue("Bearer \(prefs.token)", forHTTPHeaderField: "Authorization")
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.httpBody = payload
+        request.timeoutInterval = 60
+        do {
+            let (data, response) = try await URLSession.shared.data(for: request)
+            let http = response as? HTTPURLResponse
+            let json = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
+            if let status = json?["status"] as? [String: Any] {
+                systemStatus = SnapshotParser.parseSystemStatus(status)
+            } else {
+                await fetchSystemStatus()
+            }
+            guard let http, (200..<300).contains(http.statusCode) else {
+                toast = (json?["message"] as? String)
+                    ?? (json?["error"] as? String)
+                    ?? "Request failed"
+                return
+            }
+            if let count = json?["count"] as? Int {
+                toast = "Cleared \(count)"
+            } else if let repaired = json?["repaired"] as? [Any], let failed = json?["failed"] as? [Any] {
+                if failed.isEmpty {
+                    toast = "Repaired \(repaired.count)"
+                } else {
+                    toast = "Repaired \(repaired.count) · could not repair \(failed.count)"
+                }
+            } else {
+                toast = successFallback
+            }
+        } catch {
+            toast = error.localizedDescription
+        }
+    }
+
 }

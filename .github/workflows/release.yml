@@ -36,6 +36,7 @@ jobs:
       name: ${{ steps.meta.outputs.name }}
       tag: ${{ steps.meta.outputs.tag }}
       android_name: ${{ steps.meta.outputs.android_name }}
+      code: ${{ steps.meta.outputs.code }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -45,12 +46,14 @@ jobs:
         run: |
           set -euo pipefail
           name=$(node scripts/bump-shared-version.mjs --print)
-          # Ensure Android matches desktop before we advertise the tag.
+          # Ensure Android + iOS match desktop before we advertise the tag.
           node scripts/bump-shared-version.mjs --set "$name"
+          code=$(node scripts/bump-shared-version.mjs --print-code)
           echo "name=$name" >> "$GITHUB_OUTPUT"
           echo "tag=v$name" >> "$GITHUB_OUTPUT"
           echo "android_name=$name" >> "$GITHUB_OUTPUT"
-          echo "Shared version $name → tag v$name"
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "Shared version $name (code $code) → tag v$name"
 
   windows:
     needs: version
@@ -269,16 +272,28 @@ jobs:
         with:
           node-version: '20'
 
+      - name: Setup Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+          bundler-cache: true
+          working-directory: ios
+
+      - name: Cache iOS Distribution certificate
+        uses: actions/cache@v4
+        with:
+          path: ios/fastlane/signing-cache
+          # Bump when the cached .p12 no longer matches App Store profiles.
+          key: ios-distribution-cert-v1
+
       - name: iOS companion → TestFlight
         env:
           VERSION: ${{ needs.version.outputs.name }}
+          BUILD_NAME: ${{ needs.version.outputs.name }}
+          BUILD_NUMBER: ${{ needs.version.outputs.code }}
           APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
           APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
           APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
-          IOS_DISTRIBUTION_P12: ${{ secrets.IOS_DISTRIBUTION_P12 }}
-          IOS_DISTRIBUTION_P12_PASSWORD: ${{ secrets.IOS_DISTRIBUTION_P12_PASSWORD }}
-          IOS_PROVISIONING_PROFILE: ${{ secrets.IOS_PROVISIONING_PROFILE }}
-          IOS_TEAM_ID: ${{ secrets.IOS_TEAM_ID }}
         run: |
           set -euo pipefail
           chmod +x ios/ci/upload-testflight.sh
