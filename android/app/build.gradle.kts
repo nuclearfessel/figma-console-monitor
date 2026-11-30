@@ -11,8 +11,8 @@ android {
         applicationId = "local.figma.consolemonitor"
         minSdk = 26
         targetSdk = 35
-        versionCode = 100103
-        versionName = "0.1.3"
+        versionCode = 100104
+        versionName = "0.1.4"
         buildConfigField("int", "MONITOR_API_VERSION", "3")
     }
 
