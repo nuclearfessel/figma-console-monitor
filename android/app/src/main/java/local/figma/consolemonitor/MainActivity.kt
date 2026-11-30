@@ -874,10 +874,10 @@ class MainActivity : AppCompatActivity() {
             binding.systemImpactWhere.visibility = View.GONE
         }
         val meaning = impl?.optString("meaning").orEmpty()
-        val summary = impl?.optString("summary").orEmpty()
+        val impactSummary = impl?.optString("summary").orEmpty()
         binding.systemImpactBody.text = when {
             meaning.isNotBlank() -> meaning
-            where.isBlank() && impl?.optString("next").orEmpty().isBlank() -> summary
+            where.isBlank() && impl?.optString("next").orEmpty().isBlank() -> impactSummary
             else -> ""
         }
         binding.systemImpactBody.visibility =

@@ -202,10 +202,10 @@ enum SnapshotParser {
         model.impactWhere = impl?["where"] as? String ?? ""
         let meaning = impl?["meaning"] as? String ?? ""
         let next = impl?["next"] as? String ?? ""
-        let summary = impl?["summary"] as? String ?? ""
+        let impactSummary = impl?["summary"] as? String ?? ""
         model.impactBody = !meaning.isEmpty
             ? meaning
-            : (model.impactWhere.isEmpty && next.isEmpty ? summary : "")
+            : (model.impactWhere.isEmpty && next.isEmpty ? impactSummary : "")
         model.impactNext = next
 
         let summary = json["summary"] as? [String: Any]
