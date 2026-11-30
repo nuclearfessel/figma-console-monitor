@@ -7,6 +7,30 @@
     "sibling": "simple-ds"
   },
   "componentStorybookPrefix": "Components/",
+  "preview": {
+    "host": "css-markup",
+    "classPrefix": "sds-",
+    "code": {
+      "format": "jsx",
+      "importFrom": "@/components"
+    },
+    "storybook": {
+      "baseUrl": "http://127.0.0.1:6006"
+    },
+    "css": {
+      "tokenGlobs": ["src/styles/generated/tokens.css"],
+      "foundationGlobs": [
+        "src/styles/type-rhythm.css",
+        "src/styles/foundation-base.css",
+        "src/foundations/foundations.css"
+      ],
+      "componentGlobs": [
+        "src/components/**/*.css",
+        "src/patterns/**/*.css"
+      ],
+      "hoistThemes": ["mode-1", "desktop"]
+    }
+  },
   "paths": {
     "contracts": "src/contracts",
     "components": "src/components",

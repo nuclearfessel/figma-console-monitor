@@ -80,6 +80,14 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: npm run pack:windows
 
+      - name: Pack A2UI Companion Windows portable
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npm run pack:companion:windows
+
+      - name: QA companion catalog
+        run: npm run companion:qa
+
       - name: Stage artifact
         shell: pwsh
         run: |
@@ -87,14 +95,21 @@ jobs:
             Sort-Object LastWriteTime -Descending |
             Select-Object -First 1
           if (-not $exe) { throw "Windows portable exe missing" }
+          $companion = Get-ChildItem release\companion\A2UICompanion-Portable-*.exe -File |
+            Sort-Object LastWriteTime -Descending |
+            Select-Object -First 1
+          if (-not $companion) { throw "Companion Windows portable exe missing" }
           New-Item -ItemType Directory -Force -Path dist | Out-Null
           Copy-Item $exe.FullName "dist/FigmaConsoleMonitor-Portable-${{ needs.version.outputs.name }}.exe"
+          Copy-Item $companion.FullName "dist/A2UICompanion-Portable-${{ needs.version.outputs.name }}.exe"
 
       - name: Upload Windows portable
         uses: actions/upload-artifact@v4
         with:
           name: windows-portable
-          path: dist/FigmaConsoleMonitor-Portable-${{ needs.version.outputs.name }}.exe
+          path: |
+            dist/FigmaConsoleMonitor-Portable-${{ needs.version.outputs.name }}.exe
+            dist/A2UICompanion-Portable-${{ needs.version.outputs.name }}.exe
           if-no-files-found: error
 
   # Optional for ship: GitHub macOS runners often sit queued with no capacity.
@@ -126,6 +141,11 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: npm run pack:mac
 
+      - name: Pack A2UI Companion macOS zip
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npm run pack:companion:mac
+
       - name: Stage portable zip
         run: |
           set -euo pipefail
@@ -137,6 +157,13 @@ jobs:
             exit 1
           fi
           cp "$zipfile" "dist/FigmaConsoleMonitor-Portable-${{ needs.version.outputs.name }}-mac.zip"
+          companion=$(find release/companion -maxdepth 1 -type f \( -name 'A2UICompanion-Portable-*.zip' -o -name 'A2UICompanion-Portable-*.ZIP' \) | head -n 1)
+          if [[ -z "$companion" ]]; then
+            echo "companion mac pack contents:" >&2
+            find release/companion -maxdepth 2 -print >&2 || true
+            exit 1
+          fi
+          cp "$companion" "dist/A2UICompanion-Portable-${{ needs.version.outputs.name }}-mac.zip"
 
       - name: App Store Connect / TestFlight (Mac)
         env:
@@ -176,6 +203,7 @@ jobs:
           name: macos-portable
           path: |
             dist/FigmaConsoleMonitor-Portable-${{ needs.version.outputs.name }}-mac.zip
+            dist/A2UICompanion-Portable-${{ needs.version.outputs.name }}-mac.zip
             dist/MAC-TESTFLIGHT-STATUS.txt
           if-no-files-found: error
 
@@ -212,11 +240,24 @@ jobs:
           mkdir -p dist
           cp "$appimage" "dist/FigmaConsoleMonitor-Portable-${{ needs.version.outputs.name }}.AppImage"
 
+      - name: Pack A2UI Companion AppImage
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          npm run pack:companion:linux
+          companion=$(ls -1 release/companion/A2UICompanion-Portable-*.AppImage | head -n 1)
+          test -n "$companion"
+          mkdir -p dist
+          cp "$companion" "dist/A2UICompanion-Portable-${{ needs.version.outputs.name }}.AppImage"
+
       - name: Upload Linux portable
         uses: actions/upload-artifact@v4
         with:
           name: linux-portable
-          path: dist/FigmaConsoleMonitor-Portable-${{ needs.version.outputs.name }}.AppImage
+          path: |
+            dist/FigmaConsoleMonitor-Portable-${{ needs.version.outputs.name }}.AppImage
+            dist/A2UICompanion-Portable-${{ needs.version.outputs.name }}.AppImage
           if-no-files-found: error
 
   android:
@@ -352,6 +393,11 @@ jobs:
           - Windows: \`FigmaConsoleMonitor-Portable-${VERSION}.exe\`
           - Linux: \`FigmaConsoleMonitor-Portable-${VERSION}.AppImage\`
 
+          **A2UI Companion (separate portable app — contract playground):**
+          - Windows: \`A2UICompanion-Portable-${VERSION}.exe\`
+          - Linux: \`A2UICompanion-Portable-${VERSION}.AppImage\`
+          - macOS: \`A2UICompanion-Portable-${VERSION}-mac.zip\` when attached
+
           **Android (sideload):** \`FigmaConsoleMonitor-${VERSION}.apk\` (also \`FigmaConsoleMonitor-debug.apk\`).
 
           **macOS:** portable zip on this Release when attached; **TestFlight / App Store Connect** is the intended team install path once Mac signing is configured (see \`MAC-TESTFLIGHT-STATUS.txt\`).
@@ -365,6 +411,9 @@ jobs:
             "packages/FigmaConsoleMonitor-Portable-${VERSION}.exe" \
             "packages/FigmaConsoleMonitor-Portable-${VERSION}-mac.zip" \
             "packages/FigmaConsoleMonitor-Portable-${VERSION}.AppImage" \
+            "packages/A2UICompanion-Portable-${VERSION}.exe" \
+            "packages/A2UICompanion-Portable-${VERSION}-mac.zip" \
+            "packages/A2UICompanion-Portable-${VERSION}.AppImage" \
             "packages/FigmaConsoleMonitor-${ANDROID_VERSION}.apk" \
             "packages/FigmaConsoleMonitor-debug.apk" \
             "packages/FigmaConsoleMonitor-${VERSION}.ipa" \
@@ -381,6 +430,8 @@ jobs:
           required=(
             "packages/FigmaConsoleMonitor-Portable-${VERSION}.exe"
             "packages/FigmaConsoleMonitor-Portable-${VERSION}.AppImage"
+            "packages/A2UICompanion-Portable-${VERSION}.exe"
+            "packages/A2UICompanion-Portable-${VERSION}.AppImage"
             "packages/FigmaConsoleMonitor-${ANDROID_VERSION}.apk"
           )
           for f in "${required[@]}"; do

@@ -490,14 +490,16 @@
       color: var(--muted);
       padding: 0 12px;
       cursor: pointer;
-      font: 700 12px/1.2 var(--font);
+      font: 600 12px/1.2 var(--font);
       min-height: 0;
-      transition: color 160ms ease;
+      transition: background-color 160ms ease, color 160ms ease;
     }
     .segmented button:hover:not(.is-active) {
-      color: var(--text);
+      background: var(--gray-200);
+      color: var(--muted);
     }
     .segmented button.is-active {
+      background: transparent;
       color: var(--on-primary);
     }
     .segmented button:focus-visible {

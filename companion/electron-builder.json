@@ -1,0 +1,45 @@
+{
+  "appId": "local.figma.a2ui.companion",
+  "productName": "A2UI Companion",
+  "copyright": "Copyright © Fes",
+  "extraMetadata": {
+    "name": "figma-a2ui-companion",
+    "main": "companion/main.js"
+  },
+  "directories": {
+    "output": "release/companion"
+  },
+  "publish": null,
+  "files": [
+    "companion/**/*",
+    "lib/check/**/*",
+    "shared/active-check-profile.json",
+    "shared/profiles/**/*",
+    "package.json"
+  ],
+  "win": {
+    "target": [
+      {
+        "target": "portable",
+        "arch": ["x64"]
+      }
+    ],
+    "icon": "assets/app.png",
+    "artifactName": "A2UICompanion-Portable-${version}.exe"
+  },
+  "mac": {
+    "target": ["zip"],
+    "icon": "assets/app.png",
+    "category": "public.app-category.developer-tools",
+    "artifactName": "A2UICompanion-Portable-${version}-mac.${ext}"
+  },
+  "linux": {
+    "target": ["AppImage"],
+    "icon": "assets/app.png",
+    "category": "Utility",
+    "artifactName": "A2UICompanion-Portable-${version}.AppImage"
+  },
+  "portable": {
+    "artifactName": "A2UICompanion-Portable-${version}.exe"
+  }
+}

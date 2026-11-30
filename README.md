@@ -8,6 +8,8 @@ It sits next to your design file and shows whether the system is healthy — **w
 
 This is **private team tooling** — not an App Store product. Desktop builds are **portable single-launch apps** (download and run — no installer). Phone apps are sideloaded / TestFlight.
 
+**A2UI Companion** (**Design System Playground**) is a **separate** portable desktop app in this repo (`companion/`). Describe an experience → catalog-bound preview + copyable code, or run **Patterns & Recipes** from the Check! pack. Preview hosts are **stack-agnostic** (`css-markup`, `storybook`, or a custom module on the pack) — not tied to React. Optional API key in Settings for richer builds. Start with `npm run companion:start`. Release assets are named `A2UICompanion-Portable-*.exe` / `.AppImage` / `-mac.zip`.
+
 ---
 
 ## What you get

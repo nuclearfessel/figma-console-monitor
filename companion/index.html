@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="sds-light">
+<head>
+  <script>
+    try {
+      var t = localStorage.getItem('simple-ds.monitor.theme') || 'sds-system';
+      if (t !== 'sds-dark' && t !== 'sds-light' && t !== 'sds-system') t = 'sds-system';
+      var resolved = t;
+      if (t === 'sds-system') {
+        resolved = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'sds-dark' : 'sds-light';
+      }
+      if (resolved !== 'sds-dark' && resolved !== 'sds-light') resolved = 'sds-light';
+      document.documentElement.setAttribute('data-theme-pref', t);
+      document.documentElement.setAttribute('data-theme', resolved);
+    } catch (e) {}
+  </script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self' blob: data: companion-preview:; style-src 'self' 'unsafe-inline' blob: data: https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; script-src 'self' 'unsafe-inline'; connect-src 'self' https:; frame-src 'self' blob: data: companion-preview:; img-src 'self' data: blob:;"
+  />
+  <title>Design System Playground</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header id="titlebar">
+    <div class="left">Design System Playground</div>
+    <div class="btns">
+      <button type="button" id="btn-settings" title="Settings">Settings</button>
+      <button type="button" id="btn-min" title="Minimize">─</button>
+      <button type="button" id="btn-close" title="Close">✕</button>
+    </div>
+  </header>
+
+  <div id="status-row">
+    <span class="pill">
+      <span class="dot yellow" id="system-dot"></span>
+      <span id="system-label">Looking for your design system…</span>
+    </span>
+    <span class="meta" id="system-meta">Follows the system selected in Console Monitor</span>
+  </div>
+
+  <main class="layout">
+    <section class="prompt-panel panel">
+      <div class="panel-head">
+        <h2>Build</h2>
+        <div class="mode-tabs" role="tablist" aria-label="Build mode">
+          <button type="button" class="mode-tab is-active" id="mode-describe" role="tab" aria-selected="true">Describe</button>
+          <button type="button" class="mode-tab" id="mode-flows" role="tab" aria-selected="false">Patterns &amp; Recipes</button>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div id="mode-describe-panel">
+          <p class="hint">
+            Say what experience or screen you need. We’ll build it from this design system’s contracted components only — nothing invented. Works with any implementation stack.
+          </p>
+          <textarea
+            id="prompt"
+            rows="5"
+            placeholder="Example: A newsletter signup with an email field and a primary button that says Subscribe"
+          ></textarea>
+          <div class="starters" id="starters"></div>
+          <div class="row actions">
+            <button type="button" class="btn primary" id="btn-generate">Build preview</button>
+            <span class="meta" id="gen-status"></span>
+          </div>
+          <div id="refine-block" class="refine-block" hidden>
+            <label class="hint" for="refine">Refine this preview</label>
+            <textarea
+              id="refine"
+              rows="2"
+              placeholder="Example: Make the button say Join, or add a checkbox for marketing emails"
+            ></textarea>
+            <div class="row actions">
+              <button type="button" class="btn" id="btn-refine">Update preview</button>
+              <button type="button" class="btn" id="btn-new">New description</button>
+            </div>
+          </div>
+        </div>
+        <div id="mode-flows-panel" hidden>
+          <p class="hint">
+            Run a contracted Pattern or Recipe from this pack — deterministic, catalog-bound (or Storybook when the pack’s preview host is Storybook). No framework lock-in.
+          </p>
+          <div class="field">
+            <label for="flow-kind">Show</label>
+            <select id="flow-kind">
+              <option value="all">Patterns &amp; Recipes</option>
+              <option value="patterns">Patterns only</option>
+              <option value="recipes">Recipes only</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="flow-select">Choose one</label>
+            <select id="flow-select"></select>
+          </div>
+          <div class="row actions">
+            <button type="button" class="btn primary" id="btn-run-flow">Run</button>
+            <span class="meta" id="flow-status"></span>
+          </div>
+        </div>
+        <pre class="errors" id="errors" hidden></pre>
+      </div>
+    </section>
+
+    <section class="preview-panel panel">
+      <div class="panel-head">
+        <h2>Preview</h2>
+        <span class="meta" id="preview-sub">Waiting for a description</span>
+      </div>
+      <div class="panel-body stage-body">
+        <div id="empty-state" class="empty-state">
+          <h3>Describe an experience</h3>
+          <p>
+            Tell us what you want to show — a form, a header, a card layout, a settings strip.
+            The preview uses only components from the selected design system.
+          </p>
+        </div>
+        <div id="preview-frame" class="preview-frame" hidden>
+          <iframe
+            id="preview-iframe"
+            class="preview-iframe"
+            title="Design system preview"
+          ></iframe>
+          <div id="surface-root" class="surface-root" hidden aria-hidden="true"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="code-panel panel">
+      <div class="panel-head">
+        <h2>Code</h2>
+        <div class="row code-actions">
+          <span class="meta" id="code-status"></span>
+          <button type="button" class="btn" id="btn-copy" disabled>Copy</button>
+        </div>
+      </div>
+      <div class="panel-body code-body">
+        <p class="hint" id="code-hint">After you build a preview, edit the code here to update it. Only contracted components and props apply.</p>
+        <ul class="code-tips" id="code-tips" aria-label="How to edit this code">
+          <li><strong>Change a prop</strong> — edit values like <code>label="Subscribe"</code> or <code>variant="primary"</code>. Preview updates after you pause typing.</li>
+          <li><strong>Field validation</strong> — on <code>InputField</code> / <code>TextareaField</code> / <code>SelectField</code>, add <code>showError</code> and <code>error="Enter a valid email"</code>. Optional help: <code>showDescription</code> <code>description="…"</code>.</li>
+          <li><strong>Booleans</strong> — add a bare flag (<code>disabled</code>, <code>showError</code>) or remove it; use <code>{true}</code> / <code>{false}</code> when needed.</li>
+          <li><strong>Comments</strong> — <code>// notes</code> or <code>{/* notes */}</code> are fine and ignored by the preview.</li>
+          <li><strong>Stay in catalog</strong> — only contracted component names refresh the preview; invented tags show an error instead.</li>
+        </ul>
+        <textarea
+          id="code-out"
+          class="code-out"
+          spellcheck="false"
+          autocomplete="off"
+          autocapitalize="off"
+          disabled
+          placeholder="Generated code appears here — edit it to refresh the preview"
+        ></textarea>
+        <pre class="errors code-errors" id="code-errors" hidden></pre>
+        <details class="advanced">
+          <summary>Advanced (engineers)</summary>
+          <p class="hint">Raw A2UI messages. Safe to ignore in design reviews.</p>
+          <pre id="recipe-json" class="recipe-json"></pre>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <div id="settings-scrim" hidden></div>
+  <aside id="settings-drawer" aria-hidden="true">
+    <div class="drawer-head">
+      <h2>Settings</h2>
+      <button type="button" class="btn" id="btn-settings-close">Close</button>
+    </div>
+    <div class="drawer-body">
+      <div class="drawer-block">
+        <h3>Theme</h3>
+        <div class="segmented" id="theme-segmented" role="radiogroup" aria-label="Theme">
+          <div class="segmented-thumb" id="theme-segmented-thumb" aria-hidden="true"></div>
+          <button type="button" id="btn-theme-light" role="radio" aria-checked="false" aria-label="Light">Light</button>
+          <button type="button" id="btn-theme-dark" role="radio" aria-checked="false" aria-label="Dark">Dark</button>
+          <button type="button" id="btn-theme-system" role="radio" aria-checked="true" aria-label="System" class="is-active">System</button>
+        </div>
+        <p class="meta">Same chrome as Console Monitor. System follows your OS appearance.</p>
+      </div>
+
+      <div class="drawer-block">
+        <h3>AI (optional)</h3>
+        <p class="hint">
+          Without a key, builds still use the local catalog matcher. A key only unlocks richer AI drafts.
+        </p>
+        <div class="drawer-fields">
+          <div class="field">
+            <label for="set-provider">Provider</label>
+            <select id="set-provider">
+              <option value="openai">OpenAI-compatible</option>
+              <option value="anthropic">Anthropic</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="set-model">Model (optional)</label>
+            <input id="set-model" type="text" placeholder="e.g. gpt-4o-mini or claude-sonnet-4-20250514" />
+          </div>
+          <div class="field">
+            <label for="set-base">Base URL (OpenAI-compatible, optional)</label>
+            <input id="set-base" type="text" placeholder="https://api.openai.com/v1" />
+          </div>
+          <div class="field">
+            <label for="set-key">API key</label>
+            <input id="set-key" type="password" placeholder="Stored only on this computer" autocomplete="off" />
+          </div>
+        </div>
+        <p class="meta" id="settings-key-state"></p>
+        <div class="row">
+          <button type="button" class="btn primary" id="btn-settings-save">Save</button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <script src="renderer.js"></script>
+</body>
+</html>
