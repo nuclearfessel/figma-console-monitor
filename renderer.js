@@ -218,7 +218,7 @@
     if (!status || !status.ok) {
       systemStatusEl.innerHTML =
         '<div class="empty">System Status pack missing. Run <span class="mono">npm run sync-system-status</span> after Check!.</div>' +
-        '<div class="row"><button class="btn" id="btn-resync-status">Refresh from Simple DS</button></div>';
+        '<div class="row"><button class="btn" id="btn-resync-status">Refresh status pack</button></div>';
       document.getElementById('btn-resync-status')?.addEventListener('click', async () => {
         const next = await window.monitorApi.resyncSystemStatus();
         renderSystemStatus(next);
@@ -243,6 +243,30 @@
         return `<li><strong>${escapeHtml(d.area)} / ${escapeHtml(d.name)}</strong> — ${escapeHtml(checks || 'Drift')}</li>`;
       })
       .join('');
+    const liveDrifts = (status.liveDrifts || [])
+      .slice(0, 12)
+      .map((d) => {
+        const legs = (d.legs || [])
+          .map((leg) => `<span class="chip drift">${escapeHtml(leg)}</span>`)
+          .join('');
+        return (
+          `<li><strong>${escapeHtml(d.area ? `${d.area} / ${d.name}` : d.name)}</strong> ` +
+          `<span class="meta">${escapeHtml(d.ruleId || '')}</span>` +
+          `<div class="chips" style="margin:4px 0">${legs}</div>` +
+          `<div>${escapeHtml(d.summary || '')}</div></li>`
+        );
+      })
+      .join('');
+    const liveBits = [];
+    if (status.liveAudit) {
+      liveBits.push(`live ${status.liveAudit.count || 0}`);
+      if (status.liveAudit.onComponentsFile) liveBits.push('components file');
+      if (status.liveAudit.onFoundationsFile) liveBits.push('foundations file');
+    }
+    const liveMeta = liveBits.length ? ` · ${liveBits.join(' · ')}` : '';
+    const liveLabel = liveDrifts
+      ? 'Live drift (design · code · Storybook · docs)'
+      : 'No live drift right now.';
     systemStatusEl.innerHTML =
       `<div class="impact ${escapeAttr(impl.level || '')}">` +
         `<div class="title">${escapeHtml(impl.title || 'System Status')}</div>` +
@@ -251,13 +275,16 @@
       `<div><strong>${s.agreeCount || 0} of ${s.total || 0}</strong> surfaces agree` +
         `${s.driftCount ? ` · ${s.driftCount} with drift` : ''}` +
         `${s.notCheckedCount ? ` · some checks not checked` : ''}` +
-        ` · last Check ${escapeHtml(checked)}</div>` +
+        ` · last Check ${escapeHtml(checked)}${escapeHtml(liveMeta)}</div>` +
       `<div class="chips">${lanes}</div>` +
       `<ul class="area-grid">${areas}</ul>` +
+      (liveDrifts
+        ? `<div class="meta">${liveLabel}</div><ul class="drift-list">${liveDrifts}</ul>`
+        : `<div class="meta">${liveLabel}</div>`) +
       (drifts
-        ? `<div class="meta">Open drift (fix toward system source of truth)</div><ul class="drift-list">${drifts}</ul>`
+        ? `<div class="meta">Check! snapshot drift</div><ul class="drift-list">${drifts}</ul>`
         : `<div class="meta">No Drift tags in the last Check! snapshot.</div>`) +
-      `<div class="row"><button class="btn" id="btn-resync-status">Refresh from Simple DS</button></div>`;
+      `<div class="row"><button class="btn" id="btn-resync-status">Refresh status pack</button></div>`;
     document.getElementById('btn-resync-status')?.addEventListener('click', async () => {
       const next = await window.monitorApi.resyncSystemStatus();
       if (lastSnapshot) {

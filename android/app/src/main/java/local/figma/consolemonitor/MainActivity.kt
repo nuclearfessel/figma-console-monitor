@@ -867,12 +867,15 @@ class MainActivity : AppCompatActivity() {
         } else {
             "—"
         }
+        val liveDrifts = json.optJSONArray("liveDrifts")
+        val liveCount = liveDrifts?.length() ?: 0
         val head = "$agree of $total"
         val rest = buildString {
             append(" surfaces agree")
             if (drift > 0) append(" · $drift with drift")
             if (notChecked > 0) append(" · some checks not checked")
             append(" · last Check $checkedLabel")
+            if (liveCount > 0) append(" · live $liveCount")
         }
         binding.systemSummary.text = SpannableStringBuilder().apply {
             append(head)
@@ -883,10 +886,38 @@ class MainActivity : AppCompatActivity() {
         renderSystemAreas(summary?.optJSONObject("byArea"))
         binding.systemDrifts.removeAllViews()
         val drifts = summary?.optJSONArray("drifts") ?: json.optJSONArray("drifts")
-        if (drifts == null || drifts.length() == 0) {
-            binding.systemDriftsMeta.text = "No Drift tags in the last Check! snapshot."
+        if (liveCount > 0) {
+            binding.systemDriftsMeta.text = "Live drift (design · code · Storybook · docs)"
+            for (i in 0 until minOf(10, liveCount)) {
+                val d = liveDrifts!!.optJSONObject(i) ?: continue
+                val legs = d.optJSONArray("legs")
+                val legText = buildString {
+                    if (legs != null) {
+                        for (j in 0 until legs.length()) {
+                            if (j > 0) append(" · ")
+                            append(legs.optString(j))
+                        }
+                    }
+                }
+                val area = d.optString("area")
+                val line = SpannableStringBuilder().apply {
+                    val label = if (area.isNotBlank()) "$area / ${d.optString("name")}" else d.optString("name")
+                    append(label)
+                    setSpan(StyleSpan(Typeface.BOLD), 0, label.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                    if (legText.isNotBlank()) append(" [$legText]")
+                    append(" — ${d.optString("summary")}")
+                }
+                binding.systemDrifts.addView(TextView(this).apply {
+                    text = line
+                    setTextColor(ContextCompat.getColor(this@MainActivity, R.color.sds_gray_700))
+                    textSize = 12f
+                    setPadding(0, 2.dp, 0, 2.dp)
+                })
+            }
+        } else if (drifts == null || drifts.length() == 0) {
+            binding.systemDriftsMeta.text = "No live drift · no Check! Drift tags."
         } else {
-            binding.systemDriftsMeta.text = "Open drift (fix toward system source of truth)"
+            binding.systemDriftsMeta.text = "Check! snapshot drift (fix toward system source of truth)"
             for (i in 0 until minOf(8, drifts.length())) {
                 val d = drifts.optJSONObject(i) ?: continue
                 val checks = d.optJSONArray("checks")

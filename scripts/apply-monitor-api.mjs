@@ -49,6 +49,13 @@ const fieldsBlock = `
   /** Desktop monitor SSE subscribers (GET /monitor/stream) */
   private _monitorSseClients: Set<ServerResponse> = new Set();
   private _monitorNotifyTimer: ReturnType<typeof setTimeout> | null = null;
+  /** Cached design inventories for live drift (any DS file — not SDS-hardcoded). */
+  private _componentsInventory: Record<string, unknown> | null = null;
+  private _componentsInventoryAt = 0;
+  private _componentsInventoryBusy = false;
+  private _variablesInventory: Record<string, unknown> | null = null;
+  private _variablesInventoryAt = 0;
+  private _variablesInventoryBusy = false;
   // <<<END_FIGMA_CONSOLE_MONITOR_FIELDS>>>
 `;
 
@@ -82,7 +89,7 @@ const methodsBlock = `
 
     return {
       status: 'ok',
-      monitorApiVersion: 1,
+      monitorApiVersion: 2,
       version: SERVER_VERSION,
       bundledPluginVersion: this.options.bundledPluginVersion ?? BUNDLED_PLUGIN_VERSION,
       port,
@@ -111,12 +118,169 @@ const methodsBlock = `
         : null,
       documentChanges,
       consoleLogs,
+      componentsInventory: this._componentsInventory,
+      variablesInventory: this._variablesInventory,
       timestamp: now,
     };
   }
 
+  /** Debounced inventories for whatever file is open (DS-agnostic). */
+  private scheduleDesignInventoryRefresh(): void {
+    const active = this.getConnectedFileInfo();
+    if (!active?.fileKey) {
+      this._componentsInventory = null;
+      this._variablesInventory = null;
+      return;
+    }
+    this.scheduleComponentsInventoryRefresh();
+    this.scheduleVariablesInventoryRefresh();
+  }
+
+  private scheduleComponentsInventoryRefresh(): void {
+    if (this._componentsInventoryBusy) return;
+    if (Date.now() - this._componentsInventoryAt < 2500) return;
+    this._componentsInventoryBusy = true;
+    void this.refreshComponentsInventory()
+      .catch(() => {})
+      .finally(() => {
+        this._componentsInventoryBusy = false;
+      });
+  }
+
+  private scheduleVariablesInventoryRefresh(): void {
+    if (this._variablesInventoryBusy) return;
+    if (Date.now() - this._variablesInventoryAt < 2500) return;
+    this._variablesInventoryBusy = true;
+    void this.refreshVariablesInventory()
+      .catch(() => {})
+      .finally(() => {
+        this._variablesInventoryBusy = false;
+      });
+  }
+
+  private async refreshComponentsInventory(): Promise<void> {
+    try {
+      const code = \`
+        const sets = []; const comps = [];
+        const walk = (n) => {
+          if (n.type === 'COMPONENT_SET') {
+            const propDefs = {};
+            try {
+              for (const k of Object.keys(n.variantGroupProperties || {})) {
+                propDefs[k] = { type: 'VARIANT', variantOptions: n.variantGroupProperties[k].values };
+              }
+            } catch (e) {}
+            try {
+              for (const k of Object.keys(n.componentPropertyDefinitions || {})) {
+                if (!propDefs[k]) propDefs[k] = { type: n.componentPropertyDefinitions[k].type };
+              }
+            } catch (e) {}
+            sets.push({
+              id: n.id, key: n.key, name: n.name, propDefs,
+              variants: n.children.filter((c) => c.type === 'COMPONENT').map((c) => ({
+                id: c.id, key: c.key, name: c.name
+              }))
+            });
+            return;
+          }
+          if (n.type === 'COMPONENT') {
+            if (n.parent && n.parent.type === 'COMPONENT_SET') return;
+            const propDefs = {};
+            try {
+              for (const k of Object.keys(n.componentPropertyDefinitions || {})) {
+                propDefs[k] = { type: n.componentPropertyDefinitions[k].type };
+              }
+            } catch (e) {}
+            comps.push({ id: n.id, key: n.key, name: n.name, propDefs });
+            return;
+          }
+          if ('children' in n) { for (const c of n.children) walk(c); }
+        };
+        const pages = figma.root.children || [];
+        for (const page of pages) {
+          try { for (const c of page.children || []) walk(c); } catch (e) {}
+        }
+        return {
+          fileKey: figma.fileKey || null,
+          page: figma.currentPage ? figma.currentPage.name : null,
+          source: 'bridge-full',
+          coverage: 'all-pages',
+          pageCount: pages.length,
+          sets, components: comps
+        };
+      \`;
+      const crawl = await this.sendCommand('EXECUTE_CODE', { code, timeout: 45000 }, 50000);
+      const payload = crawl?.result ?? crawl;
+      if (payload && (payload.sets || payload.components)) {
+        this._componentsInventory = payload as Record<string, unknown>;
+        this._componentsInventoryAt = Date.now();
+        this.broadcastMonitorSnapshot();
+      }
+    } catch {
+      // Keep last inventory; live audit still runs contract/Storybook/docs legs.
+    }
+  }
+
+  private async refreshVariablesInventory(): Promise<void> {
+    try {
+      const code = \`
+        const collections = [];
+        const variables = [];
+        try {
+          if (!figma.variables) {
+            return { fileKey: figma.fileKey || null, source: 'bridge-full', coverage: 'all-local', collections, variables, unsupported: true };
+          }
+          const cols = await figma.variables.getLocalVariableCollectionsAsync();
+          for (const c of cols) {
+            collections.push({
+              id: c.id,
+              name: c.name,
+              modes: (c.modes || []).map((m) => ({ modeId: m.modeId, name: m.name })),
+              variableIds: c.variableIds || []
+            });
+          }
+          const vars = await figma.variables.getLocalVariablesAsync();
+          for (const v of vars) {
+            variables.push({
+              id: v.id,
+              name: v.name,
+              key: v.key,
+              resolvedType: v.resolvedType,
+              variableCollectionId: v.variableCollectionId,
+              scopes: v.scopes || []
+            });
+          }
+        } catch (e) {
+          return {
+            fileKey: figma.fileKey || null,
+            source: 'bridge-full',
+            coverage: 'all-local',
+            collections, variables,
+            error: String(e && e.message ? e.message : e)
+          };
+        }
+        return {
+          fileKey: figma.fileKey || null,
+          source: 'bridge-full',
+          coverage: 'all-local',
+          collections, variables
+        };
+      \`;
+      const crawl = await this.sendCommand('EXECUTE_CODE', { code, timeout: 45000 }, 50000);
+      const payload = crawl?.result ?? crawl;
+      if (payload && (payload.variables || payload.collections)) {
+        this._variablesInventory = payload as Record<string, unknown>;
+        this._variablesInventoryAt = Date.now();
+        this.broadcastMonitorSnapshot();
+      }
+    } catch {
+      // Keep last inventory.
+    }
+  }
+
   /** Coalesce rapid plugin events into one SSE push. */
   private scheduleMonitorNotify(): void {
+    this.scheduleDesignInventoryRefresh();
     if (this._monitorSseClients.size === 0) return;
     if (this._monitorNotifyTimer) return;
     this._monitorNotifyTimer = setTimeout(() => {
