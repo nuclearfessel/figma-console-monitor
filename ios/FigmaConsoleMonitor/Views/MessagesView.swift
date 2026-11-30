@@ -2,45 +2,45 @@ import SwiftUI
 
 struct MessagesView: View {
     @ObservedObject var client: MonitorClient
+    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack {
-                Text("Messages").font(.title2.bold())
-                Spacer()
-                Button("Clear") { client.clearMessages() }
-                    .opacity(client.snapshot.console.isEmpty ? 0 : 1)
-                    .disabled(client.snapshot.console.isEmpty)
-            }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 12)
-
-            ScrollView {
-                LazyVStack(alignment: .leading, spacing: 8) {
+        ScrollView {
+            VStack(spacing: 0) {
+                MonitorSection(
+                    title: "Messages from Figma",
+                    trailing: client.snapshot.console.isEmpty
+                        ? nil
+                        : AnyView(
+                            Button("Clear") { client.clearMessages() }
+                                .buttonStyle(ClearHeaderButtonStyle())
+                        )
+                ) {
                     if client.snapshot.console.isEmpty {
                         Text("No messages yet")
-                            .font(.subheadline)
+                            .font(.system(size: 13))
                             .italic()
-                            .foregroundStyle(.secondary)
-                            .padding(.horizontal, 16)
+                            .foregroundStyle(Sds.muted(scheme))
                     } else {
-                        ForEach(client.snapshot.console) { item in
-                            LogCard(item: item, accent: accent(for: item.level))
+                        VStack(spacing: 8) {
+                            ForEach(client.snapshot.console) { item in
+                                LogCard(item: item, accent: accent(for: item.level))
+                            }
                         }
-                        .padding(.horizontal, 16)
                     }
                 }
-                .padding(.bottom, 24)
             }
+            .padding(.bottom, 24)
         }
+        .background(Sds.bg(scheme))
     }
 
     private func accent(for level: String) -> Color {
         switch level {
-        case "error": return .red
-        case "warn", "warning": return .yellow
-        case "info", "log": return .blue
-        default: return .gray
+        case "error": return Sds.red500
+        case "warn", "warning": return Sds.yellow500
+        case "info", "log": return Sds.blue500
+        default: return Sds.muted(scheme)
         }
     }
 }

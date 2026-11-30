@@ -6,6 +6,7 @@ struct SettingsView: View {
     var onScan: () -> Void
     var onSave: () -> Void
     var onStop: () -> Void
+    @Environment(\.colorScheme) private var scheme
 
     @State private var hostField = ""
     @State private var portField = "9323"
@@ -13,48 +14,47 @@ struct SettingsView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                Text("Settings").font(.title2.bold())
-
-                Text("Theme")
-                    .font(.headline)
-                Picker("Theme", selection: $prefs.theme) {
-                    Text("Light").tag("light")
-                    Text("Dark").tag("dark")
-                    Text("System").tag("system")
-                }
-                .pickerStyle(.segmented)
-
-                Text("PC link")
-                    .font(.headline)
-
-                if !client.liveConnected {
-                    Button("Scan QR from desktop", action: onScan)
-                        .buttonStyle(.borderedProminent)
+            VStack(spacing: 0) {
+                MonitorSection(title: "Theme") {
+                    ThemeSegment(selection: $prefs.theme)
+                    Text("Storybook-style chrome. System follows your phone appearance.")
+                        .font(.system(size: 12))
+                        .foregroundStyle(Sds.muted(scheme))
+                        .padding(.top, 8)
                 }
 
-                labeledField("Wi‑Fi address", text: $hostField)
-                labeledField("Port", text: $portField)
-                    .keyboardType(.numberPad)
-                labeledField("Access code", text: $tokenField)
+                SectionGap()
 
-                HStack {
-                    Button("Save & watch") {
-                        applyFields()
-                        onSave()
+                MonitorSection(title: "Connection") {
+                    VStack(alignment: .leading, spacing: 10) {
+                        labeledField("PC address on Wi‑Fi", text: $hostField)
+                        labeledField("Port", text: $portField)
+                            .keyboardType(.numberPad)
+                        labeledField("Access code from PC", text: $tokenField)
+
+                        Button("Save and watch") {
+                            applyFields()
+                            onSave()
+                        }
+                        .buttonStyle(PrimaryButtonStyle())
+                        .padding(.top, 6)
+
+                        Button("Stop", action: onStop)
+                            .buttonStyle(OutlinedButtonStyle())
+
+                        Button("Scan QR from PC", action: onScan)
+                            .buttonStyle(OutlinedButtonStyle())
+
+                        Text(appVersionLabel)
+                            .font(.system(size: 12))
+                            .foregroundStyle(Sds.muted(scheme))
+                            .padding(.top, 4)
                     }
-                    .buttonStyle(.borderedProminent)
-
-                    Button("Stop", action: onStop)
-                        .buttonStyle(.bordered)
                 }
-
-                Text(appVersionLabel)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
             }
-            .padding(16)
+            .padding(.bottom, 24)
         }
+        .background(Sds.bg(scheme))
         .onAppear {
             hostField = prefs.host
             portField = String(prefs.port)
@@ -64,12 +64,20 @@ struct SettingsView: View {
 
     private func labeledField(_ title: String, text: Binding<String>) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(title).font(.caption).foregroundStyle(.secondary)
+            Text(title)
+                .font(.system(size: 12))
+                .foregroundStyle(Sds.muted(scheme))
             TextField(title, text: text)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
+                .font(.system(size: 14))
+                .foregroundStyle(Sds.text(scheme))
                 .padding(10)
-                .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 8))
+                .background(Sds.gray100(scheme), in: RoundedRectangle(cornerRadius: 8))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 8)
+                        .stroke(Sds.gray300(scheme), lineWidth: 1)
+                )
         }
     }
 
@@ -81,7 +89,6 @@ struct SettingsView: View {
             host = String(host[..<slash])
         }
         if let colon = host.firstIndex(of: ":"), !host.contains(where: { $0 == "]" }) {
-            // leave IPv6 alone; strip :port for simple IPv4 host:port pasted into host field
             let after = host[host.index(after: colon)...]
             if after.allSatisfy(\.isNumber) {
                 host = String(host[..<colon])
@@ -104,5 +111,41 @@ struct SettingsView: View {
         let v = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?"
         let b = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "?"
         return "Helper \(v) (\(b)) · API \(MonitorContract.expectedApiVersion)"
+    }
+}
+
+private struct ThemeSegment: View {
+    @Binding var selection: String
+    @Environment(\.colorScheme) private var scheme
+
+    private let options: [(id: String, label: String)] = [
+        ("light", "Light"),
+        ("dark", "Dark"),
+        ("system", "System"),
+    ]
+
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(options, id: \.id) { opt in
+                Button {
+                    selection = opt.id
+                } label: {
+                    Text(opt.label)
+                        .font(.system(size: 12, weight: .bold))
+                        .foregroundStyle(selection == opt.id ? Sds.onPrimary(scheme) : Sds.text(scheme))
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .background(
+                            selection == opt.id
+                                ? Sds.primary(scheme)
+                                : Color.clear,
+                            in: RoundedRectangle(cornerRadius: 6)
+                        )
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(2)
+        .frame(height: 40)
+        .background(Sds.gray100(scheme), in: RoundedRectangle(cornerRadius: 8))
     }
 }

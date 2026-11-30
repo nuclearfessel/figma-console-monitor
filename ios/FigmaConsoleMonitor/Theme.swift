@@ -1,0 +1,279 @@
+import SwiftUI
+
+/// Storybook-style chrome tokens — same palette as Android `sds_*` / desktop CSS.
+enum Sds {
+    static func bg(_ scheme: ColorScheme) -> Color {
+        scheme == .dark ? Color(hex: 0x111111) : Color(hex: 0xF5F5F5)
+    }
+
+    static func surface(_ scheme: ColorScheme) -> Color {
+        scheme == .dark ? Color(hex: 0x1E1E1E) : Color.white
+    }
+
+    static func text(_ scheme: ColorScheme) -> Color {
+        scheme == .dark ? .white : Color(hex: 0x111111)
+    }
+
+    static func muted(_ scheme: ColorScheme) -> Color {
+        scheme == .dark ? Color(hex: 0xB3B3B3) : Color(hex: 0x757575)
+    }
+
+    static func line(_ scheme: ColorScheme) -> Color {
+        scheme == .dark ? Color(hex: 0x383838) : Color(hex: 0xE6E6E6)
+    }
+
+    static func gray100(_ scheme: ColorScheme) -> Color {
+        scheme == .dark ? Color(hex: 0x2C2C2C) : Color(hex: 0xF5F5F5)
+    }
+
+    static func gray300(_ scheme: ColorScheme) -> Color {
+        scheme == .dark ? Color(hex: 0x444444) : Color(hex: 0xD9D9D9)
+    }
+
+    static func primary(_ scheme: ColorScheme) -> Color {
+        scheme == .dark ? Color(hex: 0xF5F5F5) : Color(hex: 0x111111)
+    }
+
+    static func onPrimary(_ scheme: ColorScheme) -> Color {
+        scheme == .dark ? Color(hex: 0x111111) : .white
+    }
+
+    static let green500 = Color(hex: 0x0F8044)
+    static let yellow500 = Color(hex: 0xE5A000)
+    static let red500 = Color(hex: 0xDE201D)
+    static let blue500 = Color(hex: 0x3F81EA)
+
+    static func yellow100(_ scheme: ColorScheme) -> Color {
+        scheme == .dark ? Color(hex: 0x522504) : Color(hex: 0xFFFBEB)
+    }
+
+    static func red100(_ scheme: ColorScheme) -> Color {
+        scheme == .dark ? Color(hex: 0x4D0B0A) : Color(hex: 0xFEE9E7)
+    }
+
+    static func blue100(_ scheme: ColorScheme) -> Color {
+        scheme == .dark ? Color(hex: 0x183057) : Color(hex: 0xF1F6FD)
+    }
+
+    static let chipAgreeBg = Color(hex: 0xCFF7D3)
+    static let chipAgreeFg = Color(hex: 0x024023)
+    static let chipDriftBg = Color(hex: 0xFCB3AD)
+    static let chipDriftFg = Color(hex: 0x690807)
+
+    static func statusDot(_ state: DotState) -> Color {
+        switch state {
+        case .green: return green500
+        case .yellow: return yellow500
+        case .red: return red500
+        }
+    }
+}
+
+extension Color {
+    init(hex: UInt32, opacity: Double = 1) {
+        self.init(
+            .sRGB,
+            red: Double((hex >> 16) & 0xFF) / 255,
+            green: Double((hex >> 8) & 0xFF) / 255,
+            blue: Double(hex & 0xFF) / 255,
+            opacity: opacity
+        )
+    }
+}
+
+struct MonitorChrome: View {
+    @Environment(\.colorScheme) private var scheme
+    let title: String
+    let bridgeLabel: String
+    let bridgeDot: DotState
+    let portLabel: String
+    let versionLabel: String
+    var onRefresh: (() -> Void)? = nil
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 8) {
+                Circle()
+                    .fill(Sds.statusDot(bridgeDot))
+                    .frame(width: 12, height: 12)
+                Text(title)
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(Sds.text(scheme))
+                    .lineLimit(1)
+                Spacer(minLength: 0)
+                if let onRefresh {
+                    Button(action: onRefresh) {
+                        Image(systemName: "arrow.clockwise")
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundStyle(Sds.text(scheme))
+                            .frame(width: 28, height: 28)
+                            .background(Sds.gray100(scheme), in: RoundedRectangle(cornerRadius: 6))
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 6)
+                                    .stroke(Sds.gray300(scheme), lineWidth: 1)
+                            )
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 10)
+            .background(Sds.surface(scheme))
+
+            Divider().background(Sds.line(scheme))
+
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    statusPill(dot: bridgeDot, text: bridgeLabel)
+                    statusPill(text: portLabel)
+                    statusPill(text: versionLabel)
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 10)
+            }
+            .background(Sds.surface(scheme))
+
+            Divider().background(Sds.line(scheme))
+        }
+    }
+
+    private func statusPill(dot: DotState? = nil, text: String) -> some View {
+        HStack(spacing: 6) {
+            if let dot {
+                Circle()
+                    .fill(Sds.statusDot(dot))
+                    .frame(width: 12, height: 12)
+            }
+            Text(text)
+                .font(.system(size: 12))
+                .foregroundStyle(Sds.muted(scheme))
+                .lineLimit(1)
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 4)
+        .background(Sds.surface(scheme), in: Capsule())
+        .overlay(Capsule().stroke(Sds.gray300(scheme), lineWidth: 1))
+    }
+}
+
+struct SectionHeader: View {
+    @Environment(\.colorScheme) private var scheme
+    let title: String
+    var trailing: AnyView? = nil
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Text(title.uppercased())
+                .font(.system(size: 11, weight: .semibold))
+                .tracking(0.66)
+                .foregroundStyle(Sds.muted(scheme))
+            Spacer(minLength: 0)
+            if let trailing {
+                trailing
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 8)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Sds.gray100(scheme))
+    }
+}
+
+struct MonitorSection<Content: View>: View {
+    @Environment(\.colorScheme) private var scheme
+    let title: String
+    var trailing: AnyView? = nil
+    @ViewBuilder var content: () -> Content
+
+    var body: some View {
+        VStack(spacing: 0) {
+            SectionHeader(title: title, trailing: trailing)
+            content()
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 16)
+                .padding(.top, 10)
+                .padding(.bottom, 14)
+                .background(Sds.surface(scheme))
+        }
+    }
+}
+
+struct SectionGap: View {
+    @Environment(\.colorScheme) private var scheme
+    var body: some View {
+        Sds.bg(scheme).frame(height: 8)
+    }
+}
+
+struct StatusChip: View {
+    let text: String
+    let pass: Bool
+
+    var body: some View {
+        Text(text)
+            .font(.system(size: 12, weight: .medium))
+            .foregroundStyle(pass ? Sds.chipAgreeFg : Sds.chipDriftFg)
+            .padding(.horizontal, 6)
+            .padding(.vertical, 2)
+            .background(
+                (pass ? Sds.chipAgreeBg : Sds.chipDriftBg),
+                in: RoundedRectangle(cornerRadius: 4)
+            )
+    }
+}
+
+struct PrimaryButtonStyle: ButtonStyle {
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.system(size: 14, weight: .semibold))
+            .foregroundStyle(Sds.onPrimary(scheme).opacity(isEnabled ? 1 : 0.5))
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 12)
+            .background(
+                Sds.primary(scheme).opacity(isEnabled ? (configuration.isPressed ? 0.85 : 1) : 0.4),
+                in: RoundedRectangle(cornerRadius: 8)
+            )
+    }
+}
+
+struct OutlinedButtonStyle: ButtonStyle {
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.system(size: 14, weight: .semibold))
+            .foregroundStyle(Sds.text(scheme).opacity(isEnabled ? 1 : 0.45))
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 12)
+            .background(
+                Sds.surface(scheme).opacity(configuration.isPressed ? 0.85 : 1),
+                in: RoundedRectangle(cornerRadius: 8)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 8)
+                    .stroke(Sds.gray300(scheme), lineWidth: 1)
+            )
+    }
+}
+
+struct ClearHeaderButtonStyle: ButtonStyle {
+    @Environment(\.colorScheme) private var scheme
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.system(size: 11, weight: .medium))
+            .foregroundStyle(Sds.text(scheme))
+            .padding(.horizontal, 8)
+            .frame(height: 24)
+            .background(Sds.gray100(scheme), in: RoundedRectangle(cornerRadius: 6))
+            .overlay(
+                RoundedRectangle(cornerRadius: 6)
+                    .stroke(Sds.gray300(scheme), lineWidth: 1)
+            )
+            .opacity(configuration.isPressed ? 0.7 : 1)
+    }
+}

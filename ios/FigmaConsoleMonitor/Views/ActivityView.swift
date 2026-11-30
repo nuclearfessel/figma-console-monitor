@@ -2,41 +2,42 @@ import SwiftUI
 
 struct ActivityView: View {
     @ObservedObject var client: MonitorClient
+    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack {
-                Text("Activity").font(.title2.bold())
-                Spacer()
-                Button("Clear") { client.clearActivity() }
-                    .opacity(client.snapshot.changes.isEmpty ? 0 : 1)
-                    .disabled(client.snapshot.changes.isEmpty)
-            }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 12)
-
-            ScrollView {
-                LazyVStack(alignment: .leading, spacing: 8) {
+        ScrollView {
+            VStack(spacing: 0) {
+                MonitorSection(
+                    title: "Recent edits",
+                    trailing: client.snapshot.changes.isEmpty
+                        ? nil
+                        : AnyView(
+                            Button("Clear") { client.clearActivity() }
+                                .buttonStyle(ClearHeaderButtonStyle())
+                        )
+                ) {
                     if client.snapshot.changes.isEmpty {
                         Text("No edits recorded yet")
-                            .font(.subheadline)
+                            .font(.system(size: 13))
                             .italic()
-                            .foregroundStyle(.secondary)
-                            .padding(.horizontal, 16)
+                            .foregroundStyle(Sds.muted(scheme))
                     } else {
-                        ForEach(client.snapshot.changes) { item in
-                            LogCard(item: item, accent: Color.gray)
+                        VStack(spacing: 8) {
+                            ForEach(client.snapshot.changes) { item in
+                                LogCard(item: item, accent: Sds.muted(scheme))
+                            }
                         }
-                        .padding(.horizontal, 16)
                     }
                 }
-                .padding(.bottom, 24)
             }
+            .padding(.bottom, 24)
         }
+        .background(Sds.bg(scheme))
     }
 }
 
 struct LogCard: View {
+    @Environment(\.colorScheme) private var scheme
     let item: LogItem
     let accent: Color
 
@@ -46,11 +47,12 @@ struct LogCard: View {
             VStack(alignment: .leading, spacing: 2) {
                 if !item.time.isEmpty {
                     Text(item.time)
-                        .font(.system(.caption2, design: .monospaced))
-                        .foregroundStyle(.secondary)
+                        .font(.system(size: 11, design: .monospaced))
+                        .foregroundStyle(Sds.muted(scheme))
                 }
                 Text(item.body)
-                    .font(.system(.caption, design: .monospaced))
+                    .font(.system(size: 12, design: .monospaced))
+                    .foregroundStyle(Sds.text(scheme))
             }
             .padding(10)
             Spacer(minLength: 0)
@@ -60,10 +62,10 @@ struct LogCard: View {
 
     private var fillColor: Color {
         switch item.level {
-        case "error": return Color.red.opacity(0.12)
-        case "warn", "warning": return Color.yellow.opacity(0.14)
-        case "info", "log": return Color.blue.opacity(0.10)
-        default: return Color(.secondarySystemBackground)
+        case "error": return Sds.red100(scheme)
+        case "warn", "warning": return Sds.yellow100(scheme)
+        case "info", "log": return Sds.blue100(scheme)
+        default: return Sds.gray100(scheme)
         }
     }
 }

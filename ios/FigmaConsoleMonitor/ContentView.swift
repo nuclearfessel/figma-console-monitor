@@ -3,6 +3,7 @@ import SwiftUI
 struct ContentView: View {
     @ObservedObject var prefs: Prefs
     @ObservedObject var client: MonitorClient
+    @Environment(\.colorScheme) private var scheme
     @State private var tab: Tab = .status
     @State private var showScanner = false
 
@@ -11,33 +12,46 @@ struct ContentView: View {
     }
 
     var body: some View {
-        TabView(selection: $tab) {
-            StatusView(client: client, onScan: { showScanner = true })
-                .tabItem { Label("Status", systemImage: "circle.hexagongrid.fill") }
-                .tag(Tab.status)
-
-            ActivityView(client: client)
-                .tabItem { Label("Activity", systemImage: "waveform.path") }
-                .tag(Tab.activity)
-
-            MessagesView(client: client)
-                .tabItem { Label("Messages", systemImage: "text.alignleft") }
-                .tag(Tab.messages)
-
-            SettingsView(
-                prefs: prefs,
-                client: client,
-                onScan: { showScanner = true },
-                onSave: {
-                    client.restart()
-                    tab = .status
-                    client.toast = "Linked to \(prefs.host). Watching now."
-                },
-                onStop: { client.stop() }
+        VStack(spacing: 0) {
+            MonitorChrome(
+                title: "Figma Console Monitor",
+                bridgeLabel: client.statusTitle,
+                bridgeDot: client.dot,
+                portLabel: chromePortLabel,
+                versionLabel: chromeVersionLabel,
+                onRefresh: { client.startIfPaired() }
             )
-            .tabItem { Label("Settings", systemImage: "gearshape") }
-            .tag(Tab.settings)
+
+            TabView(selection: $tab) {
+                StatusView(client: client, onScan: { showScanner = true })
+                    .tabItem { Label("Status", systemImage: "circle.hexagongrid.fill") }
+                    .tag(Tab.status)
+
+                ActivityView(client: client)
+                    .tabItem { Label("Activity", systemImage: "waveform.path") }
+                    .tag(Tab.activity)
+
+                MessagesView(client: client)
+                    .tabItem { Label("Messages", systemImage: "text.alignleft") }
+                    .tag(Tab.messages)
+
+                SettingsView(
+                    prefs: prefs,
+                    client: client,
+                    onScan: { showScanner = true },
+                    onSave: {
+                        client.restart()
+                        tab = .status
+                        client.toast = "Linked to \(prefs.host). Watching now."
+                    },
+                    onStop: { client.stop() }
+                )
+                .tabItem { Label("Settings", systemImage: "gearshape") }
+                .tag(Tab.settings)
+            }
+            .tint(Sds.primary(scheme))
         }
+        .background(Sds.bg(scheme).ignoresSafeArea())
         .fullScreenCover(isPresented: $showScanner) {
             QRScannerView(
                 onCode: { raw in
@@ -58,10 +72,11 @@ struct ContentView: View {
         .overlay(alignment: .bottom) {
             if let toast = client.toast {
                 Text(toast)
-                    .font(.subheadline)
+                    .font(.system(size: 13, weight: .medium))
+                    .foregroundStyle(Sds.onPrimary(scheme))
                     .padding(.horizontal, 14)
                     .padding(.vertical, 10)
-                    .background(.ultraThinMaterial, in: Capsule())
+                    .background(Sds.primary(scheme), in: Capsule())
                     .padding(.bottom, 56)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
                     .onAppear {
@@ -89,5 +104,16 @@ struct ContentView: View {
         case "dark": return .dark
         default: return nil
         }
+    }
+
+    private var chromePortLabel: String {
+        if client.statusDetail == "PC link ready" { return "PC link ready" }
+        if prefs.isPaired { return "PC link \(prefs.host)" }
+        return "PC link —"
+    }
+
+    private var chromeVersionLabel: String {
+        let v = client.snapshot.helperVersion
+        return v.hasPrefix("Helper") || v != "—" ? v : "Helper —"
     }
 }
