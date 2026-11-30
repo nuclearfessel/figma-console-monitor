@@ -67,6 +67,9 @@ if (-not $SkipDownload) {
       Sort-Object LastWriteTime -Descending |
       Select-Object -First 1
     if ($exe) {
+      # Unlock the destination before replace (running portable exe locks itself).
+      Get-Process -Name "Figma Console Monitor" -ErrorAction SilentlyContinue | Stop-Process -Force
+      Start-Sleep -Milliseconds 800
       Get-ChildItem $winDir -Filter "FigmaConsoleMonitor-Portable-*.exe" -File -ErrorAction SilentlyContinue |
         Remove-Item -Force -ErrorAction SilentlyContinue
       Copy-Item $exe.FullName (Join-Path $winDir $exe.Name) -Force
