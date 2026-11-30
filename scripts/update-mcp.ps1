@@ -1,6 +1,8 @@
 ﻿<#
 .SYNOPSIS
-  Upgrade local Figma Console MCP, re-apply /monitor, rebuild Windows + Android clients.
+  Upgrade local Figma Console MCP and re-apply /monitor.
+  Platform apps are built on GitHub Actions only — after you push, run
+  scripts/update-local-clients.ps1 to pull Windows + Android from the Release.
 
 .EXAMPLE
   .\scripts\update-mcp.ps1
@@ -10,10 +12,7 @@
 param(
   [string]$Version = "latest",
   [string]$McpRoot = $(if ($env:FIGMA_CONSOLE_MCP_ROOT) { $env:FIGMA_CONSOLE_MCP_ROOT } else { "D:\ClaudeLocalExperiments\figma-console-mcp-2.0.0" }),
-  [string]$MonitorRoot = $PSScriptRoot | Split-Path -Parent,
-  [string]$AndroidRoot = (Join-Path ($PSScriptRoot | Split-Path -Parent) "android"),
-  [switch]$SkipWindowsPack,
-  [switch]$SkipAndroid
+  [string]$MonitorRoot = $PSScriptRoot | Split-Path -Parent
 )
 
 $ErrorActionPreference = "Stop"
@@ -65,27 +64,12 @@ node (Join-Path $MonitorRoot "scripts\apply-monitor-api.mjs") --mcp $McpRoot --b
 Write-Host "Syncing Simple DS System Status (Check! drift pack) into monitors..."
 node (Join-Path $MonitorRoot "scripts\sync-simple-ds-status.mjs")
 
-if (-not $SkipWindowsPack) {
-  Write-Host "Rebuilding Windows portable EXE → release\windows\ ..."
-  Push-Location $MonitorRoot
-  npm run pack:windows
-  Pop-Location
-}
-
-if (-not $SkipAndroid) {
-  if (-not (Test-Path (Join-Path $AndroidRoot "gradlew.bat"))) {
-    Write-Warning "Android project missing gradlew.bat at $AndroidRoot — skipped"
-  } else {
-    & (Join-Path $MonitorRoot "scripts\pack-android.ps1")
-  }
-}
-
 $pkgVersion = (Get-Content (Join-Path $McpRoot "package.json") -Raw | ConvertFrom-Json).version
 $api = (Get-Content (Join-Path $MonitorRoot "shared\monitor-api-version.json") -Raw | ConvertFrom-Json).monitorApiVersion
 Write-Host ""
 Write-Host "Done. Local MCP is $pkgVersion with /monitor (monitorApiVersion=$api)."
 Write-Host "1) Fully quit and reopen Cursor"
 Write-Host "2) Open Desktop Bridge in Figma"
-Write-Host "3) Relaunch Windows monitor: $MonitorRoot\release\windows\FigmaConsoleMonitor-Portable-*.exe"
-Write-Host "4) Sideload Android APK: $MonitorRoot\release\android\FigmaConsoleMonitor-debug.apk"
+Write-Host "3) Push / Go! so GitHub Actions builds all platforms"
+Write-Host "4) Then: npm run update-local  (pulls Windows + Android from the GitHub Release)"
 Write-Host "   adb install -r `"$MonitorRoot\release\android\FigmaConsoleMonitor-debug.apk`""

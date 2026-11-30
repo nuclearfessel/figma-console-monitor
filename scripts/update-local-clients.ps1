@@ -1,27 +1,103 @@
 ﻿<#
 .SYNOPSIS
-  Refresh the local Windows portable app and sideload the Android APK after a Go! build.
+  Download the latest (or given) GitHub Release Windows + Android builds, then
+  relaunch the portable exe and sideload the APK. Used after Go! once CI finishes.
 #>
 [CmdletBinding()]
 param(
   [string]$Root = (Split-Path -Parent $PSScriptRoot),
+  [string]$Tag = "",
+  [string]$Repo = "",
   [switch]$SkipWindows,
   [switch]$SkipAndroid,
-  [switch]$NoRelaunch
+  [switch]$NoRelaunch,
+  [switch]$SkipDownload
 )
 
 $ErrorActionPreference = "Stop"
-# Exactly one portable exe is kept under release/windows/ after pack:windows.
-$winExe = Get-ChildItem (Join-Path $Root "release\windows\FigmaConsoleMonitor-Portable-*.exe") -ErrorAction SilentlyContinue |
+
+function Resolve-Repo {
+  param([string]$Explicit)
+  if ($Explicit) { return $Explicit }
+  Push-Location $Root
+  try {
+    $url = git remote get-url origin 2>$null
+  } finally {
+    Pop-Location
+  }
+  if (-not $url) { throw "No git origin remote — pass -Repo owner/name" }
+  if ($url -match 'github\.com[:/](?<owner>[^/]+)/(?<name>[^/.]+)') {
+    return "$($Matches.owner)/$($Matches.name)"
+  }
+  throw "Could not parse GitHub repo from origin: $url"
+}
+
+$repoSlug = Resolve-Repo -Explicit $Repo
+$winDir = Join-Path $Root "release\windows"
+$androidDir = Join-Path $Root "release\android"
+New-Item -ItemType Directory -Force -Path $winDir, $androidDir | Out-Null
+
+Write-Host "Updating local clients from GitHub Releases ($repoSlug)"
+
+if (-not $SkipDownload) {
+  $gh = Get-Command gh -ErrorAction SilentlyContinue
+  if (-not $gh) { throw "gh CLI not on PATH — needed to download the Release" }
+
+  if (-not $Tag) {
+    $Tag = gh release view -R $repoSlug --json tagName -q .tagName
+    if (-not $Tag) { throw "No GitHub Releases found on $repoSlug" }
+  }
+  Write-Host "Using release $Tag"
+
+  $stage = Join-Path $env:TEMP ("fcm-release-" + [guid]::NewGuid().ToString("n"))
+  New-Item -ItemType Directory -Force -Path $stage | Out-Null
+  try {
+    # Windows portable + Android APKs from the Release.
+    gh release download $Tag -R $repoSlug -D $stage -p "FigmaConsoleMonitor-Portable-*.exe" -p "FigmaConsoleMonitor-debug.apk" -p "FigmaConsoleMonitor-*.apk" --clobber
+    if ($LASTEXITCODE -ne 0) { throw "gh release download failed ($LASTEXITCODE)" }
+
+    $exe = Get-ChildItem $stage -Filter "FigmaConsoleMonitor-Portable-*.exe" -File -ErrorAction SilentlyContinue |
+      Sort-Object LastWriteTime -Descending |
+      Select-Object -First 1
+    if ($exe) {
+      Get-ChildItem $winDir -Filter "FigmaConsoleMonitor-Portable-*.exe" -File -ErrorAction SilentlyContinue |
+        Remove-Item -Force -ErrorAction SilentlyContinue
+      Copy-Item $exe.FullName (Join-Path $winDir $exe.Name) -Force
+      Write-Host "Windows → $(Join-Path $winDir $exe.Name)"
+    } else {
+      Write-Warning "No Windows portable .exe in release $Tag"
+    }
+
+    $apkNamed = Get-ChildItem $stage -Filter "FigmaConsoleMonitor-*.apk" -File -ErrorAction SilentlyContinue |
+      Where-Object { $_.Name -ne "FigmaConsoleMonitor-debug.apk" } |
+      Sort-Object LastWriteTime -Descending |
+      Select-Object -First 1
+    $apkDebug = Get-ChildItem $stage -Filter "FigmaConsoleMonitor-debug.apk" -File -ErrorAction SilentlyContinue |
+      Select-Object -First 1
+    $apkSrc = if ($apkDebug) { $apkDebug } else { $apkNamed }
+    if ($apkSrc) {
+      $destApk = Join-Path $androidDir "FigmaConsoleMonitor-debug.apk"
+      Copy-Item $apkSrc.FullName $destApk -Force
+      if ($apkNamed -and $apkNamed.FullName -ne $apkSrc.FullName) {
+        Copy-Item $apkNamed.FullName (Join-Path $androidDir $apkNamed.Name) -Force
+      }
+      Write-Host "Android → $destApk"
+    } else {
+      Write-Warning "No Android APK in release $Tag"
+    }
+  } finally {
+    Remove-Item $stage -Recurse -Force -ErrorAction SilentlyContinue
+  }
+}
+
+$winExe = Get-ChildItem $winDir -Filter "FigmaConsoleMonitor-Portable-*.exe" -File -ErrorAction SilentlyContinue |
   Sort-Object LastWriteTime -Descending |
   Select-Object -ExpandProperty FullName -First 1
-$apk = Join-Path $Root "release\android\FigmaConsoleMonitor-debug.apk"
-
-Write-Host "Updating local clients from $Root"
+$apk = Join-Path $androidDir "FigmaConsoleMonitor-debug.apk"
 
 if (-not $SkipWindows) {
   if (-not $winExe -or -not (Test-Path $winExe)) {
-    Write-Warning "Windows portable exe not found under release\windows\ — run npm run pack:windows first"
+    Write-Warning "Windows portable exe not found under release\windows\"
   } else {
     Write-Host "Stopping running Figma Console Monitor (if any)…"
     Get-Process -Name "Figma Console Monitor" -ErrorAction SilentlyContinue | Stop-Process -Force
@@ -38,7 +114,7 @@ if (-not $SkipWindows) {
 
 if (-not $SkipAndroid) {
   if (-not (Test-Path $apk)) {
-    Write-Warning "Android APK not found at $apk — run npm run pack:android first"
+    Write-Warning "Android APK not found at $apk"
   } else {
     $adb = Get-Command adb -ErrorAction SilentlyContinue
     if (-not $adb) {

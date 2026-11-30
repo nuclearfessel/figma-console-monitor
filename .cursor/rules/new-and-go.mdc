@@ -1,5 +1,5 @@
 ---
-description: New! resets updates-fixes; Go! commits, merges, pushes, builds all five platforms into release/, and deletes other branches
+description: New! resets updates-fixes; Go! commits, merges, pushes, waits for GitHub Releases, then refreshes local Win+Android
 alwaysApply: true
 ---
 
@@ -23,24 +23,27 @@ Leave unrelated uncommitted files unstaged.
 
 ## Go!
 
-When the user says **Go!**, that is an explicit request to finish the current work (commit, merge, push, release builds, branch cleanup). Scope it down only if the user says so (e.g. `docs only`, `no release builds`).
+When the user says **Go!**, that is an explicit request to finish the current work (commit, merge, push, wait for GitHub builds, refresh local Win+Android, branch cleanup). Scope it down only if the user says so (e.g. `docs only`, `no release builds`).
+
+**Do not pack apps locally.** All five platforms build on GitHub Actions only (`.github/workflows/release.yml`).
 
 1. On `updates-fixes`, commit the work for this session. Do not commit secrets or unrelated dirty files. Do not create an empty commit.
 2. Merge `updates-fixes` into `main`. Do not force-push `main`.
 3. Push `main`.
-4. **Release builds** for **all five platforms** into `release/` unless the ship is docs-only / no release builds, or the push only changes `README.md` / `docs/**` / `.cursor/**`:
-   - Windows → `release/windows/` (`npm run pack:windows`) — **portable** single-launch `.exe` (not an installer)
-   - macOS → `release/mac/` (`npm run pack:mac`) — **portable** zipped `.app` (not a DMG/PKG installer)
-   - Linux → `release/linux/` (`npm run pack:linux`) — **portable** AppImage (not deb/rpm)
-   - Android → `release/android/` (`npm run pack:android`)
-   - iOS → `release/ios/` (Xcode / TestFlight pack path when the iOS app exists)
-   - Desktop apps are downloadable portable single-launch apps — see the portable-desktop rule. Never ship installer-based desktop artifacts as the primary release.
-   - Attempt every platform. If this machine cannot produce one (e.g. macOS/iOS on Windows), say so clearly and continue the others — do not silently skip the requirement.
-   - If `.github/workflows/release.yml` (or similar) exists and a push to `main` should start it, confirm with `gh run list --workflow=release.yml`. If it did not start, say why. Also update `release/README.md` description if the five-platform expectation changes.
-5. **Update local Windows + Android** after those packs succeed (same Go!, unless docs-only / no release builds / user said `no local update`):
+4. **GitHub Release builds** (same skip rules: docs-only / `no release builds`, or push only changes `README.md` / `docs/**` / `.cursor/**`):
+   - Confirm the workflow started with `gh run list --workflow=release.yml`. If it did not start, say why and stop the release steps.
+   - **Wait** until that run finishes (`gh run watch <id>` or equivalent). Do not proceed to local update on a failed/cancelled run — report the failure.
+   - Platforms (all on runners, never on this laptop):
+     - **Windows** — portable single-launch `.exe` → GitHub Release asset
+     - **Linux** — portable AppImage → GitHub Release asset
+     - **Android** — sideload APK → GitHub Release asset
+     - **macOS** — build on `macos-latest`; ship via **App Store Connect / TestFlight** when signing is configured; also attach the portable zip to the GitHub Release when produced
+     - **iOS** — build on macOS runner when `ios/` exists; upload to **TestFlight** via App Store Connect (`APP_STORE_CONNECT_*` secrets)
+   - Desktop Win/Linux stay **portable** single-launch (not installers) — see the portable-desktop rule.
+5. **Update local Windows + Android from the new GitHub Release** (unless docs-only / no release builds / `no local update`):
    - Run `powershell -ExecutionPolicy Bypass -File scripts/update-local-clients.ps1`
-   - That script: stops the running desktop monitor if needed, relaunches `release/windows/FigmaConsoleMonitor-Portable-*.exe`, and `adb install -r` the APK from `release/android/` onto a connected device.
+   - That script downloads the Release’s Windows portable `.exe` and Android APK into `release/windows/` and `release/android/`, stops the running desktop monitor if needed, relaunches the new `.exe`, and `adb install -r` the APK onto a connected device.
    - If adb/device is missing or Windows relaunch fails, report it; do not fail the whole Go! solely for a device offline.
 6. After `main` is pushed (and local clients are refreshed when applicable), delete every local and remote branch except `main`. Do not delete `main` or any tags.
 
-Report the commit, merge/push result, what landed under `release/`, whether local Windows/Android were updated, and which branches were deleted.
+Report the commit, merge/push result, the Release workflow run URL/conclusion, whether local Windows/Android were updated from the Release, and which branches were deleted.

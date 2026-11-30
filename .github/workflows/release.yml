@@ -1,0 +1,362 @@
+name: Release
+
+# All five platforms build here (never on a developer laptop).
+# Win/Linux/Android → GitHub Release assets (portable / sideload).
+# macOS/iOS → App Store Connect / TestFlight when signing + app projects exist;
+#             mac also attaches a portable zip to the Release for convenience.
+# README / docs / .cursor-only pushes are not a new release.
+# Keeps only the three newest GitHub Releases.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'README.md'
+      - 'docs/**'
+      - '.cursor/**'
+
+concurrency:
+  group: release
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+env:
+  # Unsigned portable Win/Linux on CI unless signing secrets are present.
+  CSC_IDENTITY_AUTO_DISCOVERY: false
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      name: ${{ steps.meta.outputs.name }}
+      tag: ${{ steps.meta.outputs.tag }}
+      android_name: ${{ steps.meta.outputs.android_name }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Read versions
+        id: meta
+        run: |
+          name=$(node -p "require('./package.json').version")
+          android_name=$(node -e "
+            const fs = require('fs');
+            const t = fs.readFileSync('android/app/build.gradle.kts','utf8');
+            const m = t.match(/versionName\\s*=\\s*\"([^\"]+)\"/);
+            if (!m) process.exit(1);
+            process.stdout.write(m[1]);
+          ")
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "tag=v$name" >> "$GITHUB_OUTPUT"
+          echo "android_name=$android_name" >> "$GITHUB_OUTPUT"
+          echo "Desktop $name / Android $android_name → tag v$name"
+
+  windows:
+    needs: version
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Pack portable Windows exe
+        run: npm run pack:windows
+
+      - name: Stage artifact
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem release\windows\FigmaConsoleMonitor-Portable-*.exe -File |
+            Sort-Object LastWriteTime -Descending |
+            Select-Object -First 1
+          if (-not $exe) { throw "Windows portable exe missing" }
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Copy-Item $exe.FullName "dist/FigmaConsoleMonitor-Portable-${{ needs.version.outputs.name }}.exe"
+
+      - name: Upload Windows portable
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-portable
+          path: dist/FigmaConsoleMonitor-Portable-${{ needs.version.outputs.name }}.exe
+          if-no-files-found: error
+
+  macos:
+    needs: version
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Pack portable macOS zip
+        run: npm run pack:mac
+
+      - name: Stage portable zip
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          zipfile=$(find release/mac -maxdepth 1 -type f \( -name '*.zip' -o -name '*.ZIP' \) | head -n 1)
+          if [[ -z "$zipfile" ]]; then
+            echo "mac pack contents:" >&2
+            find release/mac -maxdepth 2 -print >&2 || true
+            exit 1
+          fi
+          cp "$zipfile" "dist/FigmaConsoleMonitor-Portable-${{ needs.version.outputs.name }}-mac.zip"
+
+      - name: App Store Connect / TestFlight (Mac)
+        env:
+          APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
+          MAC_CERTS_READY: ${{ secrets.MAC_CERTS_READY }}
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          if [[ -z "${APP_STORE_CONNECT_KEY_ID:-}" || -z "${APP_STORE_CONNECT_ISSUER_ID:-}" || -z "${APP_STORE_CONNECT_PRIVATE_KEY:-}" ]]; then
+            cat > dist/MAC-TESTFLIGHT-STATUS.txt <<EOF
+          macOS portable zip is on the GitHub Release.
+          TestFlight upload skipped: APP_STORE_CONNECT_* secrets incomplete.
+          EOF
+            echo "::warning::Mac TestFlight skipped — ASC API secrets incomplete."
+            exit 0
+          fi
+          if [[ -z "${MAC_CERTS_READY:-}" ]]; then
+            cat > dist/MAC-TESTFLIGHT-STATUS.txt <<EOF
+          macOS portable zip is on the GitHub Release.
+          ASC API secrets are present, but Mac signing/ prov material is not
+          configured yet (set secret MAC_CERTS_READY=1 after adding Mac
+          distribution cert + provisioning, then wire electron-builder MAS /
+          Transporter upload in this job).
+          App Store Connect Mac app + TestFlight is the intended install path.
+          EOF
+            echo "::warning::Mac TestFlight not uploaded yet — need Mac signing secrets + MAS pack steps."
+            exit 0
+          fi
+          echo "MAC_CERTS_READY is set — extend this step with MAS sign + altool/notary/Transporter upload."
+          exit 1
+
+      - name: Upload macOS artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-portable
+          path: |
+            dist/FigmaConsoleMonitor-Portable-${{ needs.version.outputs.name }}-mac.zip
+            dist/MAC-TESTFLIGHT-STATUS.txt
+          if-no-files-found: error
+
+  linux:
+    needs: version
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Pack portable AppImage
+        run: |
+          set -euo pipefail
+          mkdir -p release/linux
+          npx --yes electron-builder --linux AppImage --config.directories.output=release/linux
+          find release/linux -mindepth 1 -maxdepth 1 ! -name 'FigmaConsoleMonitor-Portable-*.AppImage' -exec rm -rf {} +
+          appimage=$(ls -1 release/linux/FigmaConsoleMonitor-Portable-*.AppImage | head -n 1)
+          test -n "$appimage"
+          mkdir -p dist
+          cp "$appimage" "dist/FigmaConsoleMonitor-Portable-${{ needs.version.outputs.name }}.AppImage"
+
+      - name: Upload Linux portable
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-portable
+          path: dist/FigmaConsoleMonitor-Portable-${{ needs.version.outputs.name }}.AppImage
+          if-no-files-found: error
+
+  android:
+    needs: version
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Build debug APK
+        working-directory: android
+        run: |
+          set -euo pipefail
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+          apk=$(ls -1 app/build/outputs/apk/debug/*.apk | head -n 1)
+          test -n "$apk"
+          mkdir -p ../dist
+          cp "$apk" "../dist/FigmaConsoleMonitor-${{ needs.version.outputs.android_name }}.apk"
+          cp "$apk" "../dist/FigmaConsoleMonitor-debug.apk"
+
+      - name: Upload Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-apk
+          path: |
+            dist/FigmaConsoleMonitor-${{ needs.version.outputs.android_name }}.apk
+            dist/FigmaConsoleMonitor-debug.apk
+          if-no-files-found: error
+
+  ios:
+    needs: version
+    runs-on: macos-latest
+    timeout-minutes: 75
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: iOS companion → TestFlight
+        env:
+          APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          if [[ ! -d ios ]] || [[ -z "$(find ios -type f 2>/dev/null | head -n 1)" ]]; then
+            cat > dist/IOS-TESTFLIGHT-STATUS.txt <<EOF
+          iOS companion not in this repo yet (no ios/ project).
+          When the SwiftUI app lands, this job will archive, sign, and upload
+          to TestFlight using APP_STORE_CONNECT_* (already on the repository)
+          plus iOS distribution cert / provisioning secrets.
+          EOF
+            echo "Skipping iOS TestFlight — no ios/ project."
+            exit 0
+          fi
+          if [[ -z "${APP_STORE_CONNECT_KEY_ID:-}" || -z "${APP_STORE_CONNECT_ISSUER_ID:-}" || -z "${APP_STORE_CONNECT_PRIVATE_KEY:-}" ]]; then
+            cat > dist/IOS-TESTFLIGHT-STATUS.txt <<EOF
+          ios/ is present but APP_STORE_CONNECT_* secrets are incomplete.
+          EOF
+            echo "::warning::iOS TestFlight skipped — ASC secrets incomplete."
+            exit 0
+          fi
+          cat > dist/IOS-TESTFLIGHT-STATUS.txt <<EOF
+          ios/ is present and ASC API secrets exist, but the Xcode archive +
+          TestFlight upload steps are not wired in this workflow yet.
+          Add signing certs / profiles and fastlane or xcodebuild upload next.
+          EOF
+          echo "::warning::iOS project present — wire archive + TestFlight upload next."
+
+      - name: Upload iOS status
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-status
+          path: dist/IOS-TESTFLIGHT-STATUS.txt
+          if-no-files-found: error
+
+  publish:
+    needs: [version, windows, macos, linux, android, ios]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download packages
+        uses: actions/download-artifact@v4
+        with:
+          path: packages
+          merge-multiple: true
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ needs.version.outputs.name }}
+          ANDROID_VERSION: ${{ needs.version.outputs.android_name }}
+          TAG: ${{ needs.version.outputs.tag }}
+        run: |
+          set -euo pipefail
+          ls -la packages
+
+          notes=$(cat <<EOF
+          Figma Console Monitor ${VERSION} (Android companion ${ANDROID_VERSION}).
+
+          Built entirely on GitHub Actions.
+
+          **Windows / Linux (portable — download and run):**
+          - Windows: \`FigmaConsoleMonitor-Portable-${VERSION}.exe\`
+          - Linux: \`FigmaConsoleMonitor-Portable-${VERSION}.AppImage\`
+
+          **Android (sideload):** \`FigmaConsoleMonitor-${ANDROID_VERSION}.apk\` (or \`FigmaConsoleMonitor-debug.apk\`).
+
+          **macOS:** portable zip on this Release when attached; **TestFlight / App Store Connect** is the intended team install path once Mac signing is configured (see \`MAC-TESTFLIGHT-STATUS.txt\`).
+
+          **iOS:** **TestFlight** via App Store Connect when the companion ships (see \`IOS-TESTFLIGHT-STATUS.txt\`).
+          EOF
+          )
+
+          assets=()
+          for f in \
+            "packages/FigmaConsoleMonitor-Portable-${VERSION}.exe" \
+            "packages/FigmaConsoleMonitor-Portable-${VERSION}-mac.zip" \
+            "packages/FigmaConsoleMonitor-Portable-${VERSION}.AppImage" \
+            "packages/FigmaConsoleMonitor-${ANDROID_VERSION}.apk" \
+            "packages/FigmaConsoleMonitor-debug.apk" \
+            "packages/MAC-TESTFLIGHT-STATUS.txt" \
+            "packages/IOS-TESTFLIGHT-STATUS.txt"
+          do
+            if [[ -f "$f" ]]; then
+              assets+=("$f")
+            fi
+          done
+
+          if [[ ${#assets[@]} -lt 4 ]]; then
+            echo "Expected Windows/macOS/Linux/Android artifacts; found: ${assets[*]-none}" >&2
+            exit 1
+          fi
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists; replacing packages."
+            gh release upload "$TAG" "${assets[@]}" --clobber
+            gh release edit "$TAG" --notes "$notes"
+          else
+            gh release create "$TAG" \
+              "${assets[@]}" \
+              --title "$VERSION" \
+              --notes "$notes"
+          fi
+
+          gh release list --limit 50 --json tagName,publishedAt \
+            --jq 'sort_by(.publishedAt) | reverse | .[3:] | .[].tagName' \
+            | while read -r old; do
+                [ -z "$old" ] && continue
+                gh release delete "$old" --yes --cleanup-tag
+              done

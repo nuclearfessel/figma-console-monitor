@@ -62,6 +62,8 @@ release/
   ios/       ← TestFlight / device builds (when ready)
 ```
 
+Pushing app changes to `main` builds **all platforms on GitHub Actions** and publishes them (see `.github/workflows/release.yml`). Windows / Linux / Android land on the **Releases** tab as portable / sideload files; **macOS** and **iOS** go through **App Store Connect / TestFlight** when those apps and signing are ready. **Go!** then pulls only the new Windows + Android builds onto this machine — it does not pack locally.
+
 ---
 
 ## Getting set up (short version)
@@ -77,7 +79,7 @@ release/
 3. Install the Android build from `release/android/`, scan the QR, same Wi‑Fi as the PC.
 
 **After tooling updates**
-Run `npm run update-mcp` on the PC — it refreshes the local helper and rebuilds Windows + Android into `release/`.
+Run `npm run update-mcp` on the PC — it refreshes the local helper. Platform apps build on GitHub; after a Release, `npm run update-local` pulls Windows + Android onto this machine.
 
 More detail for builders lives in [`release/README.md`](release/README.md) and [`android/README.md`](android/README.md).
 

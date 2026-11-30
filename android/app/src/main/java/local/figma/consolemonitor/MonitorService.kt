@@ -39,6 +39,11 @@ class MonitorService : Service() {
     private var apiMismatch = false
     private var lastSystemStatusFetch = 0L
     private var wifiNetwork: Network? = null
+    /** Last UI payloads — replayed when the Activity recreates (e.g. theme change). */
+    @Volatile private var lastSnapshotJson: String? = null
+    @Volatile private var lastSystemStatusJson: String? = null
+    @Volatile private var lastStatusTitle: String? = null
+    @Volatile private var lastStatusDetail: String? = null
     private val statusHandler = android.os.Handler(android.os.Looper.getMainLooper())
     private val statusTick = object : Runnable {
         override fun run() {
@@ -54,16 +59,30 @@ class MonitorService : Service() {
         when (intent?.action) {
             ACTION_STOP -> {
                 stopMonitor()
+                clearUiCache()
                 stopForeground(STOP_FOREGROUND_REMOVE)
                 stopSelf()
                 return START_NOT_STICKY
             }
-            else -> {
-                // Always restart so a fresh QR / host takes effect immediately
-                // instead of waiting out a hung prior connect.
+            ACTION_RESTART -> {
+                // Fresh QR / refresh / host change — tear down and reconnect now.
                 stopMonitor()
                 startForeground(NOTIF_ONGOING, buildOngoing("Connecting to your PC…"))
                 startMonitor()
+            }
+            else -> {
+                // ACTION_ENSURE / sticky restart / legacy start:
+                // Keep the live SSE stream if already running (theme recreate must not drop Wi‑Fi sync).
+                if (running.get()) {
+                    startForeground(
+                        NOTIF_ONGOING,
+                        buildOngoing(lastStatusTitle ?: "Connected to your PC")
+                    )
+                    rebroadcastCachedUi()
+                } else {
+                    startForeground(NOTIF_ONGOING, buildOngoing("Connecting to your PC…"))
+                    startMonitor()
+                }
             }
         }
         return START_STICKY
@@ -280,6 +299,8 @@ class MonitorService : Service() {
     }
 
     private fun publishStatus(title: String, detail: String) {
+        lastStatusTitle = title
+        lastStatusDetail = detail
         updateOngoing(title)
         val i = Intent(ACTION_STATUS).apply {
             setPackage(packageName)
@@ -287,6 +308,44 @@ class MonitorService : Service() {
             putExtra(EXTRA_DETAIL, detail)
         }
         sendBroadcast(i)
+    }
+
+    private fun rebroadcastCachedUi() {
+        val snapshot = lastSnapshotJson
+        if (snapshot != null) {
+            // Snapshot owns Connected chrome — don't replay a stale "Connecting…" status first.
+            sendBroadcast(
+                Intent(ACTION_SNAPSHOT).apply {
+                    setPackage(packageName)
+                    putExtra(EXTRA_JSON, snapshot)
+                }
+            )
+        } else {
+            lastStatusTitle?.let { title ->
+                sendBroadcast(
+                    Intent(ACTION_STATUS).apply {
+                        setPackage(packageName)
+                        putExtra(EXTRA_TITLE, title)
+                        putExtra(EXTRA_DETAIL, lastStatusDetail.orEmpty())
+                    }
+                )
+            }
+        }
+        lastSystemStatusJson?.let { raw ->
+            sendBroadcast(
+                Intent(ACTION_SYSTEM_STATUS).apply {
+                    setPackage(packageName)
+                    putExtra(EXTRA_JSON, raw)
+                }
+            )
+        }
+    }
+
+    private fun clearUiCache() {
+        lastSnapshotJson = null
+        lastSystemStatusJson = null
+        lastStatusTitle = null
+        lastStatusDetail = null
     }
 
     private fun readSse(source: BufferedSource) {
@@ -342,9 +401,11 @@ class MonitorService : Service() {
     }
 
     private fun broadcastUi(json: JSONObject) {
+        val raw = json.toString()
+        lastSnapshotJson = raw
         val i = Intent(ACTION_SNAPSHOT).apply {
             setPackage(packageName)
-            putExtra(EXTRA_JSON, json.toString())
+            putExtra(EXTRA_JSON, raw)
         }
         sendBroadcast(i)
     }
@@ -375,6 +436,7 @@ class MonitorService : Service() {
                 response.use { res ->
                     if (!res.isSuccessful) return
                     val body = res.body?.string() ?: return
+                    lastSystemStatusJson = body
                     val i = Intent(ACTION_SYSTEM_STATUS).apply {
                         setPackage(packageName)
                         putExtra(EXTRA_JSON, body)
@@ -456,6 +518,10 @@ class MonitorService : Service() {
 
     companion object {
         const val ACTION_STOP = "local.figma.consolemonitor.STOP"
+        /** Keep stream if running; start if not. Safe for Activity recreates (theme). */
+        const val ACTION_ENSURE = "local.figma.consolemonitor.ENSURE"
+        /** Tear down and reconnect (refresh, new QR / host). */
+        const val ACTION_RESTART = "local.figma.consolemonitor.RESTART"
         const val ACTION_SNAPSHOT = "local.figma.consolemonitor.SNAPSHOT"
         const val ACTION_STATUS = "local.figma.consolemonitor.STATUS"
         const val ACTION_SYSTEM_STATUS = "local.figma.consolemonitor.SYSTEM_STATUS"
@@ -466,10 +532,20 @@ class MonitorService : Service() {
         private const val CHANNEL_ONGOING = "ongoing"
         private const val NOTIF_ONGOING = 42
 
-        fun start(context: Context) {
-            val i = Intent(context, MonitorService::class.java)
+        /** Start if needed; do not drop an active Wi‑Fi sync (theme recreate path). */
+        fun ensure(context: Context) {
+            val i = Intent(context, MonitorService::class.java).setAction(ACTION_ENSURE)
             context.startForegroundService(i)
         }
+
+        /** Force reconnect — use after QR scan, manual refresh, or host/token change. */
+        fun restart(context: Context) {
+            val i = Intent(context, MonitorService::class.java).setAction(ACTION_RESTART)
+            context.startForegroundService(i)
+        }
+
+        /** @deprecated Prefer ensure() or restart(); maps to ensure for compatibility. */
+        fun start(context: Context) = ensure(context)
 
         fun stop(context: Context) {
             val i = Intent(context, MonitorService::class.java).setAction(ACTION_STOP)

@@ -1,17 +1,22 @@
-# Where the apps land
+# Release artifacts
 
-Built apps go here by platform. Desktop builds are **portable single-launch** apps (not installers).
+**Builds happen on GitHub Actions only** (`.github/workflows/release.yml`). Do not pack platforms on a laptop as part of **Go!**.
 
-| Folder | Contents after a successful pack |
+| Platform | Where it ships |
 |---|---|
-| `windows/` | **One** file: `FigmaConsoleMonitor-Portable-*.exe` |
-| `mac/` | Portable zipped `.app` (`npm run pack:mac` on a Mac / macOS runner) |
-| `linux/` | Portable AppImage (`npm run pack:linux` on Linux) |
-| `android/` | `FigmaConsoleMonitor-debug.apk` |
-| `ios/` | TestFlight / device artifacts when the iOS app exists |
+| **Windows** | GitHub Release — portable `FigmaConsoleMonitor-Portable-*.exe` |
+| **Linux** | GitHub Release — portable AppImage |
+| **Android** | GitHub Release — sideload APK |
+| **macOS** | App Store Connect / **TestFlight** when signing is ready; portable zip also on the Release |
+| **iOS** | App Store Connect / **TestFlight** when `ios/` exists |
 
-Pack scripts delete leftover build noise (unpacked dirs, `.7z`, duplicate exes, debug yml).
+After CI publishes a Release, **Go!** runs `scripts/update-local-clients.ps1`, which downloads the new **Windows** + **Android** assets into:
 
-**Go!** builds all five platforms when possible, then runs `npm run update-local` to relaunch Windows and sideload Android.
+```
+release/windows/   ← one portable .exe (from GitHub)
+release/android/   ← FigmaConsoleMonitor-debug.apk (from GitHub)
+```
 
-`npm run update-mcp` rebuilds **windows** + **android** after helper upgrades.
+…then relaunches Windows and `adb install -r` on a connected phone.
+
+`release/mac/` and `release/ios/` are not filled by local packs anymore — use TestFlight (and the Release status text files) for those.

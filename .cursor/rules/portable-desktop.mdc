@@ -1,14 +1,28 @@
 ---
-description: Desktop apps are portable single-launch downloads, never installers
+description: Win/Linux desktop apps are portable single-launch; Apple platforms ship via TestFlight when applicable
 alwaysApply: true
 ---
 
-# Portable desktop apps
+# Desktop & Apple distribution
 
-Windows, macOS, and Linux desktop builds are **not installer-based**. They are **downloadable portable single-launch apps**:
+## Windows + Linux (GitHub Releases)
+
+Windows and Linux desktop builds are **not installer-based**. They are **downloadable portable single-launch apps** on the GitHub **Releases** tab:
 
 - Download → run (no Setup wizard, no system install, no Start Menu / Applications installer package as the ship artifact).
-- Prefer one self-contained launchable artifact per OS (portable `.exe`, zipped `.app`, AppImage / equivalent).
-- Do **not** configure or ship NSIS/MSI/Squirrel, macOS PKG, or Linux deb/rpm as the primary desktop release.
-- electron-builder targets must stay portable: Windows `portable`, macOS `zip` (not DMG-as-installer), Linux `AppImage` (or similar portable form).
-- Docs, **Go!** release notes, and `release/` folder descriptions should call them portable / single-launch — not “installers.”
+- Prefer one self-contained launchable artifact per OS (portable `.exe`, AppImage / equivalent).
+- Do **not** configure or ship NSIS/MSI/Squirrel or Linux deb/rpm as the primary desktop release.
+- electron-builder targets: Windows `portable`, Linux `AppImage` (or similar portable form).
+
+## macOS + iOS (App Store Connect / TestFlight)
+
+Apple platforms are built on GitHub Actions macOS runners and, **where applicable**, uploaded through the **Apple Developer / App Store Connect** pipeline for **TestFlight** (using `APP_STORE_CONNECT_*` and signing secrets). They are not “installers,” and they are not sideloaded the Windows/Android way.
+
+- **iOS** — TestFlight when the `ios/` companion exists.
+- **macOS** — TestFlight / ASC when Mac signing is configured; a portable `.zip` may still be attached to the GitHub Release for convenience.
+
+## Go! / docs language
+
+- Win/Linux Release notes: portable / single-launch — not “installers.”
+- Mac/iOS Release notes: TestFlight / App Store Connect when that path is active.
+- **Go!** never packs platforms locally — CI only; then pulls Win + Android from the GitHub Release for the desk/phone.

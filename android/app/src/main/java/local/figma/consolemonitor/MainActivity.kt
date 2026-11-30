@@ -40,12 +40,16 @@ import java.text.DateFormat
 import java.util.Date
 
 class MainActivity : AppCompatActivity() {
+    private enum class DotState { RED, YELLOW, GREEN }
+
     private lateinit var binding: ActivityMainBinding
     private lateinit var prefs: Prefs
     private var pendingPairing: PairingTarget? = null
     private val mainHandler = Handler(Looper.getMainLooper())
     /** True after the phone is receiving live monitor snapshots from the PC. */
     private var liveConnected = false
+    /** Last connection-dot color; restored across theme recreate. */
+    private var lastDotState = DotState.YELLOW
     /** Hide activity / message items at or before these wall-clock millis after Clear. */
     private var activityClearedAtMs = 0L
     private var messagesClearedAtMs = 0L
@@ -56,6 +60,12 @@ class MainActivity : AppCompatActivity() {
         private const val STATE_NAV_ID = "nav_id"
         private const val STATE_ACTIVITY_CLEARED = "activity_cleared_at"
         private const val STATE_MESSAGES_CLEARED = "messages_cleared_at"
+        private const val STATE_LIVE = "live_connected"
+        private const val STATE_DOT = "dot_state"
+        private const val STATE_BRIDGE = "bridge_label"
+        private const val STATE_PORT = "port_label"
+        private const val STATE_HELPER = "helper_label"
+        private const val STATE_SETUP_DETAIL = "setup_detail"
     }
 
     private val notifPermission = registerForActivityResult(
@@ -180,19 +190,33 @@ class MainActivity : AppCompatActivity() {
         showEmptyIn(binding.changesBody, "No edits recorded yet")
         showEmptyIn(binding.consoleBody, "No messages yet")
         refreshThemeButtons()
-        refreshSetupVisibility()
-        // Theme switches recreate the Activity; keep the user on Settings (or whichever tab).
+        // Theme switches recreate the Activity; keep the user on Settings (or whichever tab)
+        // and restore connection chrome so we never flash a fake disconnect.
         currentNavId = savedInstanceState?.getInt(STATE_NAV_ID, R.id.nav_status) ?: R.id.nav_status
         activityClearedAtMs = savedInstanceState?.getLong(STATE_ACTIVITY_CLEARED, 0L) ?: 0L
         messagesClearedAtMs = savedInstanceState?.getLong(STATE_MESSAGES_CLEARED, 0L) ?: 0L
         binding.bottomNav.selectedItemId = currentNavId
         showPage(currentNavId)
-        if (prefs.isPaired()) {
+        if (savedInstanceState != null && prefs.isPaired()) {
+            liveConnected = savedInstanceState.getBoolean(STATE_LIVE, false)
+            val dots = DotState.values()
+            val dotIdx = savedInstanceState.getInt(STATE_DOT, DotState.YELLOW.ordinal)
+            val dot = dots.getOrElse(dotIdx) { DotState.YELLOW }
+            lastDotState = dot
+            setConnectionChrome(
+                state = dot,
+                bridge = savedInstanceState.getString(STATE_BRIDGE) ?: "Connected",
+                port = savedInstanceState.getString(STATE_PORT) ?: "PC link ready",
+                helper = savedInstanceState.getString(STATE_HELPER) ?: "Helper —",
+            )
+            val setupDetail = savedInstanceState.getString(STATE_SETUP_DETAIL)
+            if (!setupDetail.isNullOrBlank()) binding.setupDetail.text = setupDetail
+        } else if (prefs.isPaired()) {
             setConnectionChrome(DotState.YELLOW, "Connecting to your PC…", "PC link ready", "Helper —")
-            MonitorService.start(this)
         } else {
             setConnectionChrome(DotState.RED, "Not connected", "PC link —", "Helper —")
         }
+        refreshSetupVisibility()
 
         binding.bottomNav.setOnItemSelectedListener { item ->
             showPage(item.itemId)
@@ -212,8 +236,10 @@ class MainActivity : AppCompatActivity() {
         binding.btnClearMessages.setOnClickListener { clearMessages() }
         binding.btnRefresh.setOnClickListener {
             if (prefs.isPaired()) {
+                liveConnected = false
                 setConnectionChrome(DotState.YELLOW, "Connecting to your PC…", "PC link ready", "Helper —")
-                MonitorService.start(this)
+                refreshSetupVisibility()
+                MonitorService.restart(this)
             } else {
                 binding.bottomNav.selectedItemId = R.id.nav_status
                 refreshSetupVisibility()
@@ -246,6 +272,12 @@ class MainActivity : AppCompatActivity() {
         outState.putInt(STATE_NAV_ID, currentNavId)
         outState.putLong(STATE_ACTIVITY_CLEARED, activityClearedAtMs)
         outState.putLong(STATE_MESSAGES_CLEARED, messagesClearedAtMs)
+        outState.putBoolean(STATE_LIVE, liveConnected)
+        outState.putInt(STATE_DOT, lastDotState.ordinal)
+        outState.putString(STATE_BRIDGE, binding.bridgeLabel.text?.toString())
+        outState.putString(STATE_PORT, binding.portLabel.text?.toString())
+        outState.putString(STATE_HELPER, binding.versionLabel.text?.toString())
+        outState.putString(STATE_SETUP_DETAIL, binding.setupDetail.text?.toString())
     }
 
     private fun showPage(itemId: Int) {
@@ -258,8 +290,6 @@ class MainActivity : AppCompatActivity() {
             binding.themeToggle.post { syncThemeThumb(animate = false) }
         }
     }
-
-    private enum class DotState { RED, YELLOW, GREEN }
 
     private fun refreshSetupVisibility() {
         // Show Scan QR whenever the phone is not live with the desktop monitor
@@ -306,6 +336,7 @@ class MainActivity : AppCompatActivity() {
         port: String,
         helper: String,
     ) {
+        lastDotState = state
         setDotColor(binding.titleDot, state)
         setDotColor(binding.bridgeDot, state)
         binding.bridgeLabel.text = bridge
@@ -392,6 +423,11 @@ class MainActivity : AppCompatActivity() {
         ContextCompat.registerReceiver(
             this, snapshotReceiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED
         )
+        // After the receiver is live: keep an existing SSE stream (theme recreate) or start one.
+        // Never restart from here — that caused the connection flash on theme switches.
+        if (prefs.isPaired()) {
+            MonitorService.ensure(this)
+        }
     }
 
     override fun onStop() {
@@ -472,7 +508,7 @@ class MainActivity : AppCompatActivity() {
                 "PC link ready",
                 "Helper —",
             )
-            MonitorService.start(this)
+            MonitorService.restart(this)
         }
     }
 
