@@ -1,0 +1,23 @@
+# Electron / Node
+node_modules/
+*.log
+.DS_Store
+release/
+
+# Android
+android/.gradle/
+android/.kotlin/
+android/local.properties
+android/.idea/
+android/*.iml
+android/build/
+android/app/build/
+android/captures/
+android/*.apk
+!android/release/*.apk
+
+# Secrets / local machine
+.env
+.env.*
+*.keystore
+*.jks

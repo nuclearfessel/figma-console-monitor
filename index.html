@@ -1,0 +1,526 @@
+﻿<!DOCTYPE html>
+<html lang="en" data-theme="sds-light">
+<head>
+  <script>
+    try {
+      var t = localStorage.getItem('simple-ds.monitor.theme') || 'sds-system';
+      var resolved = t;
+      if (t === 'sds-system') {
+        resolved = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'sds-dark' : 'sds-light';
+      }
+      if (resolved !== 'sds-dark' && resolved !== 'sds-light') resolved = 'sds-light';
+      document.documentElement.setAttribute('data-theme', resolved);
+      document.documentElement.setAttribute('data-theme-pref', (t === 'sds-dark' || t === 'sds-light' || t === 'sds-system') ? t : 'sds-system');
+    } catch (e) {}
+  </script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Figma Console Monitor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root,
+    html[data-theme="sds-light"] {
+      --gray-100: #F5F5F5;
+      --gray-200: #E6E6E6;
+      --gray-300: #D9D9D9;
+      --gray-400: #B3B3B3;
+      --gray-500: #757575;
+      --gray-600: #444444;
+      --gray-700: #383838;
+      --gray-800: #2C2C2C;
+      --gray-900: #1E1E1E;
+      --gray-1000: #111111;
+      --white: #FFFFFF;
+      --green-500: #0F8044;
+      --green-100: #EBFFEE;
+      --yellow-500: #E5A000;
+      --yellow-100: #FFFBEB;
+      --red-500: #DE201D;
+      --red-100: #FEE9E7;
+      --blue-500: #3F81EA;
+      --blue-100: #F1F6FD;
+      --bg: #F5F5F5;
+      --panel: #FFFFFF;
+      --chrome: #FFFFFF;
+      --line: #E6E6E6;
+      --text: #111111;
+      --muted: #757575;
+      --chip: #FFFFFF;
+      --btn-bg: #F5F5F5;
+      --btn-border: #D9D9D9;
+      --primary: #111111;
+      --on-primary: #FFFFFF;
+      --scrim: rgba(12, 12, 13, 0.4);
+      --radius: 8px;
+      --font: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --mono: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    html[data-theme="sds-dark"] {
+      --bg: #111111;
+      --panel: #1E1E1E;
+      --chrome: #1E1E1E;
+      --line: #383838;
+      --text: #FFFFFF;
+      --muted: #B3B3B3;
+      --chip: #2C2C2C;
+      --btn-bg: #2C2C2C;
+      --btn-border: #383838;
+      --primary: #F5F5F5;
+      --on-primary: #111111;
+      --scrim: rgba(0, 0, 0, 0.55);
+      --gray-100: #2C2C2C;
+      --gray-200: #383838;
+      --gray-300: #444444;
+      --gray-400: #757575;
+      --gray-700: #B3B3B3;
+      --green-100: #024023;
+      --yellow-100: #522504;
+      --red-100: #4D0B0A;
+      --blue-100: #183057;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; height: 100%;
+      font: 400 13px/1.45 var(--font);
+      color: var(--text);
+      background: var(--bg);
+      overflow: hidden;
+      user-select: none;
+      -webkit-font-smoothing: antialiased;
+    }
+    #app {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    #titlebar {
+      flex: 0 0 44px; height: 44px; display: flex; align-items: center; justify-content: space-between;
+      padding: 0 10px 0 16px; border-bottom: 1px solid var(--line);
+      -webkit-app-region: drag; background: var(--chrome);
+    }
+    #titlebar .left {
+      display: flex; align-items: center; gap: 8px;
+      font-weight: 600; font-size: 14px; letter-spacing: -0.02em;
+    }
+    #titlebar .btns { display: flex; gap: 6px; -webkit-app-region: no-drag; }
+    #titlebar button {
+      height: 28px; min-width: 28px; padding: 0 8px; border: 1px solid var(--btn-border); border-radius: 6px;
+      background: var(--btn-bg); color: var(--text); cursor: pointer; font: 500 12px/1 var(--font);
+    }
+    #titlebar button:hover { filter: brightness(0.96); }
+    html[data-theme="sds-dark"] #titlebar button:hover { filter: brightness(1.12); }
+    #status-row {
+      flex: 0 0 auto;
+      display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+      padding: 10px 16px; border-bottom: 1px solid var(--line);
+      background: var(--chrome);
+    }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 10000px; background: var(--chip);
+      border: 1px solid var(--btn-border); font-size: 12px; color: var(--muted);
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--red-500); }
+    .dot.green { background: var(--green-500); }
+    .dot.yellow { background: var(--yellow-500); }
+    .dot.red { background: var(--red-500); }
+    .meta { color: var(--muted); font-size: 12px; line-height: 1.4; }
+
+    main {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow: auto;
+      overscroll-behavior: contain;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+    }
+    section {
+      flex: 0 0 auto;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      background: var(--panel);
+    }
+    section h2 {
+      margin: 0; padding: 8px 16px;
+      font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase;
+      font-weight: 600; color: var(--muted); background: var(--gray-100);
+      border-bottom: 1px solid var(--line);
+    }
+    .section-head {
+      display: flex; align-items: center; gap: 8px;
+      padding: 0 10px 0 0;
+      background: var(--gray-100);
+      border-bottom: 1px solid var(--line);
+    }
+    .section-head h2 {
+      flex: 1;
+      border-bottom: 0;
+      background: transparent;
+    }
+    .section-head .btn {
+      flex: 0 0 auto;
+      height: 24px;
+      padding: 0 8px;
+      font-size: 11px;
+    }
+    .body { padding: 10px 16px 14px; overflow: visible; }
+
+    body.layout-wide main {
+      display: grid;
+      grid-template-columns: minmax(300px, 1.2fr) minmax(240px, 1fr) minmax(240px, 1fr);
+      grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-areas:
+        "system file selection"
+        "system edits console";
+      gap: 12px;
+      padding: 12px;
+      align-content: stretch;
+      overflow: hidden;
+    }
+    body.layout-wide section {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+      min-height: 0;
+      height: 100%;
+      max-height: 100%;
+    }
+    body.layout-wide section .body {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow: auto;
+      overscroll-behavior: contain;
+    }
+    body.layout-wide section:nth-child(1) { grid-area: system; }
+    body.layout-wide section:nth-child(2) { grid-area: file; }
+    body.layout-wide section:nth-child(3) { grid-area: selection; }
+    body.layout-wide section:nth-child(4) { grid-area: edits; }
+    body.layout-wide section:nth-child(5) { grid-area: console; }
+
+    .impact {
+      padding: 10px 12px;
+      border-radius: var(--radius);
+      border: 1px solid var(--gray-300);
+      background: var(--gray-100);
+      margin-bottom: 10px;
+    }
+    .impact.drift { border-color: #F4776A; background: var(--red-100); }
+    .impact.watch, .impact.unchecked { border-color: #E8B931; background: var(--yellow-100); }
+    .impact.outside, .impact.untracked, .impact.idle { border-color: var(--gray-300); }
+    .impact .title { font-weight: 600; margin-bottom: 4px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+    .chip {
+      display: inline-flex; align-items: center;
+      min-height: 18px; padding: 2px 6px; border-radius: 4px;
+      font-size: 12px; font-weight: 500;
+    }
+    .chip.agree { background: #CFF7D3; color: #024023; }
+    .chip.drift { background: #FCB3AD; color: #690807; }
+    .chip.warn { background: #FFE8A3; color: #682D03; }
+    .chip.neutral { background: var(--gray-200); color: var(--gray-700); }
+    .area-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+      gap: 8px;
+      margin: 8px 0;
+      padding: 0;
+      list-style: none;
+    }
+    .area-grid li {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 8px 10px;
+      background: var(--panel);
+    }
+    .area-grid .name { display: block; color: var(--muted); font-size: 11px; font-weight: 500; }
+    .area-grid .count { display: block; font-size: 16px; font-weight: 600; letter-spacing: -0.02em; }
+    .drift-list { margin: 6px 0 0; padding-left: 18px; color: var(--gray-700); font-size: 12px; }
+    .file-name { font-size: 16px; font-weight: 600; letter-spacing: -0.02em; }
+    .empty { color: var(--muted); font-style: italic; }
+    .node {
+      display: flex; justify-content: space-between; gap: 8px;
+      padding: 8px 10px; margin-bottom: 6px;
+      background: var(--gray-100); border: 1px solid var(--gray-200); border-radius: var(--radius);
+      cursor: pointer;
+    }
+    .node:hover { border-color: var(--gray-400); background: var(--panel); }
+    .node .id { color: var(--blue-500); font-family: var(--mono); font-size: 11px; }
+    .log, .change {
+      padding: 8px 10px; margin-bottom: 6px;
+      background: var(--gray-100); border-left: 3px solid var(--gray-400); border-radius: 4px;
+      font-family: var(--mono); font-size: 11px;
+      white-space: pre-wrap; word-break: break-word;
+    }
+    .log.error { border-left-color: var(--red-500); background: var(--red-100); }
+    .log.warn { border-left-color: var(--yellow-500); background: var(--yellow-100); }
+    .log.info, .log.log { border-left-color: var(--blue-500); background: var(--blue-100); }
+    .change .ts, .log .ts { color: var(--muted); margin-right: 6px; }
+    #toast {
+      position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%);
+      background: var(--gray-1000); color: var(--white); border: 0; padding: 8px 12px;
+      border-radius: var(--radius); opacity: 0; transition: opacity .2s; pointer-events: none;
+      font-size: 12px; font-weight: 500; z-index: 40;
+    }
+    #toast.show { opacity: 1; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+    .btn {
+      border: 1px solid var(--btn-border); background: var(--btn-bg); color: var(--text);
+      border-radius: 6px; padding: 6px 10px; cursor: pointer; font: 500 12px/1.2 var(--font);
+    }
+    .btn:hover { filter: brightness(0.96); }
+    html[data-theme="sds-dark"] .btn:hover { filter: brightness(1.12); }
+    .btn.primary {
+      background: var(--primary); color: var(--on-primary); border-color: var(--primary);
+    }
+    .btn.primary:hover { filter: none; opacity: 0.9; }
+    .mono { font-family: var(--mono); font-size: 11px; word-break: break-all; color: var(--muted); line-height: 1.45; }
+    label.toggle { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 500; line-height: 1.4; }
+
+    /* Settings drawer (right) */
+    #settings-scrim {
+      position: fixed; inset: 0;
+      background: var(--scrim);
+      opacity: 0; pointer-events: none;
+      transition: opacity .2s ease;
+      z-index: 20;
+    }
+    #settings-drawer {
+      position: fixed; top: 0; right: 0; bottom: 0;
+      width: min(380px, 92vw);
+      background: var(--panel);
+      border-left: 1px solid var(--line);
+      box-shadow: -8px 0 24px rgba(12, 12, 13, 0.12);
+      transform: translateX(105%);
+      transition: transform .22s ease;
+      z-index: 21;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    body.settings-open #settings-scrim { opacity: 1; pointer-events: auto; }
+    body.settings-open #settings-drawer { transform: translateX(0); }
+    .drawer-header {
+      flex: 0 0 auto;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
+      background: var(--chrome);
+    }
+    .drawer-header h1 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+    .drawer-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .drawer-block h2 {
+      margin: 0 0 10px;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    /* Borderless inverse segmented control with sliding thumb */
+    .segmented {
+      position: relative;
+      display: flex;
+      width: 100%;
+      gap: 0;
+      padding: 2px;
+      border: 0;
+      border-radius: 8px;
+      background: var(--btn-bg);
+      box-sizing: border-box;
+      isolation: isolate;
+    }
+    .segmented-thumb {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      height: calc(100% - 4px);
+      width: 0;
+      border-radius: 6px;
+      background: var(--primary);
+      z-index: 0;
+      pointer-events: none;
+      transition:
+        transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
+        width 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+      will-change: transform, width;
+    }
+    .segmented.no-thumb-anim .segmented-thumb {
+      transition: none;
+    }
+    .segmented button {
+      appearance: none;
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      margin: 0;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 12px;
+      cursor: pointer;
+      font: 600 12px/1.2 var(--font);
+      min-height: 32px;
+      transition: color 160ms ease;
+    }
+    .segmented button:hover:not(.is-active) {
+      color: var(--text);
+    }
+    .segmented button.is-active {
+      color: var(--on-primary);
+    }
+    .segmented button:focus-visible {
+      outline: 2px solid var(--blue-500);
+      outline-offset: 2px;
+    }
+    .relay-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .relay-qr-wrap {
+      display: flex;
+      justify-content: center;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--bg);
+    }
+    #qr {
+      width: 180px;
+      height: 180px;
+      background: #FFFFFF;
+      border-radius: 6px;
+      object-fit: contain;
+      display: block;
+    }
+    .relay-fields {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .relay-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .relay-actions .btn { width: 100%; text-align: center; }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div id="titlebar">
+      <div class="left">
+        <span class="dot" id="title-dot"></span>
+        <span>Figma Console Monitor</span>
+      </div>
+      <div class="btns">
+        <button id="btn-settings" type="button" title="Settings">Settings</button>
+        <button id="btn-refresh" title="Check connection again">↻</button>
+        <button id="btn-hide" title="Hide to tray">–</button>
+        <button id="btn-quit" title="Quit">✕</button>
+      </div>
+    </div>
+
+    <div id="status-row">
+      <span class="pill"><span class="dot" id="bridge-dot"></span><span id="bridge-label">Searching…</span></span>
+      <span class="pill meta" id="port-label">PC link —</span>
+      <span class="pill meta" id="version-label">Helper —</span>
+    </div>
+
+    <main>
+      <section>
+        <h2>System Status (Check!)</h2>
+        <div class="body" id="system-status">
+          <div class="empty">Loading Simple DS System Status…</div>
+        </div>
+      </section>
+      <section>
+        <h2>File you're in</h2>
+        <div class="body" id="active-file"><div class="empty">No Figma file is sharing yet</div></div>
+      </section>
+      <section>
+        <h2>What's selected</h2>
+        <div class="body" id="selection"><div class="empty">Nothing selected in Figma</div></div>
+      </section>
+      <section>
+        <div class="section-head">
+          <h2>Recent edits</h2>
+          <button type="button" class="btn" id="btn-clear-changes" title="Clear recent edits" hidden>Clear</button>
+        </div>
+        <div class="body" id="changes"><div class="empty">No edits recorded yet</div></div>
+      </section>
+      <section>
+        <div class="section-head">
+          <h2>Messages from Figma</h2>
+          <button type="button" class="btn" id="btn-clear-console" title="Clear messages from Figma" hidden>Clear</button>
+        </div>
+        <div class="body" id="console"><div class="empty">No messages yet</div></div>
+      </section>
+    </main>
+  </div>
+
+  <div id="settings-scrim" hidden></div>
+  <aside id="settings-drawer" aria-hidden="true">
+    <div class="drawer-header">
+      <h1>Settings</h1>
+      <button class="btn" id="btn-settings-close" type="button">Close</button>
+    </div>
+    <div class="drawer-body">
+      <div class="drawer-block">
+        <h2>Theme</h2>
+        <div class="segmented" id="theme-segmented" role="radiogroup" aria-label="Theme">
+          <div class="segmented-thumb" id="theme-segmented-thumb" aria-hidden="true"></div>
+          <button type="button" id="btn-theme-light" role="radio" aria-checked="false" aria-label="Light">Light</button>
+          <button type="button" id="btn-theme-dark" role="radio" aria-checked="false" aria-label="Dark">Dark</button>
+          <button type="button" id="btn-theme-system" role="radio" aria-checked="true" aria-label="System" class="is-active">System</button>
+        </div>
+        <div class="meta" style="margin-top:8px">Matches Simple DS Storybook chrome. System follows your OS appearance.</div>
+      </div>
+
+      <div class="drawer-block">
+        <h2>Phone on Wi‑Fi</h2>
+        <div class="relay-stack">
+          <div class="relay-qr-wrap">
+            <img id="qr" alt="Pairing QR" />
+          </div>
+          <div class="relay-fields">
+            <label class="toggle"><input type="checkbox" id="relay-enabled" checked /> Share status with my phone</label>
+            <div class="meta" id="relay-status">Phone sharing is off</div>
+            <div class="mono" id="relay-endpoint">—</div>
+            <div class="mono" id="relay-token">Access code —</div>
+            <div class="meta" id="relay-api">Phone app compatibility —</div>
+          </div>
+          <div class="relay-actions">
+            <button class="btn primary" id="btn-copy-token" type="button">Copy access code</button>
+            <button class="btn" id="btn-copy-pair" type="button">Copy phone link</button>
+            <button class="btn" id="btn-rotate-token" type="button">Make a new access code</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <div id="toast">Copied</div>
+  <script src="renderer.js"></script>
+</body>
+</html>

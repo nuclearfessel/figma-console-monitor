@@ -1,0 +1,956 @@
+﻿package local.figma.consolemonitor
+
+import android.Manifest
+import android.content.BroadcastReceiver
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.content.pm.PackageManager
+import android.content.res.ColorStateList
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.text.SpannableStringBuilder
+import android.text.Spanned
+import android.text.style.ForegroundColorSpan
+import android.text.style.StyleSpan
+import android.util.TypedValue
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.widget.GridLayout
+import android.widget.LinearLayout
+import android.widget.TextView
+import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import local.figma.consolemonitor.databinding.ActivityMainBinding
+import org.json.JSONObject
+import java.text.DateFormat
+import java.util.Date
+
+class MainActivity : AppCompatActivity() {
+    private lateinit var binding: ActivityMainBinding
+    private lateinit var prefs: Prefs
+    private var pendingPairing: PairingTarget? = null
+    private val mainHandler = Handler(Looper.getMainLooper())
+    /** True after the phone is receiving live monitor snapshots from the PC. */
+    private var liveConnected = false
+    /** Hide activity / message items at or before these wall-clock millis after Clear. */
+    private var activityClearedAtMs = 0L
+    private var messagesClearedAtMs = 0L
+
+    private val notifPermission = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { /* ignore */ }
+
+    private val scanLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode != RESULT_OK) return@registerForActivityResult
+        val data = result.data ?: return@registerForActivityResult
+        val host = data.getStringExtra(ScanActivity.EXTRA_HOST).orEmpty()
+        val port = data.getIntExtra(ScanActivity.EXTRA_PORT, 9323)
+        val token = data.getStringExtra(ScanActivity.EXTRA_TOKEN).orEmpty()
+        val pairing = PairingTarget(host, port, token)
+        if (!pairing.isValid()) {
+            Toast.makeText(this, "That QR code is not a Figma Console Monitor link", Toast.LENGTH_LONG).show()
+            return@registerForActivityResult
+        }
+        beginPairing(pairing, fromScan = true)
+    }
+
+    private val wifiPanelLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) {
+        val pairing = pendingPairing
+        if (pairing == null) return@registerForActivityResult
+        if (WifiHelper.isWifiEnabled(this)) {
+            applyPairingAndWatch(pairing)
+        } else {
+            setConnectionChrome(
+                state = DotState.RED,
+                bridge = "Wi‑Fi is still off",
+                port = if (prefs.isPaired()) "PC link saved" else "PC link —",
+                helper = binding.versionLabel.text?.toString() ?: "Helper —",
+            )
+            binding.setupDetail.text =
+                "Turn Wi‑Fi on, join the same network as your PC, then scan again or open Settings."
+            Toast.makeText(this, "Turn Wi‑Fi on to reach your PC", Toast.LENGTH_LONG).show()
+            pendingPairing = null
+            refreshSetupVisibility()
+        }
+    }
+
+    private val snapshotReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            when (intent?.action) {
+                MonitorService.ACTION_SNAPSHOT -> {
+                    val raw = intent.getStringExtra(MonitorService.EXTRA_JSON) ?: return
+                    renderSnapshot(JSONObject(raw))
+                }
+                MonitorService.ACTION_STATUS -> {
+                    val title = intent.getStringExtra(MonitorService.EXTRA_TITLE).orEmpty()
+                    val detail = intent.getStringExtra(MonitorService.EXTRA_DETAIL).orEmpty()
+                    if (title.isNotBlank()) {
+                        val connectedWord = title.contains("Connected", ignoreCase = true)
+                        val linking = title.contains("Connecting", ignoreCase = true) ||
+                            title.contains("Waiting", ignoreCase = true) ||
+                            title.contains("paused", ignoreCase = true)
+                        val failed = title.contains("Can't reach", ignoreCase = true) ||
+                            title.contains("refused", ignoreCase = true) ||
+                            title.contains("doesn't match", ignoreCase = true) ||
+                            title.contains("Need setup", ignoreCase = true) ||
+                            title.contains("Need the PC", ignoreCase = true) ||
+                            title.contains("Stopped", ignoreCase = true) ||
+                            title.contains("out of date", ignoreCase = true)
+                        if (failed || !connectedWord) {
+                            // Still connecting/waiting is not live until a snapshot arrives.
+                            if (failed) liveConnected = false
+                        }
+                        val state = when {
+                            connectedWord -> DotState.GREEN
+                            linking -> DotState.YELLOW
+                            failed -> DotState.RED
+                            else -> DotState.YELLOW
+                        }
+                        setConnectionChrome(
+                            state = state,
+                            bridge = title,
+                            port = if (prefs.isPaired()) "PC link ready" else "PC link —",
+                            helper = binding.versionLabel.text?.toString() ?: "Helper —",
+                        )
+                        refreshSetupVisibility()
+                    }
+                    if (detail.isNotBlank() && !liveConnected) {
+                        binding.setupDetail.text = detail
+                    }
+                }
+                MonitorService.ACTION_SYSTEM_STATUS -> {
+                    val raw = intent.getStringExtra(MonitorService.EXTRA_JSON) ?: return
+                    renderSystemStatus(JSONObject(raw))
+                }
+            }
+        }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        binding = ActivityMainBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+        prefs = Prefs(this)
+
+        ViewCompat.setOnApplyWindowInsetsListener(binding.chrome) { view, insets ->
+            val bars = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            )
+            view.setPadding(0, bars.top, 0, 0)
+            insets
+        }
+        ViewCompat.setOnApplyWindowInsetsListener(binding.bottomNav) { view, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            view.setPadding(0, 0, 0, bars.bottom)
+            insets
+        }
+
+        binding.inputHost.setText(prefs.host)
+        binding.inputPort.setText(prefs.port.toString())
+        binding.inputToken.setText(prefs.token)
+        binding.activeFileName.typeface = weightTypeface(600)
+        showEmptyIn(binding.selectionBody, "Nothing selected in Figma")
+        showEmptyIn(binding.changesBody, "No edits recorded yet")
+        showEmptyIn(binding.consoleBody, "No messages yet")
+        refreshThemeButtons()
+        refreshSetupVisibility()
+        binding.bottomNav.selectedItemId = R.id.nav_status
+        showPage(R.id.nav_status)
+        if (prefs.isPaired()) {
+            setConnectionChrome(DotState.YELLOW, "Connecting to your PC…", "PC link ready", "Helper —")
+            MonitorService.start(this)
+        } else {
+            setConnectionChrome(DotState.RED, "Not connected", "PC link —", "Helper —")
+        }
+
+        binding.bottomNav.setOnItemSelectedListener { item ->
+            showPage(item.itemId)
+            true
+        }
+
+        binding.btnThemeLight.setOnClickListener { setThemePreference(ThemeHelper.SDS_LIGHT) }
+        binding.btnThemeDark.setOnClickListener { setThemePreference(ThemeHelper.SDS_DARK) }
+        binding.btnThemeSystem.setOnClickListener { setThemePreference(ThemeHelper.SDS_SYSTEM) }
+
+        val openScanner = {
+            scanLauncher.launch(Intent(this, ScanActivity::class.java))
+        }
+        binding.btnScanQr.setOnClickListener { openScanner() }
+        binding.btnScanQrSettings.setOnClickListener { openScanner() }
+        binding.btnClearActivity.setOnClickListener { clearActivity() }
+        binding.btnClearMessages.setOnClickListener { clearMessages() }
+        binding.btnRefresh.setOnClickListener {
+            if (prefs.isPaired()) {
+                setConnectionChrome(DotState.YELLOW, "Connecting to your PC…", "PC link ready", "Helper —")
+                MonitorService.start(this)
+            } else {
+                binding.bottomNav.selectedItemId = R.id.nav_status
+                refreshSetupVisibility()
+                Toast.makeText(this, "Scan the QR from the desktop monitor first", Toast.LENGTH_SHORT).show()
+            }
+        }
+        binding.btnSaveStart.setOnClickListener {
+            val saved = saveFromFields() ?: return@setOnClickListener
+            beginPairing(saved, fromScan = false)
+            binding.bottomNav.selectedItemId = R.id.nav_status
+        }
+        binding.btnStop.setOnClickListener {
+            MonitorService.stop(this)
+            pendingPairing = null
+            liveConnected = false
+            setConnectionChrome(
+                state = DotState.RED,
+                bridge = "Stopped watching",
+                port = if (prefs.isPaired()) "PC link ready" else "PC link —",
+                helper = binding.versionLabel.text?.toString() ?: "Helper —",
+            )
+            refreshSetupVisibility()
+        }
+
+        handlePairIntent(intent)
+    }
+
+    private fun showPage(itemId: Int) {
+        binding.pageStatus.visibility = if (itemId == R.id.nav_status) View.VISIBLE else View.GONE
+        binding.pageActivity.visibility = if (itemId == R.id.nav_activity) View.VISIBLE else View.GONE
+        binding.pageMessages.visibility = if (itemId == R.id.nav_messages) View.VISIBLE else View.GONE
+        binding.pageSettings.visibility = if (itemId == R.id.nav_settings) View.VISIBLE else View.GONE
+        if (itemId == R.id.nav_settings) {
+            binding.themeToggle.post { syncThemeThumb(animate = false) }
+        }
+    }
+
+    private enum class DotState { RED, YELLOW, GREEN }
+
+    private fun refreshSetupVisibility() {
+        // Show Scan QR whenever the phone is not live with the desktop monitor
+        // (unpaired, stopped, or can't reach PC) — not only when prefs are empty.
+        val needsPairing = !liveConnected
+        binding.setupPanel.visibility = if (needsPairing) View.VISIBLE else View.GONE
+        binding.btnScanQrSettings.visibility = if (needsPairing) View.VISIBLE else View.GONE
+        if (needsPairing && binding.setupDetail.text.isNullOrBlank()) {
+            binding.setupDetail.text =
+                "On your PC, open the desktop monitor and turn on phone sharing. Then scan the QR code."
+        }
+    }
+
+    private fun clearActivity() {
+        activityClearedAtMs = System.currentTimeMillis()
+        showEmptyIn(binding.changesBody, "No edits recorded yet")
+        refreshClearVisibility(binding.btnClearActivity, hasContent = false)
+        Toast.makeText(this, "Activity cleared", Toast.LENGTH_SHORT).show()
+    }
+
+    private fun clearMessages() {
+        messagesClearedAtMs = System.currentTimeMillis()
+        showEmptyIn(binding.consoleBody, "No messages yet")
+        refreshClearVisibility(binding.btnClearMessages, hasContent = false)
+        Toast.makeText(this, "Messages cleared", Toast.LENGTH_SHORT).show()
+    }
+
+    private fun refreshClearVisibility(button: View, hasContent: Boolean) {
+        button.visibility = if (hasContent) View.VISIBLE else View.GONE
+    }
+
+    private fun setDotColor(view: View, state: DotState) {
+        val color = when (state) {
+            DotState.GREEN -> R.color.sds_green_500
+            DotState.YELLOW -> R.color.sds_yellow_500
+            DotState.RED -> R.color.sds_red_500
+        }
+        view.backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(this, color))
+    }
+
+    private fun setConnectionChrome(
+        state: DotState,
+        bridge: String,
+        port: String,
+        helper: String,
+    ) {
+        setDotColor(binding.titleDot, state)
+        setDotColor(binding.bridgeDot, state)
+        binding.bridgeLabel.text = bridge
+        binding.portLabel.text = port
+        binding.versionLabel.text = helper
+    }
+
+    override fun onBackPressed() {
+        if (binding.bottomNav.selectedItemId != R.id.nav_status) {
+            binding.bottomNav.selectedItemId = R.id.nav_status
+        } else {
+            @Suppress("DEPRECATION")
+            super.onBackPressed()
+        }
+    }
+
+    private var themeThumbReady = false
+
+    private fun setThemePreference(theme: String) {
+        val next = ThemeHelper.normalize(theme)
+        if (prefs.theme == next) {
+            refreshThemeButtons(animate = true)
+            return
+        }
+        prefs.theme = next
+        ThemeHelper.apply(next)
+        refreshThemeButtons(animate = true)
+    }
+
+    private fun refreshThemeButtons(animate: Boolean = false) {
+        val pref = ThemeHelper.normalize(prefs.theme)
+        val light = pref == ThemeHelper.SDS_LIGHT
+        val dark = pref == ThemeHelper.SDS_DARK
+        val system = pref == ThemeHelper.SDS_SYSTEM
+        binding.btnThemeLight.isSelected = light
+        binding.btnThemeDark.isSelected = dark
+        binding.btnThemeSystem.isSelected = system
+        binding.btnThemeLight.contentDescription = if (light) "Light, selected" else "Light"
+        binding.btnThemeDark.contentDescription = if (dark) "Dark, selected" else "Dark"
+        binding.btnThemeSystem.contentDescription = if (system) "System, selected" else "System"
+        binding.themeToggle.post { syncThemeThumb(animate = animate && themeThumbReady) }
+    }
+
+    private fun syncThemeThumb(animate: Boolean) {
+        val active = when (ThemeHelper.normalize(prefs.theme)) {
+            ThemeHelper.SDS_DARK -> binding.btnThemeDark
+            ThemeHelper.SDS_LIGHT -> binding.btnThemeLight
+            else -> binding.btnThemeSystem
+        }
+        if (active.width <= 0) return
+        val thumb = binding.themeThumb
+        val targetX = active.left.toFloat()
+        val targetW = active.width
+        val lp = thumb.layoutParams
+        if (lp.width != targetW) {
+            lp.width = targetW
+            thumb.layoutParams = lp
+        }
+        if (!animate || !themeThumbReady) {
+            thumb.animate().cancel()
+            thumb.translationX = targetX
+            themeThumbReady = true
+            return
+        }
+        thumb.animate()
+            .translationX(targetX)
+            .setDuration(220L)
+            .setInterpolator(android.view.animation.PathInterpolator(0.2f, 0.8f, 0.2f, 1f))
+            .start()
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        handlePairIntent(intent)
+    }
+
+    override fun onStart() {
+        super.onStart()
+        val filter = IntentFilter().apply {
+            addAction(MonitorService.ACTION_SNAPSHOT)
+            addAction(MonitorService.ACTION_STATUS)
+            addAction(MonitorService.ACTION_SYSTEM_STATUS)
+        }
+        ContextCompat.registerReceiver(
+            this, snapshotReceiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED
+        )
+    }
+
+    override fun onStop() {
+        unregisterReceiver(snapshotReceiver)
+        super.onStop()
+    }
+
+    private fun maybeRequestNotifPermission() {
+        if (Build.VERSION.SDK_INT >= 33) {
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED
+            ) {
+                notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+        }
+    }
+
+    private fun beginPairing(pairing: PairingTarget, fromScan: Boolean) {
+        pendingPairing = pairing
+        fillFields(pairing)
+
+        if (WifiHelper.isWifiEnabled(this)) {
+            applyPairingAndWatch(pairing)
+            return
+        }
+
+        setConnectionChrome(DotState.YELLOW, "Turning Wi‑Fi on…", "PC link —", "Helper —")
+        binding.setupDetail.text = if (fromScan) {
+            "QR scanned. Wi‑Fi is off — enabling it so the phone can reach your PC."
+        } else {
+            "Wi‑Fi is off — enabling it so the phone can reach your PC."
+        }
+        refreshSetupVisibility()
+
+        val enabled = WifiHelper.tryEnableWifi(this)
+        if (enabled) {
+            waitForWifiThenWatch(pairing)
+            return
+        }
+
+        // Android 10+: apps cannot silently enable Wi‑Fi — open the system panel.
+        Toast.makeText(this, "Turn Wi‑Fi on, then return to this app", Toast.LENGTH_LONG).show()
+        wifiPanelLauncher.launch(WifiHelper.wifiSettingsIntent())
+    }
+
+    private fun waitForWifiThenWatch(pairing: PairingTarget, attempt: Int = 0) {
+        if (WifiHelper.isWifiEnabled(this) || attempt >= 10) {
+            if (WifiHelper.isWifiEnabled(this)) {
+                applyPairingAndWatch(pairing)
+            } else {
+                Toast.makeText(this, "Turn Wi‑Fi on, then return to this app", Toast.LENGTH_LONG).show()
+                wifiPanelLauncher.launch(WifiHelper.wifiSettingsIntent())
+            }
+            return
+        }
+        mainHandler.postDelayed({ waitForWifiThenWatch(pairing, attempt + 1) }, 400)
+    }
+
+    private fun applyPairingAndWatch(pairing: PairingTarget) {
+        pendingPairing = null
+        prefs.host = pairing.host
+        prefs.port = pairing.port
+        prefs.token = pairing.token
+        fillFields(pairing)
+        maybeRequestNotifPermission()
+        refreshSetupVisibility()
+        setConnectionChrome(
+            DotState.YELLOW,
+            "Connecting to your PC…",
+            "PC link ready",
+            "Helper —",
+        )
+        Toast.makeText(this, "Linked to ${pairing.host}. Watching now.", Toast.LENGTH_SHORT).show()
+        MonitorService.start(this)
+    }
+
+    private fun fillFields(pairing: PairingTarget) {
+        binding.inputHost.setText(pairing.host)
+        binding.inputPort.setText(pairing.port.toString())
+        binding.inputToken.setText(pairing.token)
+    }
+
+    private fun saveFromFields(): PairingTarget? {
+        var host = binding.inputHost.text?.toString()?.trim().orEmpty()
+        host = host.removePrefix("http://").removePrefix("https://")
+        host = host.substringBefore("/").substringBefore(":")
+        val port = binding.inputPort.text?.toString()?.toIntOrNull() ?: 9323
+        var token = binding.inputToken.text?.toString()?.trim().orEmpty()
+        token = token.removePrefix("Access code:").removePrefix("Access code").trim()
+
+        binding.inputHost.setText(host)
+        binding.inputToken.setText(token)
+
+        val pairing = PairingTarget(host, port, token)
+        if (!pairing.isValid()) {
+            setConnectionChrome(DotState.RED, "Need the PC details", "PC link —", "Helper —")
+            binding.setupDetail.text =
+                "Scan the QR on the desktop monitor, or enter the Wi‑Fi address and access code. Copy carefully — 0 and O look alike."
+            refreshSetupVisibility()
+            Toast.makeText(this, "Scan the QR or enter address and access code", Toast.LENGTH_SHORT).show()
+            return null
+        }
+        return pairing
+    }
+
+    private fun handlePairIntent(intent: Intent?) {
+        val data: Uri = intent?.data ?: return
+        val pairing = Pairing.parse(data.toString()) ?: return
+        beginPairing(pairing, fromScan = true)
+    }
+
+    private fun renderSnapshot(json: JSONObject) {
+        val api = json.optInt("monitorApiVersion", -1)
+        val helper = json.optString("version", "").ifBlank { "—" }
+        if (api != -1 && api != MonitorContract.EXPECTED_API_VERSION) {
+            liveConnected = false
+            setConnectionChrome(
+                DotState.RED,
+                "Phone app is out of date",
+                "PC link ready",
+                "Helper $helper",
+            )
+            refreshSetupVisibility()
+            return
+        }
+        liveConnected = true
+        refreshSetupVisibility()
+        val bridge = json.optBoolean("bridgeConnected", false)
+        if (bridge) {
+            setConnectionChrome(DotState.GREEN, "Connected to Figma", "PC link ready", "Helper $helper")
+        } else {
+            setConnectionChrome(DotState.YELLOW, "Waiting on Figma", "PC link ready", "Helper $helper")
+        }
+
+        renderActiveFile(json)
+        renderSelection(json)
+        val hasChanges = renderChanges(json)
+        val hasConsole = renderConsole(json)
+        refreshClearVisibility(binding.btnClearActivity, hasContent = hasChanges)
+        refreshClearVisibility(binding.btnClearMessages, hasContent = hasConsole)
+    }
+
+    private fun weightTypeface(weight: Int): Typeface {
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            Typeface.create(Typeface.SANS_SERIF, weight, false)
+        } else if (weight >= 600) {
+            Typeface.create("sans-serif-medium", Typeface.BOLD)
+        } else if (weight >= 500) {
+            Typeface.create("sans-serif-medium", Typeface.NORMAL)
+        } else {
+            Typeface.SANS_SERIF
+        }
+    }
+
+    private fun monoTypeface(): Typeface =
+        Typeface.create("monospace", Typeface.NORMAL)
+
+    private fun showEmptyIn(container: LinearLayout, message: String) {
+        container.removeAllViews()
+        container.addView(TextView(this).apply {
+            text = message
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.sds_muted))
+            textSize = 13f
+            setTypeface(typeface, Typeface.ITALIC)
+        })
+    }
+
+    private fun renderActiveFile(json: JSONObject) {
+        val active = json.optJSONObject("activeFile")
+        if (active == null) {
+            binding.activeFileName.text = "No Figma file is sharing yet"
+            binding.activeFileName.typeface = weightTypeface(600)
+            binding.activeFileMeta.visibility = View.GONE
+            return
+        }
+        binding.activeFileName.text = active.optString("fileName", "—")
+        binding.activeFileName.typeface = weightTypeface(600)
+        val page = active.optString("currentPage", "—")
+        val extras = buildString {
+            val connected = json.optJSONArray("connectedFiles")
+            if (connected != null) {
+                val names = mutableListOf<String>()
+                for (i in 0 until connected.length()) {
+                    val item = connected.optJSONObject(i) ?: continue
+                    if (item.optBoolean("isActive", false)) continue
+                    val name = item.optString("fileName")
+                    if (name.isNotBlank()) names.add(name)
+                }
+                if (names.isNotEmpty()) append("\nAlso open with Bridge: ${names.joinToString(", ")}")
+            }
+        }
+        binding.activeFileMeta.text = "Page: $page$extras"
+        binding.activeFileMeta.visibility = View.VISIBLE
+    }
+
+    private fun renderSelection(json: JSONObject) {
+        binding.selectionBody.removeAllViews()
+        val sel = json.optJSONObject("selection")
+        val nodes = sel?.optJSONArray("nodes")
+        if (nodes == null || nodes.length() == 0) {
+            showEmptyIn(binding.selectionBody, "Nothing selected in Figma")
+            return
+        }
+        for (i in 0 until nodes.length()) {
+            val n = nodes.optJSONObject(i) ?: continue
+            val name = n.optString("name", "—")
+            val type = n.optString("type", "")
+            val id = n.optString("id", "")
+            val w = if (n.has("width") && !n.isNull("width")) Math.round(n.optDouble("width")).toString() else null
+            val h = if (n.has("height") && !n.isNull("height")) Math.round(n.optDouble("height")).toString() else null
+            val dims = if (w != null && h != null) " · ${w}×${h}" else ""
+
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                background = ContextCompat.getDrawable(this@MainActivity, R.drawable.bg_node)
+                setPadding(10.dp, 8.dp, 10.dp, 8.dp)
+                setOnClickListener {
+                    if (id.isBlank()) return@setOnClickListener
+                    val cm = getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
+                    cm.setPrimaryClip(ClipData.newPlainText("Figma node id", id))
+                    Toast.makeText(this@MainActivity, "Copied node id", Toast.LENGTH_SHORT).show()
+                }
+            }
+            val left = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+            }
+            left.addView(TextView(this).apply {
+                text = name
+                setTextColor(ContextCompat.getColor(this@MainActivity, R.color.sds_text))
+                textSize = 13f
+            })
+            left.addView(TextView(this).apply {
+                text = "$type$dims"
+                setTextColor(ContextCompat.getColor(this@MainActivity, R.color.sds_muted))
+                textSize = 12f
+            })
+            row.addView(left)
+            row.addView(TextView(this).apply {
+                text = id
+                setTextColor(ContextCompat.getColor(this@MainActivity, R.color.sds_blue_500))
+                textSize = 11f
+                typeface = monoTypeface()
+                gravity = Gravity.END
+            })
+            val lp = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply { bottomMargin = 6.dp }
+            binding.selectionBody.addView(row, lp)
+        }
+    }
+
+    private fun renderChanges(json: JSONObject): Boolean {
+        binding.changesBody.removeAllViews()
+        val items = json.optJSONArray("documentChanges")
+        if (items == null || items.length() == 0) {
+            showEmptyIn(binding.changesBody, "No edits recorded yet")
+            return false
+        }
+        var added = 0
+        val start = (items.length() - 40).coerceAtLeast(0)
+        for (i in items.length() - 1 downTo start) {
+            val c = items.optJSONObject(i) ?: continue
+            val ts = toMillis(c.optLong("timestamp", 0L))
+            if (activityClearedAtMs > 0L && (ts <= 0L || ts <= activityClearedAtMs)) continue
+            val parts = mutableListOf<String>()
+            if (c.optBoolean("hasNodeChanges")) parts += "layers"
+            if (c.optBoolean("hasStyleChanges")) parts += "look & style"
+            val what = if (parts.isEmpty()) "the design" else parts.joinToString(" and ")
+            val count = c.optInt("changeCount", 0)
+            val ids = c.optJSONArray("changedNodeIds")
+            val where = buildString {
+                if (ids != null && ids.length() > 0) {
+                    val shown = (0 until minOf(4, ids.length())).map { ids.optString(it) }
+                    append(" Where: ${shown.joinToString(", ")}")
+                }
+            }
+            val time = formatTs(c.optLong("timestamp", 0L))
+            addLogCard(
+                container = binding.changesBody,
+                accent = ContextCompat.getColor(this, R.color.sds_gray_400),
+                fill = ContextCompat.getColor(this, R.color.sds_gray_100),
+                time = time,
+                body = "Changed $what in Figma ($count).$where",
+            )
+            added++
+        }
+        if (added == 0) {
+            showEmptyIn(binding.changesBody, "No edits recorded yet")
+            return false
+        }
+        return true
+    }
+
+    private fun renderConsole(json: JSONObject): Boolean {
+        binding.consoleBody.removeAllViews()
+        val items = json.optJSONArray("consoleLogs")
+        if (items == null || items.length() == 0) {
+            showEmptyIn(binding.consoleBody, "No messages yet")
+            return false
+        }
+        var added = 0
+        val start = (items.length() - 50).coerceAtLeast(0)
+        for (i in items.length() - 1 downTo start) {
+            val l = items.optJSONObject(i) ?: continue
+            val ts = toMillis(l.optLong("timestamp", 0L))
+            if (messagesClearedAtMs > 0L && (ts <= 0L || ts <= messagesClearedAtMs)) continue
+            val level = l.optString("level", "log").lowercase()
+            val msg = l.optString("message", "")
+            val time = formatTs(l.optLong("timestamp", 0L))
+            val (accent, fill) = when (level) {
+                "error" -> ContextCompat.getColor(this, R.color.sds_red_500) to
+                    ContextCompat.getColor(this, R.color.sds_red_100)
+                "warn", "warning" -> ContextCompat.getColor(this, R.color.sds_yellow_500) to
+                    ContextCompat.getColor(this, R.color.sds_yellow_100)
+                "info", "log" -> ContextCompat.getColor(this, R.color.sds_blue_500) to
+                    ContextCompat.getColor(this, R.color.sds_blue_100)
+                else -> ContextCompat.getColor(this, R.color.sds_gray_400) to
+                    ContextCompat.getColor(this, R.color.sds_gray_100)
+            }
+            addLogCard(
+                container = binding.consoleBody,
+                accent = accent,
+                fill = fill,
+                time = time,
+                body = "[$level] $msg",
+            )
+            added++
+        }
+        if (added == 0) {
+            showEmptyIn(binding.consoleBody, "No messages yet")
+            return false
+        }
+        return true
+    }
+
+    private fun addLogCard(
+        container: LinearLayout,
+        accent: Int,
+        fill: Int,
+        time: String,
+        body: String,
+    ) {
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = 4.dp.toFloat()
+                setColor(fill)
+            }
+        }
+        card.addView(View(this).apply {
+            layoutParams = LinearLayout.LayoutParams(3.dp, ViewGroup.LayoutParams.MATCH_PARENT)
+            setBackgroundColor(accent)
+        })
+        val text = SpannableStringBuilder()
+        if (time.isNotBlank()) {
+            val start = text.length
+            text.append(time)
+            text.setSpan(
+                ForegroundColorSpan(ContextCompat.getColor(this, R.color.sds_muted)),
+                start,
+                text.length,
+                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+            )
+            text.append(' ')
+        }
+        text.append(body)
+        card.addView(TextView(this).apply {
+            this.text = text
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.sds_gray_700))
+            textSize = 11f
+            typeface = monoTypeface()
+            setPadding(10.dp, 8.dp, 10.dp, 8.dp)
+            setLineSpacing(0f, 1.35f)
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+        })
+        val lp = LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        ).apply { bottomMargin = 6.dp }
+        container.addView(card, lp)
+    }
+
+    private fun renderSystemStatus(json: JSONObject) {
+        if (!json.optBoolean("ok", false)) {
+            binding.systemImpactCard.setBackgroundResource(R.drawable.bg_impact_default)
+            binding.systemImpactTitle.typeface = weightTypeface(600)
+            binding.systemImpactTitle.text = "System Status not loaded on PC"
+            binding.systemImpactBody.text =
+                "On the PC run npm run sync-system-status (or update-mcp) after Check!."
+            binding.systemSummary.text = "—"
+            binding.systemLanes.removeAllViews()
+            binding.systemAreas.removeAllViews()
+            binding.systemDriftsMeta.text = ""
+            binding.systemDrifts.removeAllViews()
+            return
+        }
+        val impl = json.optJSONObject("implication")
+        val level = impl?.optString("level").orEmpty().lowercase()
+        binding.systemImpactCard.setBackgroundResource(
+            when (level) {
+                "drift" -> R.drawable.bg_impact_drift
+                "watch", "unchecked" -> R.drawable.bg_impact_watch
+                else -> R.drawable.bg_impact_default
+            }
+        )
+        binding.systemImpactTitle.typeface = weightTypeface(600)
+        binding.systemImpactTitle.text = impl?.optString("title") ?: "System Status"
+        binding.systemImpactBody.text = impl?.optString("summary") ?: ""
+        val summary = json.optJSONObject("summary")
+        val agree = summary?.optInt("agreeCount") ?: 0
+        val total = summary?.optInt("total") ?: 0
+        val drift = summary?.optInt("driftCount") ?: 0
+        val notChecked = summary?.optInt("notCheckedCount") ?: 0
+        val checkedAt = json.optString("checkedAt", "")
+        val checkedLabel = if (checkedAt.isNotBlank()) {
+            try {
+                DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.MEDIUM)
+                    .format(Date(java.time.Instant.parse(checkedAt).toEpochMilli()))
+            } catch (_: Exception) {
+                checkedAt
+            }
+        } else {
+            "—"
+        }
+        val head = "$agree of $total"
+        val rest = buildString {
+            append(" surfaces agree")
+            if (drift > 0) append(" · $drift with drift")
+            if (notChecked > 0) append(" · some checks not checked")
+            append(" · last Check $checkedLabel")
+        }
+        binding.systemSummary.text = SpannableStringBuilder().apply {
+            append(head)
+            setSpan(StyleSpan(Typeface.BOLD), 0, head.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            append(rest)
+        }
+        renderSystemLanes(json.optJSONObject("lanes"))
+        renderSystemAreas(summary?.optJSONObject("byArea"))
+        binding.systemDrifts.removeAllViews()
+        val drifts = summary?.optJSONArray("drifts") ?: json.optJSONArray("drifts")
+        if (drifts == null || drifts.length() == 0) {
+            binding.systemDriftsMeta.text = "No Drift tags in the last Check! snapshot."
+        } else {
+            binding.systemDriftsMeta.text = "Open drift (fix toward system source of truth)"
+            for (i in 0 until minOf(8, drifts.length())) {
+                val d = drifts.optJSONObject(i) ?: continue
+                val checks = d.optJSONArray("checks")
+                val labels = buildString {
+                    if (checks != null) {
+                        for (j in 0 until checks.length()) {
+                            if (j > 0) append(", ")
+                            append(checks.optJSONObject(j)?.optString("label") ?: "")
+                        }
+                    }
+                }
+                val line = SpannableStringBuilder().apply {
+                    val label = "${d.optString("area")} / ${d.optString("name")}"
+                    append(label)
+                    setSpan(StyleSpan(Typeface.BOLD), 0, label.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                    append(" — ${labels.ifBlank { "Drift" }}")
+                }
+                binding.systemDrifts.addView(TextView(this).apply {
+                    text = line
+                    setTextColor(ContextCompat.getColor(this@MainActivity, R.color.sds_gray_700))
+                    textSize = 12f
+                    setPadding(0, 2.dp, 0, 2.dp)
+                })
+            }
+        }
+    }
+
+    private fun renderSystemLanes(lanes: JSONObject?) {
+        binding.systemLanes.removeAllViews()
+        if (lanes == null || lanes.length() == 0) return
+        val keys = lanes.keys().asSequence().toList().sorted()
+        for (key in keys) {
+            val value = lanes.optString(key, "")
+            val pass = value.equals("pass", ignoreCase = true)
+            // Desktop .chip: 12px / weight 500, 2×6 pad, 4px radius, min-height 18.
+            val chip = TextView(this).apply {
+                text = "$key: $value"
+                textSize = 12f
+                typeface = weightTypeface(500)
+                setTextColor(
+                    ContextCompat.getColor(
+                        this@MainActivity,
+                        if (pass) R.color.chip_agree_fg else R.color.chip_drift_fg
+                    )
+                )
+                background = ContextCompat.getDrawable(
+                    this@MainActivity,
+                    if (pass) R.drawable.bg_chip_agree else R.drawable.bg_chip_drift
+                )
+                setPadding(6.dp, 2.dp, 6.dp, 2.dp)
+                minHeight = 18.dp
+                gravity = Gravity.CENTER_VERTICAL
+                includeFontPadding = false
+            }
+            binding.systemLanes.addView(
+                chip,
+                ViewGroup.MarginLayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+                )
+            )
+        }
+    }
+
+    private fun renderSystemAreas(byArea: JSONObject?) {
+        binding.systemAreas.removeAllViews()
+        if (byArea == null || byArea.length() == 0) return
+        val areas = listOf("Foundations", "Components", "Forms", "Sections", "Guidelines")
+            .filter { byArea.has(it) }
+            .ifEmpty { byArea.keys().asSequence().toList().sorted() }
+        val gap = 8.dp
+        areas.forEachIndexed { index, area ->
+            val stats = byArea.optJSONObject(area)
+            val a = stats?.optInt("agreeCount") ?: 0
+            val t = stats?.optInt("total") ?: 0
+            val card = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                background = ContextCompat.getDrawable(this@MainActivity, R.drawable.bg_area_card)
+                setPadding(10.dp, 8.dp, 10.dp, 8.dp)
+            }
+            card.addView(TextView(this).apply {
+                text = area
+                setTextColor(ContextCompat.getColor(this@MainActivity, R.color.sds_muted))
+                textSize = 11f
+                typeface = weightTypeface(500)
+            })
+            card.addView(TextView(this).apply {
+                text = "$a/$t"
+                setTextColor(ContextCompat.getColor(this@MainActivity, R.color.sds_text))
+                textSize = 16f
+                typeface = weightTypeface(600)
+                letterSpacing = -0.02f
+            })
+            val params = GridLayout.LayoutParams().apply {
+                width = 0
+                height = ViewGroup.LayoutParams.WRAP_CONTENT
+                columnSpec = GridLayout.spec(index % 2, 1f)
+                rowSpec = GridLayout.spec(index / 2)
+                setMargins(
+                    if (index % 2 == 0) 0 else gap / 2,
+                    if (index < 2) 0 else gap,
+                    if (index % 2 == 0) gap / 2 else 0,
+                    0
+                )
+            }
+            binding.systemAreas.addView(card, params)
+        }
+    }
+
+    private val Float.dp: Float
+        get() = TypedValue.applyDimension(
+            TypedValue.COMPLEX_UNIT_DIP, this, resources.displayMetrics
+        )
+
+    private val Int.dp: Int
+        get() = TypedValue.applyDimension(
+            TypedValue.COMPLEX_UNIT_DIP, this.toFloat(), resources.displayMetrics
+        ).toInt()
+
+    private fun toMillis(ts: Long): Long {
+        if (ts <= 0L) return 0L
+        return when {
+            ts > 10_000_000_000_000L -> ts / 1_000_000L
+            ts > 10_000_000_000L -> ts
+            else -> ts * 1000L
+        }
+    }
+
+    private fun formatTs(ts: Long): String {
+        val millis = toMillis(ts)
+        if (millis <= 0L) return ""
+        return DateFormat.getTimeInstance().format(Date(millis))
+    }
+}

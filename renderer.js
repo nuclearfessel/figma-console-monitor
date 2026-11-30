@@ -1,0 +1,522 @@
+(() => {
+  const bridgeDot = document.getElementById('bridge-dot');
+  const titleDot = document.getElementById('title-dot');
+  const bridgeLabel = document.getElementById('bridge-label');
+  const portLabel = document.getElementById('port-label');
+  const versionLabel = document.getElementById('version-label');
+  const activeFileEl = document.getElementById('active-file');
+  const selectionEl = document.getElementById('selection');
+  const changesEl = document.getElementById('changes');
+  const consoleEl = document.getElementById('console');
+  const toast = document.getElementById('toast');
+  const qrEl = document.getElementById('qr');
+  const relayEnabledEl = document.getElementById('relay-enabled');
+  const relayStatusEl = document.getElementById('relay-status');
+  const relayEndpointEl = document.getElementById('relay-endpoint');
+  const relayTokenEl = document.getElementById('relay-token');
+  const relayApiEl = document.getElementById('relay-api');
+  const systemStatusEl = document.getElementById('system-status');
+
+  let endpoint = null;
+  let es = null;
+  let pollTimer = null;
+  let lastRelayInfo = null;
+  let lastSnapshot = null;
+  let changesClearedAt = 0;
+  let consoleClearedAt = 0;
+
+  function toMillis(ts) {
+    if (!ts) return 0;
+    if (ts > 10_000_000_000_000) return Math.floor(ts / 1_000_000);
+    if (ts > 10_000_000_000) return ts;
+    return ts * 1000;
+  }
+
+  function baseUrl() {
+    if (!endpoint) return null;
+    return `http://${endpoint.host}:${endpoint.port}`;
+  }
+
+  function fmtTime(ts) {
+    if (!ts) return '';
+    return new Date(ts).toLocaleTimeString();
+  }
+
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 900);
+  }
+
+  async function copyText(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast('Copied');
+    } catch {
+      showToast('Copy failed');
+    }
+  }
+
+  function setConnectionUI(snapshot, ep) {
+    if (!ep) {
+      bridgeDot.className = 'dot red';
+      titleDot.className = 'dot red';
+      bridgeLabel.textContent = 'Not connected';
+      portLabel.textContent = 'PC link —';
+      versionLabel.textContent = 'Helper —';
+      window.monitorApi.setBridgeState(false);
+      return;
+    }
+    portLabel.textContent = 'PC link ready';
+    if (!snapshot) {
+      bridgeDot.className = 'dot yellow';
+      titleDot.className = 'dot yellow';
+      bridgeLabel.textContent = 'PC helper needs a refresh';
+      versionLabel.textContent = 'Helper —';
+      window.monitorApi.setBridgeState(false);
+      return;
+    }
+    versionLabel.textContent = 'Helper ' + (snapshot.version || '—');
+    if (snapshot.bridgeConnected) {
+      bridgeDot.className = 'dot green';
+      titleDot.className = 'dot green';
+      bridgeLabel.textContent = 'Connected to Figma';
+      window.monitorApi.setBridgeState(true);
+    } else {
+      bridgeDot.className = 'dot yellow';
+      titleDot.className = 'dot yellow';
+      bridgeLabel.textContent = 'Waiting on Figma';
+      window.monitorApi.setBridgeState(false);
+    }
+  }
+
+  function renderActiveFile(snapshot) {
+    const f = snapshot && snapshot.activeFile;
+    if (!f) {
+      activeFileEl.innerHTML = '<div class="empty">No Figma file is sharing yet.<br/><span class="meta">Open a file in Figma and run Desktop Bridge, then press refresh.</span></div>';
+      return;
+    }
+    const extras = (snapshot.connectedFiles || [])
+      .filter((x) => !x.isActive)
+      .map((x) => escapeHtml(x.fileName))
+      .join(', ');
+    const waiting = snapshot.bridgeConnected
+      ? ''
+      : '<div class="meta">Change: Figma stopped sharing. Where: this PC. Do this: in Figma, run Plugins → Development → Figma Desktop Bridge.</div>';
+    activeFileEl.innerHTML =
+      '<div class="file-name">' + escapeHtml(f.fileName) + '</div>' +
+      '<div class="meta">Page: ' + escapeHtml(f.currentPage || '—') + '</div>' +
+      waiting +
+      (extras ? '<div class="meta">Also open with Bridge: ' + extras + '</div>' : '');
+  }
+
+  function renderSelection(snapshot) {
+    const sel = snapshot && snapshot.selection;
+    if (!sel || !sel.nodes || !sel.nodes.length) {
+      selectionEl.innerHTML = '<div class="empty">Nothing selected in Figma.<br/><span class="meta">Click a layer in your open file to see it here.</span></div>';
+      return;
+    }
+    selectionEl.innerHTML = sel.nodes.map((n) => {
+      const dims = (n.width != null && n.height != null)
+        ? ` · ${Math.round(n.width)}×${Math.round(n.height)}`
+        : '';
+      return `<div class="node" data-id="${escapeAttr(n.id)}">
+        <div>
+          <div>${escapeHtml(n.name)}</div>
+          <div class="meta">${escapeHtml(n.type)}${dims}</div>
+        </div>
+        <div class="id">${escapeHtml(n.id)}</div>
+      </div>`;
+    }).join('');
+    selectionEl.querySelectorAll('.node').forEach((el) => {
+      el.addEventListener('click', () => copyText(el.getAttribute('data-id')));
+    });
+  }
+
+  const clearChangesBtn = document.getElementById('btn-clear-changes');
+  const clearConsoleBtn = document.getElementById('btn-clear-console');
+
+  function setClearVisible(btn, visible) {
+    if (!btn) return;
+    btn.hidden = !visible;
+  }
+
+  function renderChanges(snapshot) {
+    const items = ((snapshot && snapshot.documentChanges) || []).filter((c) => {
+      if (!changesClearedAt) return true;
+      const ms = toMillis(c.timestamp);
+      return !ms || ms > changesClearedAt;
+    });
+    if (!items.length) {
+      changesEl.innerHTML = '<div class="empty">No edits recorded yet.<br/><span class="meta">Change something in Figma to see it here.</span></div>';
+      setClearVisible(clearChangesBtn, false);
+      return;
+    }
+    setClearVisible(clearChangesBtn, true);
+    const recent = items.slice().reverse().slice(0, 40);
+    changesEl.innerHTML = recent.map((c) => {
+      const parts = [];
+      if (c.hasNodeChanges) parts.push('layers');
+      if (c.hasStyleChanges) parts.push('look & style');
+      const what = parts.length ? parts.join(' and ') : 'the design';
+      const count = c.changeCount || 0;
+      const ids = (c.changedNodeIds || []).slice(0, 4);
+      const where = ids.length
+        ? ' Where: ' + escapeHtml(ids.join(', '))
+        : '';
+      return `<div class="change"><span class="ts">${fmtTime(c.timestamp)}</span>Changed ${what} in Figma (${count}).${where}</div>`;
+    }).join('');
+  }
+
+  function renderConsole(snapshot) {
+    const items = ((snapshot && snapshot.consoleLogs) || []).filter((l) => {
+      if (!consoleClearedAt) return true;
+      const ms = toMillis(l.timestamp);
+      return !ms || ms > consoleClearedAt;
+    });
+    if (!items.length) {
+      consoleEl.innerHTML = '<div class="empty">No messages from Figma yet.</div>';
+      setClearVisible(clearConsoleBtn, false);
+      return;
+    }
+    setClearVisible(clearConsoleBtn, true);
+    const recent = items.slice().reverse().slice(0, 50);
+    consoleEl.innerHTML = recent.map((l) => {
+      const level = (l.level || 'log').toLowerCase();
+      return `<div class="log ${escapeAttr(level)}"><span class="ts">${fmtTime(l.timestamp)}</span>[${escapeHtml(level)}] ${escapeHtml(l.message || '')}</div>`;
+    }).join('');
+  }
+
+  function clearChanges() {
+    changesClearedAt = Date.now();
+    renderChanges(lastSnapshot);
+    showToast('Edits cleared');
+  }
+
+  function clearConsole() {
+    consoleClearedAt = Date.now();
+    renderConsole(lastSnapshot);
+    showToast('Messages cleared');
+  }
+
+  setClearVisible(clearChangesBtn, false);
+  setClearVisible(clearConsoleBtn, false);
+  clearChangesBtn?.addEventListener('click', clearChanges);
+  clearConsoleBtn?.addEventListener('click', clearConsole);
+
+  function escapeHtml(s) {
+    return String(s ?? '').replace(/[&<>"']/g, (ch) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+    })[ch]);
+  }
+  function escapeAttr(s) {
+    return escapeHtml(s).replace(/`/g, '');
+  }
+
+  function renderSystemStatus(status) {
+    if (!systemStatusEl) return;
+    if (!status || !status.ok) {
+      systemStatusEl.innerHTML =
+        '<div class="empty">System Status pack missing. Run <span class="mono">npm run sync-system-status</span> after Check!.</div>' +
+        '<div class="row"><button class="btn" id="btn-resync-status">Refresh from Simple DS</button></div>';
+      document.getElementById('btn-resync-status')?.addEventListener('click', async () => {
+        const next = await window.monitorApi.resyncSystemStatus();
+        renderSystemStatus(next);
+      });
+      return;
+    }
+    const s = status.summary || {};
+    const impl = status.implication || {};
+    const checked = status.checkedAt ? new Date(status.checkedAt).toLocaleString() : '—';
+    const lanes = Object.entries(status.lanes || {})
+      .map(([k, v]) => `<span class="chip ${v === 'pass' ? 'agree' : 'drift'}">${escapeHtml(k)}: ${escapeHtml(v)}</span>`)
+      .join('');
+    const areas = Object.entries(s.byArea || {})
+      .map(([name, stats]) =>
+        `<li><span class="name">${escapeHtml(name)}</span><span class="count">${stats.agreeCount}/${stats.total}</span></li>`
+      )
+      .join('');
+    const drifts = (s.drifts || status.drifts || [])
+      .slice(0, 8)
+      .map((d) => {
+        const checks = (d.checks || []).map((c) => c.label).join(', ');
+        return `<li><strong>${escapeHtml(d.area)} / ${escapeHtml(d.name)}</strong> — ${escapeHtml(checks || 'Drift')}</li>`;
+      })
+      .join('');
+    systemStatusEl.innerHTML =
+      `<div class="impact ${escapeAttr(impl.level || '')}">` +
+        `<div class="title">${escapeHtml(impl.title || 'System Status')}</div>` +
+        `<div>${escapeHtml(impl.summary || '')}</div>` +
+      `</div>` +
+      `<div><strong>${s.agreeCount || 0} of ${s.total || 0}</strong> surfaces agree` +
+        `${s.driftCount ? ` · ${s.driftCount} with drift` : ''}` +
+        `${s.notCheckedCount ? ` · some checks not checked` : ''}` +
+        ` · last Check ${escapeHtml(checked)}</div>` +
+      `<div class="chips">${lanes}</div>` +
+      `<ul class="area-grid">${areas}</ul>` +
+      (drifts
+        ? `<div class="meta">Open drift (fix toward system source of truth)</div><ul class="drift-list">${drifts}</ul>`
+        : `<div class="meta">No Drift tags in the last Check! snapshot.</div>`) +
+      `<div class="row"><button class="btn" id="btn-resync-status">Refresh from Simple DS</button></div>`;
+    document.getElementById('btn-resync-status')?.addEventListener('click', async () => {
+      const next = await window.monitorApi.resyncSystemStatus();
+      if (lastSnapshot) {
+        const merged = await window.monitorApi.getSystemStatus(lastSnapshot);
+        renderSystemStatus(merged);
+      } else {
+        renderSystemStatus(next);
+      }
+    });
+  }
+
+  async function refreshSystemStatus(snapshot) {
+    try {
+      const status = await window.monitorApi.getSystemStatus(snapshot || null);
+      renderSystemStatus(status);
+    } catch {
+      renderSystemStatus(null);
+    }
+  }
+
+  function applySnapshot(snapshot) {
+    lastSnapshot = snapshot;
+    setConnectionUI(snapshot, endpoint);
+    renderActiveFile(snapshot);
+    renderSelection(snapshot);
+    renderChanges(snapshot);
+    renderConsole(snapshot);
+    refreshSystemStatus(snapshot);
+  }
+
+  function stopStreams() {
+    if (es) { try { es.close(); } catch {} es = null; }
+    if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+  }
+
+  async function startForEndpoint(next) {
+    stopStreams();
+    endpoint = next;
+    if (!endpoint || !endpoint.port) {
+      applySnapshot(null);
+      setConnectionUI(null, null);
+      return;
+    }
+    const root = baseUrl();
+    try {
+      es = new EventSource(`${root}/monitor/stream`);
+      es.onmessage = (ev) => {
+        try { applySnapshot(JSON.parse(ev.data)); } catch {}
+      };
+      es.onerror = () => {
+        if (es) { try { es.close(); } catch {} es = null; }
+        startPolling();
+      };
+      return;
+    } catch {
+      startPolling();
+    }
+  }
+
+  function startPolling() {
+    if (pollTimer) return;
+    const tick = async () => {
+      if (!endpoint) return;
+      try {
+        const res = await fetch(`${baseUrl()}/monitor`);
+        if (!res.ok) throw new Error('bad status');
+        applySnapshot(await res.json());
+      } catch {
+        setConnectionUI(null, endpoint);
+      }
+    };
+    tick();
+    pollTimer = setInterval(tick, 1000);
+  }
+
+  function renderRelay(info) {
+    lastRelayInfo = info;
+    relayEnabledEl.checked = !!info.enabled || (!!info.listening && info.enabled !== false);
+    // Prefer explicit enabled flag from backend
+    if (typeof info.enabled === 'boolean') relayEnabledEl.checked = info.enabled || info.listening;
+    // Actually use listening+settings: checkbox reflects desired enabled from info.enabled
+    if ('enabled' in info) {
+      // info.enabled is listening && relayEnabled - for checkbox use listening OR we need desired state
+    }
+    if (info.enabled === false) {
+      relayStatusEl.textContent = 'Phone sharing is off. Turn it on so your phone can follow along.';
+    } else if (info.listening) {
+      relayStatusEl.textContent = 'Ready for your phone on this Wi‑Fi.';
+    } else {
+      relayStatusEl.textContent = 'Phone sharing could not start. Try turning it off and on again.';
+    }
+    relayEndpointEl.textContent = info.lanIp
+      ? `Phone should use: ${info.lanIp}  ·  port ${info.port}`
+      : 'No Wi‑Fi address found on this PC. Connect to Wi‑Fi, then refresh.';
+    relayTokenEl.textContent = 'Access code: ' + (info.token || '—');
+    relayApiEl.textContent = 'Phone app fit: version ' + (info.monitorApiVersion ?? '—') + ' (keep PC and phone updated together)';
+    if (info.qrDataUrl) qrEl.src = info.qrDataUrl;
+  }
+
+  document.getElementById('btn-hide').addEventListener('click', () => window.monitorApi.minimize());
+  document.getElementById('btn-quit').addEventListener('click', () => window.monitorApi.quit());
+  document.getElementById('btn-refresh').addEventListener('click', async () => {
+    const ep = await window.monitorApi.discover();
+    startForEndpoint(ep);
+  });
+  document.getElementById('btn-copy-token').addEventListener('click', () => {
+    if (lastRelayInfo?.token) copyText(lastRelayInfo.token);
+    else showToast('No access code');
+  });
+  document.getElementById('btn-copy-pair').addEventListener('click', () => {
+    if (lastRelayInfo?.pairUrl) copyText(lastRelayInfo.pairUrl);
+    else showToast('No pair URL');
+  });
+  document.getElementById('btn-rotate-token').addEventListener('click', async () => {
+    const info = await window.monitorApi.rotateToken();
+    renderRelay({ ...info, qrDataUrl: (await window.monitorApi.getRelayInfo()).qrDataUrl });
+  });
+  relayEnabledEl.addEventListener('change', async () => {
+    const info = await window.monitorApi.setRelayEnabled(relayEnabledEl.checked);
+    const full = await window.monitorApi.getRelayInfo();
+    renderRelay(full);
+  });
+
+  window.monitorApi.onEndpoint((ep) => startForEndpoint(ep));
+  window.monitorApi.onRelayInfo((info) => renderRelay(info));
+
+  function updateLayoutMode() {
+    // Wide/maximized → horizontal dashboard. Narrow → single page scroll.
+    const wide = window.innerWidth >= 960;
+    document.body.classList.toggle('layout-wide', wide);
+  }
+  window.addEventListener('resize', updateLayoutMode);
+  updateLayoutMode();
+
+  const THEME_KEY = 'simple-ds.monitor.theme';
+  const themeSegmented = document.getElementById('theme-segmented');
+  const themeThumb = document.getElementById('theme-segmented-thumb');
+  const themeLightBtn = document.getElementById('btn-theme-light');
+  const themeSystemBtn = document.getElementById('btn-theme-system');
+  const themeDarkBtn = document.getElementById('btn-theme-dark');
+  const settingsScrim = document.getElementById('settings-scrim');
+  const settingsDrawer = document.getElementById('settings-drawer');
+  const systemDarkMq = window.matchMedia('(prefers-color-scheme: dark)');
+  let themeThumbReady = false;
+
+  function normalizeThemePref(theme) {
+    if (theme === 'sds-dark' || theme === 'sds-light' || theme === 'sds-system') return theme;
+    return 'sds-system';
+  }
+
+  function resolveTheme(pref) {
+    const p = normalizeThemePref(pref);
+    if (p === 'sds-dark') return 'sds-dark';
+    if (p === 'sds-light') return 'sds-light';
+    return systemDarkMq.matches ? 'sds-dark' : 'sds-light';
+  }
+
+  function readThemePref() {
+    try {
+      const t = localStorage.getItem(THEME_KEY);
+      if (t === 'sds-dark' || t === 'sds-light' || t === 'sds-system') return t;
+    } catch {}
+    return normalizeThemePref(document.documentElement.getAttribute('data-theme-pref'));
+  }
+
+  function syncThemeThumb(animate) {
+    if (!themeSegmented || !themeThumb) return;
+    const active = themeSegmented.querySelector('button.is-active');
+    if (!active) return;
+    const trackPad = 2;
+    const left = active.offsetLeft - trackPad;
+    const width = active.offsetWidth;
+    if (!animate || !themeThumbReady) {
+      themeSegmented.classList.add('no-thumb-anim');
+    } else {
+      themeSegmented.classList.remove('no-thumb-anim');
+    }
+    themeThumb.style.width = `${width}px`;
+    themeThumb.style.transform = `translateX(${left}px)`;
+    if (!themeThumbReady) {
+      requestAnimationFrame(() => {
+        themeSegmented.classList.remove('no-thumb-anim');
+        themeThumbReady = true;
+      });
+    }
+  }
+
+  function applyThemePref(theme, opts = {}) {
+    const pref = normalizeThemePref(theme);
+    const resolved = resolveTheme(pref);
+    document.documentElement.setAttribute('data-theme-pref', pref);
+    document.documentElement.setAttribute('data-theme', resolved);
+    try { localStorage.setItem(THEME_KEY, pref); } catch {}
+    const buttons = [
+      [themeLightBtn, 'sds-light'],
+      [themeDarkBtn, 'sds-dark'],
+      [themeSystemBtn, 'sds-system'],
+    ];
+    for (const [btn, value] of buttons) {
+      const on = pref === value;
+      btn?.classList.toggle('is-active', on);
+      btn?.setAttribute('aria-checked', on ? 'true' : 'false');
+    }
+    requestAnimationFrame(() => syncThemeThumb(opts.animate !== false));
+    window.monitorApi.setTheme(pref).catch(() => {});
+  }
+
+  function openSettings() {
+    document.body.classList.add('settings-open');
+    if (settingsScrim) settingsScrim.hidden = false;
+    settingsDrawer?.setAttribute('aria-hidden', 'false');
+    requestAnimationFrame(() => syncThemeThumb(false));
+  }
+
+  function closeSettings() {
+    document.body.classList.remove('settings-open');
+    settingsDrawer?.setAttribute('aria-hidden', 'true');
+    if (settingsScrim) {
+      const hide = () => { settingsScrim.hidden = true; };
+      settingsScrim.addEventListener('transitionend', hide, { once: true });
+      setTimeout(hide, 250);
+    }
+  }
+
+  document.getElementById('btn-settings')?.addEventListener('click', openSettings);
+  document.getElementById('btn-settings-close')?.addEventListener('click', closeSettings);
+  settingsScrim?.addEventListener('click', closeSettings);
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && document.body.classList.contains('settings-open')) closeSettings();
+  });
+
+  themeLightBtn?.addEventListener('click', () => applyThemePref('sds-light'));
+  themeSystemBtn?.addEventListener('click', () => applyThemePref('sds-system'));
+  themeDarkBtn?.addEventListener('click', () => applyThemePref('sds-dark'));
+
+  const onSystemThemeChange = () => {
+    if (readThemePref() === 'sds-system') applyThemePref('sds-system');
+  };
+  if (typeof systemDarkMq.addEventListener === 'function') {
+    systemDarkMq.addEventListener('change', onSystemThemeChange);
+  } else if (typeof systemDarkMq.addListener === 'function') {
+    systemDarkMq.addListener(onSystemThemeChange);
+  }
+
+  (async () => {
+    let theme = readThemePref();
+    try {
+      const fromMain = await window.monitorApi.getTheme();
+      if (fromMain === 'sds-dark' || fromMain === 'sds-light' || fromMain === 'sds-system') {
+        theme = fromMain;
+      }
+    } catch {}
+    applyThemePref(theme, { animate: false });
+    window.addEventListener('resize', () => syncThemeThumb(false));
+
+    const ep = await window.monitorApi.getEndpoint();
+    startForEndpoint(ep);
+    renderRelay(await window.monitorApi.getRelayInfo());
+    refreshSystemStatus(null);
+  })();
+})();
+

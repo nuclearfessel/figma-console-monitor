@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Figma Console Monitor</string>
+    <string name="channel_health">Figma status</string>
+    <string name="notif_monitoring">Watching Figma from your PC</string>
+</resources>

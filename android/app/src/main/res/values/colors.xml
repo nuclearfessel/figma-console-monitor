@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ic_launcher_background">#111111</color>
+    <!-- Simple DS / Storybook light chrome -->
+    <color name="sds_gray_100">#F5F5F5</color>
+    <color name="sds_gray_200">#E6E6E6</color>
+    <color name="sds_gray_300">#D9D9D9</color>
+    <color name="sds_gray_400">#B3B3B3</color>
+    <color name="sds_gray_500">#757575</color>
+    <color name="sds_gray_600">#444444</color>
+    <color name="sds_gray_700">#383838</color>
+    <color name="sds_gray_800">#2C2C2C</color>
+    <color name="sds_gray_900">#1E1E1E</color>
+    <color name="sds_gray_1000">#111111</color>
+    <color name="sds_white">#FFFFFF</color>
+    <color name="sds_green_500">#0F8044</color>
+    <color name="sds_yellow_500">#E5A000</color>
+    <color name="sds_yellow_100">#FFFBEB</color>
+    <color name="sds_red_500">#DE201D</color>
+    <color name="sds_red_100">#FEE9E7</color>
+    <color name="sds_blue_500">#3F81EA</color>
+    <color name="sds_blue_100">#F1F6FD</color>
+    <color name="sds_bg">@color/sds_gray_100</color>
+    <color name="sds_surface">@color/sds_white</color>
+    <color name="sds_text">@color/sds_gray_1000</color>
+    <color name="sds_muted">@color/sds_gray_500</color>
+    <color name="sds_primary">@color/sds_gray_1000</color>
+    <color name="sds_on_primary">@color/sds_white</color>
+    <color name="chip_agree_bg">#CFF7D3</color>
+    <color name="chip_agree_fg">#024023</color>
+    <color name="chip_drift_bg">#FCB3AD</color>
+    <color name="chip_drift_fg">#690807</color>
+</resources>

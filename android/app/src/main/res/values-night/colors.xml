@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Simple DS / Storybook sds-dark chrome -->
+    <color name="sds_bg">#111111</color>
+    <color name="sds_surface">#1E1E1E</color>
+    <color name="sds_text">#FFFFFF</color>
+    <color name="sds_muted">#B3B3B3</color>
+    <color name="sds_primary">#F5F5F5</color>
+    <color name="sds_on_primary">#111111</color>
+    <color name="sds_gray_100">#2C2C2C</color>
+    <color name="sds_gray_200">#383838</color>
+    <color name="sds_gray_300">#444444</color>
+    <color name="sds_gray_700">#B3B3B3</color>
+    <color name="sds_yellow_100">#522504</color>
+    <color name="sds_red_100">#4D0B0A</color>
+    <color name="sds_blue_100">#183057</color>
+</resources>

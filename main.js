@@ -1,0 +1,419 @@
+const { app, BrowserWindow, Tray, Menu, nativeImage, ipcMain, shell, nativeTheme } = require('electron');
+const path = require('path');
+const fs = require('fs');
+const http = require('http');
+const crypto = require('crypto');
+const QRCode = require('qrcode');
+const { LanRelay, pickLanIPv4 } = require('./lib/lan-relay');
+const { loadPack, publicStatus } = require('./lib/system-status');
+const { sync: syncSystemStatus } = require('./lib/sync-system-status');
+
+const PORT_START = 9223;
+const PORT_END = 9232;
+const CANDIDATE_HOSTS = ['[::1]', 'localhost', '127.0.0.1'];
+const DEFAULT_RELAY_PORT = 9323;
+const MONITOR_API_VERSION = require('./shared/monitor-api-version.json').monitorApiVersion;
+
+let tray = null;
+let panel = null;
+let current = { port: null, host: null };
+let discoveryTimer = null;
+let relay = null;
+let relayEnabled = true;
+let relayPort = DEFAULT_RELAY_PORT;
+let relayToken = null;
+
+function settingsPath() {
+  return path.join(app.getPath('userData'), 'relay-settings.json');
+}
+
+function loadSettings() {
+  try {
+    const raw = fs.readFileSync(settingsPath(), 'utf8');
+    return JSON.parse(raw);
+  } catch {
+    return {};
+  }
+}
+
+function saveSettings(partial) {
+  const next = { ...loadSettings(), ...partial };
+  fs.mkdirSync(path.dirname(settingsPath()), { recursive: true });
+  fs.writeFileSync(settingsPath(), JSON.stringify(next, null, 2));
+  return next;
+}
+
+function ensureToken() {
+  const s = loadSettings();
+  if (s.token && typeof s.token === 'string' && s.token.length >= 16) {
+    relayToken = s.token;
+  } else {
+    relayToken = crypto.randomBytes(24).toString('base64url');
+    saveSettings({ token: relayToken });
+  }
+  if (typeof s.relayPort === 'number') relayPort = s.relayPort;
+  if (typeof s.relayEnabled === 'boolean') relayEnabled = s.relayEnabled;
+}
+
+function iconPath(name) {
+  return path.join(__dirname, 'assets', name);
+}
+
+function loadIcon(name) {
+  const img = nativeImage.createFromPath(iconPath(name));
+  return img.isEmpty() ? nativeImage.createEmpty() : img;
+}
+
+function setTrayState(state) {
+  if (!tray) return;
+  const file =
+    state === 'green' ? 'tray-green.png' :
+    state === 'yellow' ? 'tray-yellow.png' :
+    'tray-red.png';
+  tray.setImage(loadIcon(file));
+  const tip =
+    state === 'green' ? 'Connected — Figma is sharing on this PC' :
+    state === 'yellow' ? 'PC helper is running, but open Desktop Bridge in Figma' :
+    "Can't find the PC helper — open Cursor with Figma Console connected";
+  tray.setToolTip(tip);
+}
+
+function baseUrl(host, port) {
+  return `http://${host}:${port}`;
+}
+
+function fetchJson(url, timeoutMs = 1200) {
+  return new Promise((resolve, reject) => {
+    const req = http.get(url, { timeout: timeoutMs }, (res) => {
+      let data = '';
+      res.on('data', (c) => { data += c; });
+      res.on('end', () => {
+        try {
+          resolve({ status: res.statusCode, body: JSON.parse(data) });
+        } catch (err) {
+          reject(err);
+        }
+      });
+    });
+    req.on('timeout', () => { req.destroy(); reject(new Error('timeout')); });
+    req.on('error', reject);
+  });
+}
+
+async function discoverEndpoint() {
+  let healthOnly = null;
+  for (let port = PORT_START; port <= PORT_END; port++) {
+    for (const host of CANDIDATE_HOSTS) {
+      try {
+        const { status, body } = await fetchJson(`${baseUrl(host, port)}/health`);
+        if (status !== 200 || !body || body.status !== 'ok') continue;
+        try {
+          const mon = await fetchJson(`${baseUrl(host, port)}/monitor`);
+          if (mon.status === 200 && mon.body && mon.body.status === 'ok') {
+            return { port, host };
+          }
+        } catch {
+          if (!healthOnly) healthOnly = { port, host };
+        }
+      } catch {
+        // next
+      }
+    }
+  }
+  return healthOnly;
+}
+
+function pairingInfo() {
+  const lan = pickLanIPv4();
+  const ip = lan?.address || null;
+  const pairUrl = ip ? `fcm://${ip}:${relayPort}?token=${encodeURIComponent(relayToken)}` : null;
+  const httpUrl = ip ? `http://${ip}:${relayPort}/monitor?token=${encodeURIComponent(relayToken)}` : null;
+  return {
+    enabled: !!relayEnabled,
+    listening: !!(relay && relay.isListening),
+    port: relayPort,
+    token: relayToken,
+    lanIp: ip,
+    lanName: lan?.name || null,
+    pairUrl,
+    httpUrl,
+    monitorApiVersion: MONITOR_API_VERSION,
+    mcp: current.port ? current : null,
+  };
+}
+
+async function pushRelayInfo() {
+  if (!panel || panel.isDestroyed()) return;
+  const info = pairingInfo();
+  let qrDataUrl = null;
+  if (info.pairUrl) {
+    try {
+      qrDataUrl = await QRCode.toDataURL(info.pairUrl, { margin: 1, width: 220 });
+    } catch {}
+  }
+  panel.webContents.send('relay:info', { ...info, qrDataUrl });
+}
+
+async function ensureRelay() {
+  if (!relayEnabled) {
+    if (relay) {
+      await relay.stop();
+      relay = null;
+    }
+    await pushRelayInfo();
+    return;
+  }
+  if (!relay) {
+    relay = new LanRelay({
+      port: relayPort,
+      token: relayToken,
+      getUpstream: () => (current.port ? current : null),
+      onError: (err) => {
+        console.error('relay error', err);
+        if (panel && !panel.isDestroyed()) {
+          panel.webContents.send('relay:error', String(err.message || err));
+        }
+      },
+    });
+  } else {
+    relay.setToken(relayToken);
+    relay.setPort(relayPort);
+  }
+  if (!relay.isListening) {
+    try {
+      await relay.start();
+    } catch (err) {
+      console.error('relay start failed', err);
+    }
+  }
+  await pushRelayInfo();
+}
+
+function createPanel() {
+  panel = new BrowserWindow({
+    width: 440,
+    height: 760,
+    show: false,
+    frame: false,
+    resizable: true,
+    alwaysOnTop: true,
+    skipTaskbar: false,
+    backgroundColor: themeBackground(resolveTheme(currentThemePref())),
+    minWidth: 400,
+    minHeight: 480,
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.js'),
+      contextIsolation: true,
+      nodeIntegration: false,
+    },
+    icon: loadIcon('app.png'),
+  });
+
+  panel.setMinimumSize(400, 480);
+  panel.loadFile(path.join(__dirname, 'index.html'));
+  panel.on('close', (e) => {
+    if (!app.isQuitting) {
+      e.preventDefault();
+      panel.hide();
+    }
+  });
+  panel.on('will-resize', (e, newBounds) => {
+    if (newBounds.width >= 400) return;
+    e.preventDefault();
+    panel.setBounds({ ...newBounds, width: 400 });
+  });
+  panel.webContents.on('did-finish-load', () => {
+    pushRelayInfo();
+  });
+}
+
+function togglePanel() {
+  if (!panel) return;
+  if (panel.isVisible()) panel.hide();
+  else {
+    panel.show();
+    panel.focus();
+  }
+}
+
+function createTray() {
+  tray = new Tray(loadIcon('tray-red.png'));
+  setTrayState('red');
+  tray.setContextMenu(Menu.buildFromTemplate([
+    { label: 'Show monitor', click: () => { panel?.show(); panel?.focus(); } },
+    { label: 'Hide monitor', click: () => panel?.hide() },
+    { type: 'separator' },
+    {
+      label: 'Open helper folder on this PC',
+      click: () => shell.openPath('D:\\ClaudeLocalExperiments\\figma-console-mcp-2.0.0'),
+    },
+    { type: 'separator' },
+    {
+      label: 'Quit',
+      click: () => {
+        app.isQuitting = true;
+        app.quit();
+      },
+    },
+  ]));
+  tray.on('double-click', togglePanel);
+  tray.on('click', togglePanel);
+}
+
+function endpointChanged(next) {
+  return next?.port !== current.port || next?.host !== current.host;
+}
+
+async function refreshDiscovery() {
+  const next = await discoverEndpoint();
+  const changed = endpointChanged(next);
+  current = next || { port: null, host: null };
+
+  if (!current.port) {
+    setTrayState('red');
+    if (panel && !panel.isDestroyed()) panel.webContents.send('monitor:endpoint', null);
+  } else {
+    if (changed && panel && !panel.isDestroyed()) {
+      panel.webContents.send('monitor:endpoint', current);
+    }
+    try {
+      const mon = await fetchJson(`${baseUrl(current.host, current.port)}/monitor`);
+      if (mon.status === 200 && mon.body) {
+        setTrayState(mon.body.bridgeConnected ? 'green' : 'yellow');
+      } else setTrayState('yellow');
+    } catch {
+      setTrayState('yellow');
+    }
+  }
+  await ensureRelay();
+}
+
+ipcMain.handle('monitor:get-endpoint', async () => {
+  if (current.port == null) await refreshDiscovery();
+  return current.port ? current : null;
+});
+
+ipcMain.handle('monitor:discover', async () => {
+  await refreshDiscovery();
+  return current.port ? current : null;
+});
+
+ipcMain.handle('relay:get-info', async () => {
+  const info = pairingInfo();
+  let qrDataUrl = null;
+  if (info.pairUrl) {
+    try { qrDataUrl = await QRCode.toDataURL(info.pairUrl, { margin: 1, width: 220 }); } catch {}
+  }
+  return { ...info, qrDataUrl };
+});
+
+ipcMain.handle('relay:set-enabled', async (_e, enabled) => {
+  relayEnabled = !!enabled;
+  saveSettings({ relayEnabled });
+  if (!relayEnabled && relay) {
+    await relay.stop();
+    relay = null;
+  }
+  await ensureRelay();
+  return pairingInfo();
+});
+
+ipcMain.handle('relay:rotate-token', async () => {
+  relayToken = crypto.randomBytes(24).toString('base64url');
+  saveSettings({ token: relayToken });
+  if (relay) relay.setToken(relayToken);
+  await pushRelayInfo();
+  return pairingInfo();
+});
+
+ipcMain.handle('system-status:get', async (_e, snapshot) => {
+  return publicStatus(loadPack(), snapshot || null);
+});
+
+ipcMain.handle('system-status:resync', async () => {
+  try {
+    // In-process sync — never spawn process.execPath (that's Electron, which opens a new window).
+    syncSystemStatus();
+    try {
+      delete require.cache[require.resolve('./shared/simple-ds-system-status.json')];
+    } catch {}
+    return publicStatus(loadPack(), null);
+  } catch (err) {
+    return {
+      ok: false,
+      error: String(err && err.message ? err.message : err).slice(0, 400),
+    };
+  }
+});
+
+function normalizeThemePref(theme) {
+  if (theme === 'sds-dark' || theme === 'sds-light' || theme === 'sds-system') return theme;
+  return 'sds-system';
+}
+
+function resolveTheme(pref) {
+  const p = normalizeThemePref(pref);
+  if (p === 'sds-dark') return 'sds-dark';
+  if (p === 'sds-light') return 'sds-light';
+  return nativeTheme.shouldUseDarkColors ? 'sds-dark' : 'sds-light';
+}
+
+function themeBackground(resolved) {
+  return resolved === 'sds-dark' ? '#111111' : '#F5F5F5';
+}
+
+function currentThemePref() {
+  return normalizeThemePref(loadSettings().theme);
+}
+
+function applyWindowThemeBackground() {
+  if (!panel || panel.isDestroyed()) return;
+  panel.setBackgroundColor(themeBackground(resolveTheme(currentThemePref())));
+}
+
+ipcMain.handle('theme:get', async () => currentThemePref());
+
+ipcMain.handle('theme:set', async (_e, theme) => {
+  const next = normalizeThemePref(theme);
+  saveSettings({ theme: next });
+  applyWindowThemeBackground();
+  return next;
+});
+
+nativeTheme.on('updated', () => {
+  if (currentThemePref() === 'sds-system') applyWindowThemeBackground();
+});
+
+ipcMain.on('monitor:bridge-state', (_event, connected) => {
+  if (typeof connected !== 'boolean') return;
+  setTrayState(connected ? 'green' : (current.port ? 'yellow' : 'red'));
+});
+
+ipcMain.on('window:minimize', () => panel?.hide());
+ipcMain.on('window:close', () => {
+  app.isQuitting = true;
+  app.quit();
+});
+
+app.whenReady().then(async () => {
+  ensureToken();
+  createPanel();
+  createTray();
+  await refreshDiscovery();
+  panel.show();
+  discoveryTimer = setInterval(refreshDiscovery, 5000);
+});
+
+app.on('before-quit', async () => {
+  app.isQuitting = true;
+  if (discoveryTimer) clearInterval(discoveryTimer);
+  if (relay) {
+    try { await relay.stop(); } catch {}
+  }
+});
+
+app.on('window-all-closed', (e) => {
+  e.preventDefault();
+});
+
+

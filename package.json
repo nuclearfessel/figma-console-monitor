@@ -1,0 +1,58 @@
+{
+  "name": "figma-console-monitor",
+  "version": "1.0.0",
+  "description": "Windows realtime monitor for local Figma Console MCP",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "postinstall": "node scripts/make-icons.js",
+    "pack:portable": "electron-builder --win portable",
+    "apply-monitor-api": "node scripts/apply-monitor-api.mjs --build",
+    "sync-system-status": "node scripts/sync-simple-ds-status.mjs",
+    "update-mcp": "powershell -ExecutionPolicy Bypass -File scripts/update-mcp.ps1"
+  },
+  "author": "Fes",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "local.figma.console.monitor",
+    "productName": "Figma Console Monitor",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "index.html",
+      "renderer.js",
+      "assets/**/*",
+      "package.json",
+      "lib/**/*",
+      "shared/**/*"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/app.png"
+    },
+    "portable": {
+      "artifactName": "FigmaConsoleMonitor-Portable-${version}.exe"
+    }
+  },
+  "allowScripts": {
+    "electron-builder@25.1.8": true,
+    "electron@33.4.11": true
+  },
+  "dependencies": {
+    "qrcode": "^1.5.4"
+  }
+}
