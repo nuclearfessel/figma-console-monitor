@@ -41,7 +41,11 @@ export BUILD_NUMBER
 export APP_STORE_CONNECT_KEY_ID APP_STORE_CONNECT_ISSUER_ID APP_STORE_CONNECT_PRIVATE_KEY
 
 cd "$IOS_DIR"
-bundle exec fastlane testflight_release
+set +e
+LANE_LOG="$(mktemp)"
+bundle exec fastlane testflight_release 2>&1 | tee "$LANE_LOG"
+lane_rc=${PIPESTATUS[0]}
+set -e
 
 IPA="$DIST/FigmaConsoleMonitor-${VERSION}.ipa"
 if [[ ! -f "$IPA" ]]; then
@@ -52,6 +56,22 @@ if [[ ! -f "$IPA" ]]; then
     cp "$FOUND" "$IPA"
   fi
 fi
+
+if [[ $lane_rc -ne 0 ]]; then
+  if grep -Eqi "already been used|must be higher than the previously uploaded version|ATTRIBUTE\.INVALID\.DUPLICATE" "$LANE_LOG"; then
+    write_status "FigmaConsoleMonitor ${VERSION} (build ${BUILD_NUMBER}) was already on TestFlight — skipped re-upload.
+Bundle ID: com.nuclearfessel.figmaconsolemonitor
+Install from the TestFlight app once Apple finishes processing."
+    echo "::warning::iOS build ${BUILD_NUMBER} already uploaded to TestFlight; treating as success."
+    rm -f "$LANE_LOG"
+    exit 0
+  fi
+  write_status "Fastlane TestFlight upload failed for ${VERSION} (build ${BUILD_NUMBER}). See Actions log."
+  echo "::error::iOS TestFlight upload failed."
+  rm -f "$LANE_LOG"
+  exit "$lane_rc"
+fi
+rm -f "$LANE_LOG"
 
 if [[ ! -f "$IPA" ]]; then
   write_status "Fastlane finished but FigmaConsoleMonitor-${VERSION}.ipa was not found."
