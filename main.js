@@ -7,6 +7,13 @@ const QRCode = require('qrcode');
 const { LanRelay, pickLanIPv4 } = require('./lib/lan-relay');
 const { loadPack, publicStatus } = require('./lib/system-status');
 const { sync: syncSystemStatus } = require('./lib/sync-system-status');
+const {
+  defaultPath: dismissedUntrackedPath,
+  loadDismissedSet,
+  dismissUntracked,
+  clearDismissed,
+} = require('./lib/dismissed-untracked');
+const { fixLiveDrifts } = require('./lib/fix-live-drifts');
 
 const PORT_START = 9223;
 const PORT_END = 9232;
@@ -326,22 +333,104 @@ ipcMain.handle('relay:rotate-token', async () => {
   return pairingInfo();
 });
 
+function dismissedStorePath() {
+  return dismissedUntrackedPath(app.getPath('userData'));
+}
+
+function statusWithDismissals(snapshot) {
+  return publicStatus(loadPack(), snapshot || null, {
+    dismissedUntracked: loadDismissedSet(dismissedStorePath()),
+  });
+}
+
 ipcMain.handle('system-status:get', async (_e, snapshot) => {
-  return publicStatus(loadPack(), snapshot || null);
+  return statusWithDismissals(snapshot);
 });
 
 ipcMain.handle('system-status:resync', async () => {
   try {
     // In-process sync — never spawn process.execPath (that's Electron, which opens a new window).
     syncSystemStatus();
-    try {
-      delete require.cache[require.resolve('./shared/simple-ds-system-status.json')];
-    } catch {}
-    return publicStatus(loadPack(), null);
+    for (const rel of ['./shared/system-status.json', './shared/simple-ds-system-status.json']) {
+      try {
+        delete require.cache[require.resolve(rel)];
+      } catch {}
+    }
+    return statusWithDismissals(null);
   } catch (err) {
     return {
       ok: false,
       error: String(err && err.message ? err.message : err).slice(0, 400),
+    };
+  }
+});
+
+ipcMain.handle('system-status:dismiss-untracked', async (_e, entries) => {
+  const items = dismissUntracked(dismissedStorePath(), entries || []);
+  return { ok: true, count: items.length, items };
+});
+
+ipcMain.handle('system-status:list-dismissed', async () => {
+  const items = [...loadDismissedSet(dismissedStorePath())].sort();
+  return { ok: true, count: items.length, items };
+});
+
+ipcMain.handle('system-status:clear-dismissed', async () => {
+  clearDismissed(dismissedStorePath());
+  return { ok: true, count: 0, items: [] };
+});
+
+ipcMain.handle('system-status:fix-live-drifts', async (_e, payload) => {
+  try {
+    const pack = loadPack();
+    const dsRoot = pack?.source || null;
+    const drifts = Array.isArray(payload?.drifts) ? payload.drifts : [];
+    const snapshot = payload?.snapshot || null;
+    const inventory = snapshot?.componentsInventory || payload?.inventory || null;
+    const fileKey =
+      snapshot?.activeFile?.fileKey || inventory?.fileKey || pack?.componentsFileKey || null;
+    const result = fixLiveDrifts({ dsRoot, drifts, inventory, fileKey });
+    if (result.repaired.length) {
+      try {
+        syncSystemStatus();
+        for (const rel of ['./shared/system-status.json', './shared/simple-ds-system-status.json']) {
+          try {
+            delete require.cache[require.resolve(rel)];
+          } catch {}
+        }
+      } catch (err) {
+        return {
+          ok: false,
+          repaired: result.repaired,
+          failed: [
+            ...result.failed,
+            {
+              name: '—',
+              ruleId: 'resync',
+              reason: String(err && err.message ? err.message : err).slice(0, 400),
+            },
+          ],
+          status: statusWithDismissals(snapshot),
+        };
+      }
+    }
+    return {
+      ok: result.failed.length === 0,
+      repaired: result.repaired,
+      failed: result.failed,
+      status: statusWithDismissals(snapshot),
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      repaired: [],
+      failed: [
+        {
+          name: '—',
+          ruleId: 'fix-live-drifts',
+          reason: String(err && err.message ? err.message : err).slice(0, 400),
+        },
+      ],
     };
   }
 });

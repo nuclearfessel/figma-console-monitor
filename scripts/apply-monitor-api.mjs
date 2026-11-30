@@ -175,7 +175,7 @@ const methodsBlock = `
     try {
       const code = \`
         const sets = []; const comps = [];
-        const walk = (n) => {
+        const walk = (n, pageName) => {
           if (n.type === 'COMPONENT_SET') {
             const propDefs = {};
             try {
@@ -189,7 +189,7 @@ const methodsBlock = `
               }
             } catch (e) {}
             sets.push({
-              id: n.id, key: n.key, name: n.name, propDefs,
+              id: n.id, key: n.key, name: n.name, page: pageName || null, propDefs,
               variants: n.children.filter((c) => c.type === 'COMPONENT').map((c) => ({
                 id: c.id, key: c.key, name: c.name
               }))
@@ -204,14 +204,15 @@ const methodsBlock = `
                 propDefs[k] = { type: n.componentPropertyDefinitions[k].type };
               }
             } catch (e) {}
-            comps.push({ id: n.id, key: n.key, name: n.name, propDefs });
+            comps.push({ id: n.id, key: n.key, name: n.name, page: pageName || null, propDefs });
             return;
           }
-          if ('children' in n) { for (const c of n.children) walk(c); }
+          if ('children' in n) { for (const c of n.children) walk(c, pageName); }
         };
         const pages = figma.root.children || [];
         for (const page of pages) {
-          try { for (const c of page.children || []) walk(c); } catch (e) {}
+          const pageName = page.name || null;
+          try { for (const c of page.children || []) walk(c, pageName); } catch (e) {}
         }
         return {
           fileKey: figma.fileKey || null,

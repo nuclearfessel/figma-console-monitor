@@ -42,10 +42,10 @@
     return new Date(ts).toLocaleTimeString();
   }
 
-  function showToast(msg) {
+  function showToast(msg, ms = 900) {
     toast.textContent = msg;
     toast.classList.add('show');
-    setTimeout(() => toast.classList.remove('show'), 900);
+    setTimeout(() => toast.classList.remove('show'), ms);
   }
 
   async function copyText(text) {
@@ -213,6 +213,20 @@
     return escapeHtml(s).replace(/`/g, '');
   }
 
+  function liveDriftLabel(d) {
+    const area = d.area || '';
+    const name = d.name || '—';
+    // Untracked always includes page (— if inventory lacked it) so you can find the node in Figma.
+    if (d.ruleId === 'untracked-component') {
+      const page = d.page != null && String(d.page).trim() !== '' ? d.page : '—';
+      return area ? `${area} / ${page} / ${name}` : `${page} / ${name}`;
+    }
+    if (d.page != null && String(d.page).trim() !== '') {
+      return area ? `${area} / ${d.page} / ${name}` : `${d.page} / ${name}`;
+    }
+    return area ? `${area} / ${name}` : name;
+  }
+
   function renderSystemStatus(status) {
     if (!systemStatusEl) return;
     if (!status || !status.ok) {
@@ -243,20 +257,81 @@
         return `<li><strong>${escapeHtml(d.area)} / ${escapeHtml(d.name)}</strong> — ${escapeHtml(checks || 'Drift')}</li>`;
       })
       .join('');
-    const liveDrifts = (status.liveDrifts || [])
-      .slice(0, 12)
-      .map((d) => {
+    const allLive = status.liveDrifts || [];
+    const untrackedItems = allLive
+      .filter((d) => d.ruleId === 'untracked-component')
+      .slice(0, 20);
+    const otherLive = allLive
+      .filter((d) => d.ruleId !== 'untracked-component')
+      .slice(0, 12);
+    const liveItems = [...otherLive, ...untrackedItems];
+    const otherLiveHtml = otherLive
+      .map((d, i) => {
         const legs = (d.legs || [])
           .map((leg) => `<span class="chip drift">${escapeHtml(leg)}</span>`)
           .join('');
         return (
-          `<li><strong>${escapeHtml(d.area ? `${d.area} / ${d.name}` : d.name)}</strong> ` +
-          `<span class="meta">${escapeHtml(d.ruleId || '')}</span>` +
-          `<div class="chips" style="margin:4px 0">${legs}</div>` +
-          `<div>${escapeHtml(d.summary || '')}</div></li>`
+          `<li class="drift-row">` +
+            `<input type="checkbox" class="drift-check live-check" ` +
+              `data-rule-id="${escapeAttr(d.ruleId || '')}" ` +
+              `data-file-key="${escapeAttr(d.fileKey || '')}" ` +
+              `data-node-id="${escapeAttr(d.nodeId || '')}" ` +
+              `data-name="${escapeAttr(d.name || '')}" ` +
+              `data-area="${escapeAttr(d.area || '')}" id="live-${i}">` +
+            `<label for="live-${i}">` +
+              `<strong>${escapeHtml(liveDriftLabel(d))}</strong> ` +
+              `<span class="meta">${escapeHtml(d.ruleId || '')}</span>` +
+              `<div class="chips" style="margin:4px 0">${legs}</div>` +
+              `<div>${escapeHtml(d.summary || '')}</div>` +
+            `</label>` +
+          `</li>`
         );
       })
       .join('');
+    const untrackedHtml = untrackedItems
+      .map((d, i) => {
+        const legs = (d.legs || [])
+          .map((leg) => `<span class="chip drift">${escapeHtml(leg)}</span>`)
+          .join('');
+        const key = escapeAttr(`${d.fileKey || ''}::${d.nodeId || d.name || i}`);
+        return (
+          `<li class="drift-row">` +
+            `<input type="checkbox" class="drift-check untracked-check" data-untracked-key="${key}" ` +
+              `data-file-key="${escapeAttr(d.fileKey || '')}" ` +
+              `data-node-id="${escapeAttr(d.nodeId || '')}" ` +
+              `data-name="${escapeAttr(d.name || '')}" id="untracked-${i}">` +
+            `<label for="untracked-${i}">` +
+              `<strong>${escapeHtml(liveDriftLabel(d))}</strong> ` +
+              `<span class="meta">${escapeHtml(d.ruleId || '')}</span>` +
+              `<div class="chips" style="margin:4px 0">${legs}</div>` +
+              `<div>${escapeHtml(d.summary || '')}</div>` +
+            `</label>` +
+          `</li>`
+        );
+      })
+      .join('');
+    const untrackedBlock = untrackedHtml
+      ? `<div class="status-section">` +
+          `<div class="section-title">Untracked components</div>` +
+          `<div class="section-hint">In the Components file, but not in a contract. Clear hides them on this machine.</div>` +
+          `<div class="row untracked-actions">` +
+            `<label class="toggle"><input type="checkbox" id="untracked-select-all"> Select all</label>` +
+            `<button type="button" class="btn" id="btn-clear-untracked">Clear selected</button>` +
+          `</div>` +
+          `<ul class="drift-list untracked-list">${untrackedHtml}</ul>` +
+        `</div>`
+      : '';
+    const otherBlock = otherLiveHtml
+      ? `<div class="status-section">` +
+          `<div class="section-title">Live drift</div>` +
+          `<div class="section-hint">Libraries · design · code · Storybook · docs — Fix repairs contracts/stubs in the DS repo. Figma-only issues stay until fixed in Figma.</div>` +
+          `<div class="row untracked-actions">` +
+            `<label class="toggle"><input type="checkbox" id="live-select-all"> Select all</label>` +
+            `<button type="button" class="btn primary" id="btn-fix-live">Fix selected</button>` +
+          `</div>` +
+          `<ul class="drift-list untracked-list">${otherLiveHtml}</ul>` +
+        `</div>`
+      : '';
     const liveBits = [];
     if (status.liveAudit) {
       liveBits.push(`live ${status.liveAudit.count || 0}`);
@@ -264,7 +339,7 @@
       if (status.liveAudit.onFoundationsFile) liveBits.push('foundations file');
     }
     const liveMeta = liveBits.length ? ` · ${liveBits.join(' · ')}` : '';
-    const liveLabel = liveDrifts
+    const liveLabel = liveItems.length
       ? 'Live drift (libraries · design · code · Storybook · docs)'
       : 'No live drift right now.';
     systemStatusEl.innerHTML =
@@ -278,12 +353,17 @@
         ` · last Check ${escapeHtml(checked)}${escapeHtml(liveMeta)}</div>` +
       `<div class="chips">${lanes}</div>` +
       `<ul class="area-grid">${areas}</ul>` +
-      (liveDrifts
-        ? `<div class="meta">${liveLabel}</div><ul class="drift-list">${liveDrifts}</ul>`
+      (liveItems.length
+        ? (otherBlock || `<div class="meta">${liveLabel}</div>`) + untrackedBlock
         : `<div class="meta">${liveLabel}</div>`) +
-      (drifts
-        ? `<div class="meta">Check! snapshot drift</div><ul class="drift-list">${drifts}</ul>`
-        : `<div class="meta">No Drift tags in the last Check! snapshot.</div>`) +
+      `<div class="status-section">` +
+        (drifts
+          ? `<div class="section-title">Check! snapshot drift</div>` +
+            `<div class="section-hint">From the last synced status pack — not the live Bridge crawl.</div>` +
+            `<ul class="drift-list">${drifts}</ul>`
+          : `<div class="section-title">Check! snapshot</div>` +
+            `<div class="section-hint">No Drift tags in the last Check! snapshot.</div>`) +
+      `</div>` +
       `<div class="row"><button class="btn" id="btn-resync-status">Refresh status pack</button></div>`;
     document.getElementById('btn-resync-status')?.addEventListener('click', async () => {
       const next = await window.monitorApi.resyncSystemStatus();
@@ -292,6 +372,59 @@
         renderSystemStatus(merged);
       } else {
         renderSystemStatus(next);
+      }
+    });
+    const selectAllUntracked = document.getElementById('untracked-select-all');
+    selectAllUntracked?.addEventListener('change', () => {
+      systemStatusEl.querySelectorAll('input.untracked-check').forEach((el) => {
+        el.checked = selectAllUntracked.checked;
+      });
+    });
+    document.getElementById('btn-clear-untracked')?.addEventListener('click', async () => {
+      const selected = [...systemStatusEl.querySelectorAll('input.untracked-check:checked')].map((el) => ({
+        fileKey: el.getAttribute('data-file-key') || null,
+        nodeId: el.getAttribute('data-node-id') || null,
+        name: el.getAttribute('data-name') || null,
+      }));
+      if (!selected.length) return;
+      await window.monitorApi.dismissUntracked(selected);
+      await refreshSystemStatus(lastSnapshot);
+      showToast(`Cleared ${selected.length} untracked`);
+    });
+    const selectAllLive = document.getElementById('live-select-all');
+    selectAllLive?.addEventListener('change', () => {
+      systemStatusEl.querySelectorAll('input.live-check').forEach((el) => {
+        el.checked = selectAllLive.checked;
+      });
+    });
+    document.getElementById('btn-fix-live')?.addEventListener('click', async () => {
+      const selected = [...systemStatusEl.querySelectorAll('input.live-check:checked')].map((el) => ({
+        ruleId: el.getAttribute('data-rule-id') || null,
+        fileKey: el.getAttribute('data-file-key') || null,
+        nodeId: el.getAttribute('data-node-id') || null,
+        name: el.getAttribute('data-name') || null,
+        area: el.getAttribute('data-area') || null,
+      }));
+      if (!selected.length) {
+        showToast('Select live drifts to fix');
+        return;
+      }
+      const result = await window.monitorApi.fixLiveDrifts({
+        drifts: selected,
+        snapshot: lastSnapshot || null,
+      });
+      if (result?.status) renderSystemStatus(result.status);
+      else await refreshSystemStatus(lastSnapshot);
+      const n = result?.repaired?.length || 0;
+      const m = result?.failed?.length || 0;
+      if (m) {
+        const why = (result.failed || [])
+          .slice(0, 2)
+          .map((f) => `${f.name || '—'}: ${f.reason || 'failed'}`)
+          .join(' · ');
+        showToast(`Repaired ${n} · could not repair ${m}${why ? ` — ${why}` : ''}`, 3200);
+      } else {
+        showToast(`Repaired ${n}`, 2200);
       }
     });
   }
@@ -419,6 +552,7 @@
   window.addEventListener('resize', updateLayoutMode);
   updateLayoutMode();
 
+  // Legacy storage key — not a product-scope claim.
   const THEME_KEY = 'simple-ds.monitor.theme';
   const themeSegmented = document.getElementById('theme-segmented');
   const themeThumb = document.getElementById('theme-segmented-thumb');

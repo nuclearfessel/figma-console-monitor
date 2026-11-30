@@ -289,7 +289,46 @@
     }
     .area-grid .name { display: block; color: var(--muted); font-size: 11px; font-weight: 500; }
     .area-grid .count { display: block; font-size: 16px; font-weight: 600; letter-spacing: -0.02em; }
-    .drift-list { margin: 6px 0 0; padding-left: 18px; color: var(--gray-700); font-size: 12px; }
+    .status-section {
+      margin-top: 14px;
+      padding: 12px 0 4px;
+      border-top: 1px solid var(--line);
+    }
+    .status-section .section-title {
+      margin: 0 0 4px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+    .status-section .section-hint {
+      margin: 0 0 10px;
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+    .drift-list {
+      margin: 0;
+      padding: 0 0 0 1.15rem;
+      color: var(--gray-700);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+    .drift-list li + li { margin-top: 8px; }
+    .drift-list.untracked-list {
+      list-style: none;
+      padding-left: 0;
+    }
+    .drift-list .drift-row {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 8px;
+      align-items: start;
+      padding: 2px 0;
+    }
+    .drift-list .drift-row label { cursor: pointer; display: block; min-width: 0; }
+    .drift-list .drift-check { margin-top: 3px; }
+    .untracked-actions { margin: 0 0 10px; }
     .file-name { font-size: 16px; font-weight: 600; letter-spacing: -0.02em; }
     .empty { color: var(--muted); font-style: italic; }
     .node {
@@ -501,7 +540,7 @@
       <section>
         <h2>System Status (Check!)</h2>
         <div class="body" id="system-status">
-          <div class="empty">Loading Simple DS System Status…</div>
+          <div class="empty">Loading System Status…</div>
         </div>
       </section>
       <section>
@@ -544,7 +583,7 @@
           <button type="button" id="btn-theme-dark" role="radio" aria-checked="false" aria-label="Dark">Dark</button>
           <button type="button" id="btn-theme-system" role="radio" aria-checked="true" aria-label="System" class="is-active">System</button>
         </div>
-        <div class="meta" style="margin-top:8px">Matches Simple DS Storybook chrome. System follows your OS appearance.</div>
+        <div class="meta" style="margin-top:8px">Storybook-style chrome. System follows your OS appearance.</div>
       </div>
 
       <div class="drawer-block">

@@ -23,7 +23,8 @@ function bad(msg) {
   console.error(`FAIL  ${msg}`);
 }
 
-const packPath = path.join(ROOT, 'shared', 'simple-ds-system-status.json');
+const packPath = path.join(ROOT, 'shared', 'system-status.json');
+const fixtureAlias = path.join(ROOT, 'shared', 'simple-ds-system-status.json');
 const androidPack = path.join(
   ROOT,
   'android',
@@ -31,16 +32,28 @@ const androidPack = path.join(
   'src',
   'main',
   'assets',
-  'simple-ds-system-status.json'
+  'system-status.json'
 );
+if (!fs.existsSync(packPath)) bad('shared/system-status.json missing');
+else ok('canonical system-status.json present');
+if (!fs.existsSync(fixtureAlias)) bad('fixture alias simple-ds-system-status.json missing');
+else ok('SDS fixture alias present');
+
 const pack = JSON.parse(fs.readFileSync(packPath, 'utf8'));
 const packA = JSON.parse(fs.readFileSync(androidPack, 'utf8'));
+const packFixture = JSON.parse(fs.readFileSync(fixtureAlias, 'utf8'));
 
 // --- Pack integrity ---
 if (!pack.source) bad('pack.source missing');
 else ok('pack.source present');
+if (/Simple DS code/i.test(pack.purpose || '') && !/fixture/i.test(pack.purpose || '')) {
+  bad('pack.purpose still reads as SDS-only product');
+} else ok('pack.purpose is DS-neutral / fixture-labeled');
 if (!Array.isArray(pack.libraries) || pack.libraries.length < 2) bad('pack.libraries missing/short');
 else ok(`pack.libraries (${pack.libraries.length})`);
+if (JSON.stringify(pack.libraries) !== JSON.stringify(packFixture.libraries)) {
+  bad('fixture alias libraries != canonical pack');
+} else ok('fixture alias matches canonical libraries');
 
 for (const lib of pack.libraries) {
   if (!lib.id || !lib.fileKey) bad(`library missing id/fileKey: ${JSON.stringify(lib)}`);
@@ -198,7 +211,7 @@ const compSnap = {
     fileKey: pack.componentsFileKey,
     source: 'bridge-full',
     coverage: 'all-pages',
-    sets: [{ id: '999:1', name: 'BrandNewThing', variants: [], propDefs: {} }],
+    sets: [{ id: '999:1', name: 'BrandNewThing', page: 'Forms', variants: [], propDefs: {} }],
     components: [],
   },
 };
@@ -206,6 +219,21 @@ const cAudit = auditLive({ pack, snapshot: compSnap });
 const untracked = cAudit.liveDrifts.filter((d) => d.ruleId === 'untracked-component');
 if (!untracked.length) bad('untracked-component not detected');
 else ok('untracked-component still works');
+if (untracked[0]?.page !== 'Forms') bad(`untracked page expected Forms, got ${untracked[0]?.page}`);
+else ok('untracked drift carries inventory page');
+if (untracked[0]?.fileKey !== pack.componentsFileKey) bad('untracked drift missing fileKey');
+else ok('untracked drift carries fileKey');
+
+const { dismissKey } = require('../lib/live-audit.js');
+const dismissedKey = dismissKey(pack.componentsFileKey, '999:1', null);
+const dismissedAudit = auditLive({
+  pack,
+  snapshot: compSnap,
+  dismissedUntracked: new Set([dismissedKey]),
+});
+const dismissedStill = dismissedAudit.liveDrifts.filter((d) => d.ruleId === 'untracked-component');
+if (dismissedStill.some((d) => d.nodeId === '999:1')) bad('dismissed nodeId still untracked');
+else ok('dismissed nodeId omitted from untracked');
 
 // `_` / `.` prefixed components are unpublished — never drift as untracked
 const { isUnpublishedFigmaName } = require('../lib/live-audit.js');
@@ -266,9 +294,150 @@ for (const needle of [
   'libraryInventories',
   'refreshAllConnectedInventories',
   'refreshLibrarySyncInventory',
+  'page: pageName || null',
+  'walk = (n, pageName)',
 ]) {
   if (!patch.includes(needle)) bad(`apply-monitor-api missing ${needle}`);
   else ok(`patch contains ${needle}`);
+}
+
+// dismissed-untracked store helpers
+const dismissedMod = require('../lib/dismissed-untracked.js');
+const tmpDismiss = path.join(ROOT, '.tmp-qa-dismissed-untracked.json');
+try {
+  dismissedMod.clearDismissed(tmpDismiss);
+  const after = dismissedMod.dismissUntracked(tmpDismiss, [
+    { fileKey: 'fk', nodeId: '1:2', name: 'X' },
+  ]);
+  if (!after.includes('fk::1:2')) bad('dismissUntracked did not store fileKey::nodeId');
+  else ok('dismissUntracked persists fileKey::nodeId');
+  const loaded = dismissedMod.loadDismissedSet(tmpDismiss);
+  if (!loaded.has('fk::1:2')) bad('loadDismissedSet missing key');
+  else ok('loadDismissedSet reads persisted keys');
+} finally {
+  try { fs.unlinkSync(tmpDismiss); } catch {}
+}
+
+// --- fix-live-drifts: real repairs, no dismiss ---
+const { fixLiveDrifts } = require('../lib/fix-live-drifts.js');
+const tmpDs = path.join(ROOT, '.tmp-qa-fix-ds');
+try {
+  fs.rmSync(tmpDs, { recursive: true, force: true });
+  fs.mkdirSync(path.join(tmpDs, 'src', 'contracts'), { recursive: true });
+  const contractFile = path.join(tmpDs, 'src', 'contracts', 'Widget.contract.json');
+  fs.writeFileSync(
+    contractFile,
+    JSON.stringify(
+      {
+        name: 'Widget',
+        figma: { source: 'figma', fileKey: 'comp-key', nodeId: 'OLD:1' },
+        storybook: { title: 'Wrong/Widget' },
+        props: [
+          { name: 'size', values: ['sm'], bindings: { figma: { pairWith: 'size' } } },
+          { name: 'extra', bindings: { figma: {} } },
+        ],
+      },
+      null,
+      2
+    )
+  );
+  const inv = {
+    fileKey: 'comp-key',
+    sets: [
+      {
+        id: 'NEW:9',
+        name: 'Widget',
+        page: 'Forms',
+        propDefs: { size: { type: 'VARIANT', variantOptions: ['sm', 'lg'] } },
+        variants: [{ id: 'v1', name: 'size=sm' }, { id: 'v2', name: 'size=lg' }],
+      },
+    ],
+    components: [],
+  };
+  const fixResult = fixLiveDrifts({
+    dsRoot: tmpDs,
+    inventory: inv,
+    fileKey: 'comp-key',
+    drifts: [
+      { name: 'Widget', ruleId: 'node-missing-in-file', nodeId: 'OLD:1' },
+      { name: 'Widget', ruleId: 'storybook-title' },
+      { name: 'Widget', ruleId: 'unbound-props' },
+      { name: 'Widget', ruleId: 'variant-not-in-contract' },
+      { name: 'Widget', ruleId: 'code-component-gap' },
+      { name: 'Widget', ruleId: 'docs-stories-gap' },
+      { name: 'Lib', ruleId: 'publisher-unpublished' },
+      { name: 'X', ruleId: 'untracked-component' },
+    ],
+  });
+  const fixedRules = new Set(fixResult.repaired.map((r) => r.ruleId));
+  for (const need of [
+    'node-missing-in-file',
+    'storybook-title',
+    'unbound-props',
+    'variant-not-in-contract',
+    'code-component-gap',
+    'docs-stories-gap',
+  ]) {
+    if (!fixedRules.has(need)) bad(`fixLiveDrifts missing repair for ${need}`);
+    else ok(`fixLiveDrifts repaired ${need}`);
+  }
+  const updated = JSON.parse(fs.readFileSync(contractFile, 'utf8'));
+  if (updated.figma.nodeId !== 'NEW:9') bad(`nodeId not retargeted (${updated.figma.nodeId})`);
+  else ok('fixLiveDrifts retargeted nodeId');
+  if (updated.storybook.title !== 'Components/Widget') bad('storybook title not fixed');
+  else ok('fixLiveDrifts storybook title');
+  if (!updated.props.find((p) => p.name === 'size')?.values?.includes('lg')) {
+    bad('variant values not appended');
+  } else ok('fixLiveDrifts appended variant values');
+  const extra = updated.props.find((p) => p.name === 'extra');
+  if (!(extra?.bindings?.figma?.omit || extra?.bindings?.figma?.pairWith)) {
+    bad('unbound prop not bound/omitted');
+  } else ok('fixLiveDrifts unbound props');
+  if (!fs.existsSync(path.join(tmpDs, 'src', 'components', 'Widget', 'Widget.tsx'))) {
+    bad('tsx stub missing');
+  } else ok('fixLiveDrifts created tsx stub');
+  if (!fs.existsSync(path.join(tmpDs, 'src', 'components', 'Widget', 'Widget.stories.tsx'))) {
+    bad('stories stub missing');
+  } else ok('fixLiveDrifts created stories stub');
+  if (!fixResult.failed.some((f) => f.ruleId === 'publisher-unpublished')) {
+    bad('Figma-only rule should fail, not fake-repair');
+  } else ok('fixLiveDrifts leaves Figma-only as failed');
+  if (!fixResult.failed.some((f) => f.ruleId === 'untracked-component')) {
+    bad('untracked should not use Fix path');
+  } else ok('fixLiveDrifts rejects untracked (Clear only)');
+
+  // Re-audit: node-missing / storybook / code / stories gaps should be gone for Widget
+  const miniPack = {
+    ...pack,
+    source: tmpDs,
+    componentsFileKey: 'comp-key',
+    foundationsFileKey: pack.foundationsFileKey,
+    surfaces: [],
+    libraries: pack.libraries || [],
+  };
+  const after = auditLive({
+    pack: miniPack,
+    snapshot: {
+      activeFile: { fileKey: 'comp-key', fileName: 'Components' },
+      componentsInventory: inv,
+    },
+  });
+  const widgetDrifts = after.liveDrifts.filter((d) => d.name === 'Widget');
+  const stillBad = widgetDrifts.filter((d) =>
+    [
+      'node-missing-in-file',
+      'storybook-title',
+      'code-component-gap',
+      'docs-stories-gap',
+      'unbound-props',
+      'variant-not-in-contract',
+    ].includes(d.ruleId)
+  );
+  if (stillBad.length) {
+    bad(`re-audit still has ${stillBad.map((d) => d.ruleId).join(', ')}`);
+  } else ok('re-audit Widget repairs cleared without dismiss');
+} finally {
+  try { fs.rmSync(tmpDs, { recursive: true, force: true }); } catch {}
 }
 
 console.log(failed ? `\n${failed} failure(s)` : '\nAll QA checks passed');

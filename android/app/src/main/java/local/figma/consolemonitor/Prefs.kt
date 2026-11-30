@@ -17,7 +17,7 @@ class Prefs(context: Context) {
         get() = sp.getString("token", "") ?: ""
         set(v) = sp.edit().putString("token", v).apply()
 
-    /** Simple DS theme ids: sds-light | sds-dark | sds-system */
+    /** Theme ids (legacy sds-* keys): sds-light | sds-dark | sds-system */
     var theme: String
         get() = ThemeHelper.normalize(sp.getString("theme", ThemeHelper.SDS_SYSTEM))
         set(v) = sp.edit().putString("theme", ThemeHelper.normalize(v)).apply()

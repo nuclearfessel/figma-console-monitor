@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Simple DS / Storybook sds-dark chrome -->
+    <!-- Storybook-style sds-dark chrome (legacy token names) -->
     <color name="sds_bg">#111111</color>
     <color name="sds_surface">#1E1E1E</color>
     <color name="sds_text">#FFFFFF</color>

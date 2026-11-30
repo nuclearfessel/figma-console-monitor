@@ -1,4 +1,8 @@
 #!/usr/bin/env node
+/**
+ * Fixture entry: sync a System Status pack from the Simple DS sibling repo.
+ * Product pack path is shared/system-status.json; SDS-named files are aliases only.
+ */
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';

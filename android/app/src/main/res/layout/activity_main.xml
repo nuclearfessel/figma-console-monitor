@@ -514,7 +514,7 @@
                     style="@style/TextFcmBody"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Matches Simple DS Storybook chrome. System follows your phone appearance."
+                    android:text="Storybook-style chrome. System follows your phone appearance."
                     android:textColor="@color/sds_muted"
                     android:textSize="12sp" />
 

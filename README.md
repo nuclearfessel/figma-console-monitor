@@ -1,8 +1,10 @@
 ﻿# Figma Console Monitor
 
-A small companion for Simple DS work in Figma.
+A realtime companion for **any design system** you’re working in Figma — not tied to one library or repo.
 
-It sits next to your design file and shows, in realtime, whether the system is healthy — **what file you’re in**, **what’s selected**, **recent edits**, **messages from Figma**, and the latest **Check! / System Status** (Agree, Drift, Not checked). Same picture on your **desk** and on your **phone**, so you can glance at status without digging through plugins or consoles.
+It sits next to your design file and shows whether the system is healthy — **what file you’re in**, **what’s selected**, **recent edits**, **messages from Figma**, and the latest **Check! / System Status** pack (Agree, Drift, Not checked), plus live drifts across design ↔ code ↔ Storybook ↔ docs ↔ library dependencies. Same picture on your **desk** and on your **phone**.
+
+**Simple DS** is only a local **test fixture** (sample status pack / sync script) used to develop and QA the monitor — not the product model.
 
 This is **private team tooling** — not an App Store product. Desktop builds are **portable single-launch apps** (download and run — no installer). Phone apps are sideloaded / TestFlight.
 
@@ -14,11 +16,11 @@ This is **private team tooling** — not an App Store product. Desktop builds ar
 A lightweight desktop window that watches your local Figma setup. Think of it as a status board:
 
 - Connection health (is Figma sharing? is the helper alive?)
-- System Status from Check! — impact summary, pass/drift chips, area counts
+- System Status from the loaded status pack — impact summary, pass/drift chips, area counts, live drifts
 - The file and page you’re in
 - What’s selected on the canvas
 - Recent edits and messages from Figma
-- Theme that matches Simple DS (Light / Dark / System)
+- Light / Dark / System theme
 - A QR code so your phone can join over Wi‑Fi
 
 ### On your phone (Android today)
@@ -81,13 +83,16 @@ Pushing app changes to `main` builds **all platforms on GitHub Actions** and pub
 **After tooling updates**
 Run `npm run update-mcp` on the PC — it refreshes the local helper. Platform apps build on GitHub; after a Release, `npm run update-local` pulls Windows + Android onto this machine.
 
+**Status pack (fixture)**
+For local QA against Simple DS: `npm run sync-system-status` writes `shared/system-status.json` (and an SDS-named fixture alias). Other design systems can supply their own pack with the same shape.
+
 More detail for builders lives in [`release/README.md`](release/README.md) and [`android/README.md`](android/README.md).
 
 ---
 
 ## Design language
 
-The UI follows **Simple DS** chrome — the same light/dark feel as Storybook — so the monitor feels like part of the system, not a random utility window.
+The UI uses a Storybook-style light/dark chrome so the monitor feels like part of a design-system workflow, not a random utility window.
 
 ---
 

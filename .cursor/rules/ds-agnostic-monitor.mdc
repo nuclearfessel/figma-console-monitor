@@ -1,0 +1,17 @@
+---
+description: Figma Console Monitor is design-system agnostic; Simple DS is a test fixture only
+alwaysApply: true
+---
+
+# Design-system agnostic monitor
+
+This app works across design systems — same stance as Figma Console MCP.
+
+- **Do not** describe it as a Simple DS–only tool.
+- Live audit / System Status use whatever **status pack** is loaded (libraries graph, contracts, tokens, Storybook/docs paths).
+- **Simple DS** (sibling repo, `simple-ds-system-status.json`, `sync-simple-ds-status`) is a **test fixture** for QA — not the product model or default pack.
+- Prefer wording: “status pack,” “contracted libraries,” “live drifts,” not “Simple DS System Status” as the product identity.
+
+Correct one-liner for other agents:
+
+> The monitor compares open Figma libraries (and Bridge inventories) against whatever status pack is loaded — contracts/tokens/Storybook/docs + library dependency edges — in realtime. Simple DS is only one fixture pack used for testing.

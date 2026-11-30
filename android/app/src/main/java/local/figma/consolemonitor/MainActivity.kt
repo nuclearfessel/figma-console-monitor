@@ -900,8 +900,18 @@ class MainActivity : AppCompatActivity() {
                     }
                 }
                 val area = d.optString("area")
+                val page = d.optString("page")
+                val name = d.optString("name")
+                val ruleId = d.optString("ruleId")
                 val line = SpannableStringBuilder().apply {
-                    val label = if (area.isNotBlank()) "$area / ${d.optString("name")}" else d.optString("name")
+                    val label = when {
+                        ruleId == "untracked-component" -> {
+                            val pagePart = if (page.isNotBlank()) page else "—"
+                            if (area.isNotBlank()) "$area / $pagePart / $name" else "$pagePart / $name"
+                        }
+                        area.isNotBlank() -> "$area / $name"
+                        else -> name
+                    }
                     append(label)
                     setSpan(StyleSpan(Typeface.BOLD), 0, label.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                     if (legText.isNotBlank()) append(" [$legText]")
