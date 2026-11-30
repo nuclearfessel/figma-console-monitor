@@ -265,13 +265,21 @@ def ensure_app_store_connect_app!
   existing_app = Spaceship::ConnectAPI::App.find(BUNDLE_ID)
   if existing_app.nil?
     UI.message("Creating App Store Connect app #{APP_NAME}")
-    Spaceship::ConnectAPI::App.create(
-      name: APP_NAME,
-      primary_locale: "en-US",
-      version_string: "0.0.1",
-      sku: APP_SKU,
-      bundle_id: BUNDLE_ID
-    )
+    begin
+      Spaceship::ConnectAPI::App.create(
+        name: APP_NAME,
+        primary_locale: "en-US",
+        version_string: "0.0.1",
+        sku: APP_SKU,
+        bundle_id: BUNDLE_ID,
+        platforms: ["IOS"]
+      )
+    rescue StandardError => error
+      UI.important(
+        "Could not auto-create the ASC app (#{error}). " \
+        "Create an iOS app for #{BUNDLE_ID} once in App Store Connect, then re-run."
+      )
+    end
   else
     UI.success("App Store Connect app for #{BUNDLE_ID} already exists")
   end

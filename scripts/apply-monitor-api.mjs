@@ -43,6 +43,14 @@ src = stripMarked('FIELDS', src);
 src = stripMarked('METHODS', src);
 src = stripMarked('ROUTES', src);
 src = src.replace(/\n[ \t]*this\.scheduleMonitorNotify\(\); \/\/ FIGMA_CONSOLE_MONITOR_NOTIFY/g, '');
+src = src.replace(
+  /\n[ \t]*\/\/ FIGMA_CONSOLE_MONITOR_ACTIVE_ON_DOC\n[ \t]*if \(!this\._targetLocked && !this\._heldPin\) this\._activeFileKey = found\.fileKey;/g,
+  ''
+);
+src = src.replace(
+  /\n      \/\/ FIGMA_CONSOLE_MONITOR_FILE_ACTIVITY\n[\s\S]*?this\.emit\('fileActivity', \{ fileKey: found\?\.fileKey \?\? null, \.\.\.message\.data \}\);\n      \}\n/g,
+  '\n'
+);
 
 const fieldsBlock = `
   // <<<FIGMA_CONSOLE_MONITOR_FIELDS>>>
@@ -569,6 +577,38 @@ function insertNotifyAfter(matchRe, label) {
   src = src.replace(matchRe, (m) => `${m}\n        this.scheduleMonitorNotify(); // FIGMA_CONSOLE_MONITOR_NOTIFY`);
 }
 
+// Switching Figma windows with Bridge already open does not fire selection/page
+// events — only edits or selection did. Promote document edits + FILE_ACTIVITY
+// (viewport / focus from Desktop Bridge) to active-file, same as selection/page.
+src = src.replace(
+  /found\.client\.lastActivity = Date\.now\(\);\n        \}\n        this\.emit\('documentChange', \{ fileKey: found\?\.fileKey \?\? null, \.\.\.message\.data \}\);/,
+  `found.client.lastActivity = Date.now();\n` +
+    `          // FIGMA_CONSOLE_MONITOR_ACTIVE_ON_DOC\n` +
+    `          if (!this._targetLocked && !this._heldPin) this._activeFileKey = found.fileKey;\n` +
+    `        }\n` +
+    `        this.emit('documentChange', { fileKey: found?.fileKey ?? null, ...message.data });`
+);
+
+if (!src.includes('message.type === \'FILE_ACTIVITY\'')) {
+  const fileActivityBlock = `
+      // FIGMA_CONSOLE_MONITOR_FILE_ACTIVITY
+      // Desktop Bridge reports viewport / window activity so the monitor follows
+      // the file the designer is looking at without requiring a selection.
+      if (message.type === 'FILE_ACTIVITY' && message.data) {
+        const found = this.findClientByWs(ws);
+        if (found) {
+          found.client.lastActivity = Date.now();
+          if (!this._targetLocked && !this._heldPin) this._activeFileKey = found.fileKey;
+        }
+        this.emit('fileActivity', { fileKey: found?.fileKey ?? null, ...message.data });
+      }
+`;
+  src = src.replace(
+    /(\n      \/\/ Capture console logs for the specific file\n      if \(message\.type === 'CONSOLE_CAPTURE')/,
+    `${fileActivityBlock}$1`
+  );
+}
+
 insertNotifyAfter(
   /this\.emit\('documentChange', \{ fileKey: found\?\.fileKey \?\? null, \.\.\.message\.data \}\);/,
   'documentChange'
@@ -580,6 +620,10 @@ insertNotifyAfter(
 insertNotifyAfter(
   /this\.emit\('pageChange', \{ fileKey: found\?\.fileKey \?\? null, \.\.\.message\.data \}\);/,
   'pageChange'
+);
+insertNotifyAfter(
+  /this\.emit\('fileActivity', \{ fileKey: found\?\.fileKey \?\? null, \.\.\.message\.data \}\);/,
+  'fileActivity'
 );
 insertNotifyAfter(
   /this\.emit\('consoleLog', entry\);/,
@@ -612,6 +656,140 @@ if (/this\.emit\('disconnected'\);\n  \}\n\n  \/\*\*\n   \* Send a command to a 
 
 fs.writeFileSync(target, src);
 console.log(`Patched: ${target}`);
+
+// --- Desktop Bridge: report file activity (viewport + focus) so /monitor follows file switches ---
+const bridgeCode = path.join(mcpRoot, 'figma-desktop-bridge', 'code.js');
+const bridgeUi = path.join(mcpRoot, 'figma-desktop-bridge', 'ui.html');
+
+if (fs.existsSync(bridgeCode)) {
+  let code = fs.readFileSync(bridgeCode, 'utf8');
+  code = code.replace(
+    /\n\/\/ <<<FIGMA_CONSOLE_MONITOR_FILE_ACTIVITY>>>[\s\S]*?\/\/ <<<END_FIGMA_CONSOLE_MONITOR_FILE_ACTIVITY>>>\n/g,
+    '\n'
+  );
+  if (!code.includes('FIGMA_CONSOLE_MONITOR_FILE_ACTIVITY')) {
+    const activitySnippet = `
+// <<<FIGMA_CONSOLE_MONITOR_FILE_ACTIVITY>>>
+// Tell the MCP which open Bridge file the designer is in — selection/page alone
+// miss plain window/tab switches when multiple files already have Bridge running.
+function __fcmReportFileActivity(reason) {
+  try {
+    figma.ui.postMessage({
+      type: 'FILE_ACTIVITY',
+      data: {
+        fileKey: figma.fileKey || null,
+        fileName: figma.root && figma.root.name ? figma.root.name : null,
+        page: figma.currentPage ? figma.currentPage.name : null,
+        reason: reason || 'activity',
+        timestamp: Date.now()
+      }
+    });
+  } catch (e) {}
+}
+var __fcmLastViewportKey = null;
+setInterval(function() {
+  try {
+    var c = figma.viewport.center;
+    var z = figma.viewport.zoom;
+    var key = (c && c.x) + ',' + (c && c.y) + ',' + z;
+    if (__fcmLastViewportKey !== null && __fcmLastViewportKey !== key) {
+      __fcmReportFileActivity('viewport');
+    }
+    __fcmLastViewportKey = key;
+  } catch (e) {}
+}, 400);
+// <<<END_FIGMA_CONSOLE_MONITOR_FILE_ACTIVITY>>>
+`;
+    // Insert after selectionchange listener registration.
+    if (code.includes("figma.on('selectionchange'")) {
+      code = code.replace(
+        /figma\.on\('selectionchange', function\(\) \{\n  figma\.ui\.postMessage\(\{\n    type: 'SELECTION_CHANGE',\n    data: getSelectionSnapshot\(\)\n  \}\);\n\}\);/,
+        (m) =>
+          `figma.on('selectionchange', function() {\n` +
+          `  figma.ui.postMessage({\n` +
+          `    type: 'SELECTION_CHANGE',\n` +
+          `    data: getSelectionSnapshot()\n` +
+          `  });\n` +
+          `  if (typeof __fcmReportFileActivity === 'function') __fcmReportFileActivity('selection');\n` +
+          `});\n${activitySnippet}`
+      );
+    } else {
+      code += `\n${activitySnippet}\n`;
+    }
+    // Hook the existing onmessage handler (figma.ui.on('message') is not what Bridge uses).
+    if (!code.includes("msg.type === 'FCM_REPORT_FOCUS'")) {
+      code = code.replace(
+        /figma\.ui\.onmessage = async \(msg\) => \{\n/,
+        `figma.ui.onmessage = async (msg) => {\n` +
+          `  if (msg && msg.type === 'FCM_REPORT_FOCUS') {\n` +
+          `    if (typeof __fcmReportFileActivity === 'function') __fcmReportFileActivity(msg.reason || 'focus');\n` +
+          `    return;\n` +
+          `  }\n`
+      );
+    }
+    fs.writeFileSync(bridgeCode, code);
+    console.log(`Patched: ${bridgeCode}`);
+  }
+} else {
+  console.warn(`Warn: Desktop Bridge code.js missing at ${bridgeCode}`);
+}
+
+if (fs.existsSync(bridgeUi)) {
+  let ui = fs.readFileSync(bridgeUi, 'utf8');
+  ui = ui.replace(
+    /\n\s*\/\/ <<<FIGMA_CONSOLE_MONITOR_FILE_ACTIVITY_UI>>>[\s\S]*?\/\/ <<<END_FIGMA_CONSOLE_MONITOR_FILE_ACTIVITY_UI>>>\n/g,
+    '\n'
+  );
+  if (!ui.includes('FIGMA_CONSOLE_MONITOR_FILE_ACTIVITY_UI')) {
+    ui = ui.replace(
+      /window\.__wsForwardPageChange = function\(data\) \{\n        if \(wsConnected\) \{\n          broadcastToAll\(\{ type: 'PAGE_CHANGE', data: data \}\);\n        \}\n      \};/,
+      (m) =>
+        `${m}\n\n      // <<<FIGMA_CONSOLE_MONITOR_FILE_ACTIVITY_UI>>>\n` +
+        `      window.__wsForwardFileActivity = function(data) {\n` +
+        `        if (wsConnected) {\n` +
+        `          broadcastToAll({ type: 'FILE_ACTIVITY', data: data });\n` +
+        `        }\n` +
+        `      };\n` +
+        `      // <<<END_FIGMA_CONSOLE_MONITOR_FILE_ACTIVITY_UI>>>`
+    );
+    ui = ui.replace(
+      /\/\/ Page change events \(for page tracking via WebSocket\)\n        case 'PAGE_CHANGE':\n          if \(window\.__wsForwardPageChange\) window\.__wsForwardPageChange\(msg\.data\);\n          break;/,
+      (m) =>
+        `${m}\n\n        case 'FILE_ACTIVITY':\n` +
+        `          if (window.__wsForwardFileActivity) window.__wsForwardFileActivity(msg.data);\n` +
+        `          break;`
+    );
+    // When the plugin panel / host window becomes active, ask code.js to report.
+    if (!ui.includes('FCM_REPORT_FOCUS')) {
+      ui = ui.replace(
+        /<\/script>\s*<\/body>/,
+        `  // <<<FIGMA_CONSOLE_MONITOR_FILE_ACTIVITY_UI>>>\n` +
+          `  (function() {\n` +
+          `    var last = false;\n` +
+          `    function tick() {\n` +
+          `      var on = false;\n` +
+          `      try { on = !document.hidden && document.hasFocus(); } catch (e) { on = !document.hidden; }\n` +
+          `      if (on && !last) {\n` +
+          `        try {\n` +
+          `          parent.postMessage({ pluginMessage: { type: 'FCM_REPORT_FOCUS', reason: 'ui-focus' } }, '*');\n` +
+          `        } catch (e) {}\n` +
+          `      }\n` +
+          `      last = on;\n` +
+          `    }\n` +
+          `    document.addEventListener('visibilitychange', tick);\n` +
+          `    window.addEventListener('focus', tick);\n` +
+          `    setInterval(tick, 800);\n` +
+          `  })();\n` +
+          `  // <<<END_FIGMA_CONSOLE_MONITOR_FILE_ACTIVITY_UI>>>\n` +
+          `  </script>\n</body>`
+      );
+    }
+    fs.writeFileSync(bridgeUi, ui);
+    console.log(`Patched: ${bridgeUi}`);
+  }
+} else {
+  console.warn(`Warn: Desktop Bridge ui.html missing at ${bridgeUi}`);
+}
 
 if (shouldBuild) {
   console.log('Building local MCP...');

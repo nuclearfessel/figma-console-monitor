@@ -297,6 +297,9 @@ for (const needle of [
   'refreshLibrarySyncInventory',
   'page: pageName || null',
   'walk = (n, pageName)',
+  'FIGMA_CONSOLE_MONITOR_FILE_ACTIVITY',
+  'FIGMA_CONSOLE_MONITOR_ACTIVE_ON_DOC',
+  '__fcmReportFileActivity',
 ]) {
   if (!patch.includes(needle)) bad(`apply-monitor-api missing ${needle}`);
   else ok(`patch contains ${needle}`);
