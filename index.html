@@ -56,6 +56,12 @@
       --radius: 8px;
       --font: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       --mono: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      /* Shopped / Material-like portable scrollbars (not OS chrome) */
+      --scrollbar-size: 10px;
+      --scrollbar-track: transparent;
+      --scrollbar-thumb: #B3B3B3;
+      --scrollbar-thumb-hover: #757575;
+      --scrollbar-thumb-active: #444444;
     }
     html[data-theme="sds-dark"] {
       --bg: #111111;
@@ -79,8 +85,52 @@
       --yellow-100: #522504;
       --red-100: #4D0B0A;
       --blue-100: #183057;
+      --scrollbar-thumb: #444444;
+      --scrollbar-thumb-hover: #757575;
+      --scrollbar-thumb-active: #B3B3B3;
     }
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+      scrollbar-width: thin;
+      scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+    }
+    /* Custom thin pill thumbs — hide Windows/Linux system scrollbar arrows */
+    *::-webkit-scrollbar {
+      width: var(--scrollbar-size);
+      height: var(--scrollbar-size);
+    }
+    *::-webkit-scrollbar-button,
+    *::-webkit-scrollbar-button:single-button,
+    *::-webkit-scrollbar-button:vertical:decrement,
+    *::-webkit-scrollbar-button:vertical:increment,
+    *::-webkit-scrollbar-button:horizontal:decrement,
+    *::-webkit-scrollbar-button:horizontal:increment {
+      display: none;
+      width: 0;
+      height: 0;
+    }
+    *::-webkit-scrollbar-corner {
+      background: transparent;
+    }
+    *::-webkit-scrollbar-track {
+      background: var(--scrollbar-track);
+    }
+    *::-webkit-scrollbar-thumb {
+      background: var(--scrollbar-thumb);
+      border-radius: 999px;
+      border: 2px solid transparent;
+      background-clip: padding-box;
+    }
+    *::-webkit-scrollbar-thumb:hover {
+      background: var(--scrollbar-thumb-hover);
+      border: 2px solid transparent;
+      background-clip: padding-box;
+    }
+    *::-webkit-scrollbar-thumb:active {
+      background: var(--scrollbar-thumb-active);
+      border: 2px solid transparent;
+      background-clip: padding-box;
+    }
     html, body {
       margin: 0; height: 100%;
       font: 400 13px/1.45 var(--font);
