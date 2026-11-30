@@ -1,19 +1,17 @@
 # Where the apps land
 
-Every built app goes in this folder, sorted by platform.
+Built apps go here by platform. Desktop builds are **portable single-launch** apps (not installers).
 
-**Desktop (Windows / Mac / Linux)** = downloadable **portable single-launch** apps — not installers. Download and run; no Setup wizard.
+| Folder | Contents after a successful pack |
+|---|---|
+| `windows/` | **One** file: `FigmaConsoleMonitor-Portable-*.exe` |
+| `mac/` | Portable zipped `.app` (`npm run pack:mac` on a Mac / macOS runner) |
+| `linux/` | Portable AppImage (`npm run pack:linux` on Linux) |
+| `android/` | `FigmaConsoleMonitor-debug.apk` |
+| `ios/` | TestFlight / device artifacts when the iOS app exists |
 
-| Folder | What you’ll find | Usual build command |
-|---|---|---|
-| `windows/` | Portable `.exe` (double-click to launch) | `npm run pack:windows` |
-| `mac/` | Portable zipped `.app` | `npm run pack:mac` *(needs a Mac)* |
-| `linux/` | Portable AppImage | `npm run pack:linux` |
-| `android/` | Android APK | `npm run pack:android` |
-| `ios/` | iOS / TestFlight artifacts | Xcode / TestFlight, when the iOS app exists |
+Pack scripts delete leftover build noise (unpacked dirs, `.7z`, duplicate exes, debug yml).
 
-**Go!** always aims to build **all five**. On a machine that cannot produce one (for example macOS or iOS from Windows), that platform is reported as blocked and the rest still build.
+**Go!** builds all five platforms when possible, then runs `npm run update-local` to relaunch Windows and sideload Android.
 
-`npm run update-mcp` rebuilds **windows** and **android** here after helper upgrades.
-
-Built files are local — they are not committed to Git (except this note).
+`npm run update-mcp` rebuilds **windows** + **android** after helper upgrades.

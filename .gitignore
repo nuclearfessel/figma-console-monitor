@@ -7,7 +7,7 @@ node_modules/
 /release/*
 !/release/README.md
 
-# Android build junk (APKs go to ../../release/android)
+# Android build junk
 android/.gradle/
 android/.kotlin/
 android/local.properties
@@ -18,6 +18,12 @@ android/app/build/
 android/captures/
 android/release/
 android/*.apk
+
+# Editor / OS noise
+.idea/
+*.iml
+Thumbs.db
+Desktop.ini
 
 # Secrets / local machine
 .env

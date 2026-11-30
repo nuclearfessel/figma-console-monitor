@@ -7,10 +7,11 @@
     "start": "electron .",
     "postinstall": "node scripts/make-icons.js",
     "pack:portable": "npm run pack:windows",
-    "pack:windows": "electron-builder --win portable --config.directories.output=release/windows",
+    "pack:windows": "powershell -ExecutionPolicy Bypass -File scripts/pack-windows.ps1",
     "pack:mac": "electron-builder --mac zip --config.directories.output=release/mac",
-    "pack:linux": "electron-builder --linux AppImage --config.directories.output=release/linux",
+    "pack:linux": "powershell -ExecutionPolicy Bypass -File scripts/pack-linux.ps1",
     "pack:android": "powershell -ExecutionPolicy Bypass -File scripts/pack-android.ps1",
+    "update-local": "powershell -ExecutionPolicy Bypass -File scripts/update-local-clients.ps1",
     "apply-monitor-api": "node scripts/apply-monitor-api.mjs --build",
     "sync-system-status": "node scripts/sync-simple-ds-status.mjs",
     "update-mcp": "powershell -ExecutionPolicy Bypass -File scripts/update-mcp.ps1"
@@ -46,7 +47,8 @@
           ]
         }
       ],
-      "icon": "assets/app.png"
+      "icon": "assets/app.png",
+      "artifactName": "FigmaConsoleMonitor-Portable-${version}.exe"
     },
     "mac": {
       "target": [

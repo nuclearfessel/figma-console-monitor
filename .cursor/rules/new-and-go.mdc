@@ -37,6 +37,10 @@ When the user says **Go!**, that is an explicit request to finish the current wo
    - Desktop apps are downloadable portable single-launch apps — see the portable-desktop rule. Never ship installer-based desktop artifacts as the primary release.
    - Attempt every platform. If this machine cannot produce one (e.g. macOS/iOS on Windows), say so clearly and continue the others — do not silently skip the requirement.
    - If `.github/workflows/release.yml` (or similar) exists and a push to `main` should start it, confirm with `gh run list --workflow=release.yml`. If it did not start, say why. Also update `release/README.md` description if the five-platform expectation changes.
-5. After `main` is pushed, delete every local and remote branch except `main`. Do not delete `main` or any tags.
+5. **Update local Windows + Android** after those packs succeed (same Go!, unless docs-only / no release builds / user said `no local update`):
+   - Run `powershell -ExecutionPolicy Bypass -File scripts/update-local-clients.ps1`
+   - That script: stops the running desktop monitor if needed, relaunches `release/windows/FigmaConsoleMonitor-Portable-*.exe`, and `adb install -r` the APK from `release/android/` onto a connected device.
+   - If adb/device is missing or Windows relaunch fails, report it; do not fail the whole Go! solely for a device offline.
+6. After `main` is pushed (and local clients are refreshed when applicable), delete every local and remote branch except `main`. Do not delete `main` or any tags.
 
-Report the commit, merge/push result, what landed under `release/`, and which branches were deleted.
+Report the commit, merge/push result, what landed under `release/`, whether local Windows/Android were updated, and which branches were deleted.
