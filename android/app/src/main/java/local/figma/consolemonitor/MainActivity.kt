@@ -318,7 +318,10 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun refreshClearVisibility(button: View, hasContent: Boolean) {
-        button.visibility = if (hasContent) View.VISIBLE else View.GONE
+        // INVISIBLE (not GONE) so the Activity/Messages header row keeps a stable height.
+        button.visibility = if (hasContent) View.VISIBLE else View.INVISIBLE
+        button.isClickable = hasContent
+        button.isEnabled = hasContent
     }
 
     private fun setDotColor(view: View, state: DotState) {
