@@ -7,13 +7,17 @@ Expected `monitorApiVersion`: **3** (see `shared/monitor-api-version.json`)
 
 ## Secrets (already on this repo)
 
-Only the App Store Connect API key is required — Fastlane creates the Distribution cert, provisioning profile, Developer Portal App ID, and ASC app record when missing:
+Only the App Store Connect API key is required — Fastlane creates the Distribution cert, provisioning profile, and Developer Portal App ID when missing:
 
 - `APP_STORE_CONNECT_KEY_ID`
 - `APP_STORE_CONNECT_ISSUER_ID`
 - `APP_STORE_CONNECT_PRIVATE_KEY` (`.p8` contents)
 
 No hand-exported `.p12` / `.mobileprovision` / Team ID secrets.
+
+**One-time ASC app record:** many API keys cannot `CREATE` apps. If CI says the ASC app is missing, add an iOS app once in [App Store Connect](https://appstoreconnect.apple.com/apps) — name `Figma Console Monitor`, bundle `com.nuclearfessel.figmaconsolemonitor`, SKU `figma-console-monitor`.
+
+**App Icon:** `AppIcon-1024.png` must be opaque RGB (no alpha). Apple rejects transparent marketing icons (error 90717).
 
 ## CI
 
