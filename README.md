@@ -64,7 +64,7 @@ release/
   ios/       ← TestFlight / device builds (when ready)
 ```
 
-Pushing app changes to `main` builds **all platforms on GitHub Actions** and publishes them (see `.github/workflows/release.yml`). Windows / Linux / Android land on the **Releases** tab as portable / sideload files; **macOS** and **iOS** go through **App Store Connect / TestFlight** when those apps and signing are ready. **Go!** then pulls only the new Windows + Android builds onto this machine — it does not pack locally.
+Pushing app changes to `main` builds **all platforms on GitHub Actions** and publishes a **new versioned GitHub Release** (shared desktop + Android version: `0.0.1`…`0.0.9`→`0.1.0`…→`1.0.0`… — see [`release/README.md`](release/README.md)). Windows / Linux / Android land on the **Releases** tab as portable / sideload files; **macOS** and **iOS** go through **App Store Connect / TestFlight** when those apps and signing are ready. **Go!** then pulls only the new Windows + Android builds onto this machine — it does not pack locally.
 
 ---
 

@@ -2,6 +2,7 @@
  * QA: pack integrity + live-audit / library-sync regression checks.
  */
 import { createRequire } from 'module';
+import { spawnSync } from 'child_process';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -438,6 +439,18 @@ try {
   } else ok('re-audit Widget repairs cleared without dismiss');
 } finally {
   try { fs.rmSync(tmpDs, { recursive: true, force: true }); } catch {}
+}
+
+// --- shared version bump scheme ---
+{
+  const r = spawnSync(process.execPath, [path.join(ROOT, 'scripts', 'bump-shared-version.mjs'), '--self-test'], {
+    encoding: 'utf8',
+  });
+  if (r.status !== 0) bad(`bump-shared-version self-test failed: ${r.stderr || r.stdout}`);
+  else ok('bump-shared-version self-test');
+  const ver = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version;
+  if (!/^\d+\.\d+\.\d+$/.test(ver)) bad(`package.json version weird: ${ver}`);
+  else ok(`package.json version ${ver}`);
 }
 
 console.log(failed ? `\n${failed} failure(s)` : '\nAll QA checks passed');

@@ -84,11 +84,12 @@ if (-not $SkipDownload) {
       Select-Object -First 1
     $apkDebug = Get-ChildItem $stage -Filter "FigmaConsoleMonitor-debug.apk" -File -ErrorAction SilentlyContinue |
       Select-Object -First 1
-    $apkSrc = if ($apkDebug) { $apkDebug } else { $apkNamed }
+    # Prefer versioned APK (shared release version); keep debug name as install copy.
+    $apkSrc = if ($apkNamed) { $apkNamed } else { $apkDebug }
     if ($apkSrc) {
       $destApk = Join-Path $androidDir "FigmaConsoleMonitor-debug.apk"
       Copy-Item $apkSrc.FullName $destApk -Force
-      if ($apkNamed -and $apkNamed.FullName -ne $apkSrc.FullName) {
+      if ($apkNamed) {
         Copy-Item $apkNamed.FullName (Join-Path $androidDir $apkNamed.Name) -Force
       }
       Write-Host "Android → $destApk"

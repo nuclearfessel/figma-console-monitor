@@ -4,6 +4,8 @@ name: Release
 # Win/Linux/Android → GitHub Release assets (portable / sideload).
 # macOS/iOS → App Store Connect / TestFlight when signing + app projects exist;
 #             mac also attaches a portable zip to the Release for convenience.
+# Shared version (desktop + Android): 0.0.1…0.0.9→0.1.0…→0.9.9→1.0.0→…
+# Each ship creates a new GitHub Release tag; then bumps package.json for next time.
 # README / docs / .cursor-only pushes are not a new release.
 # Keeps only the three newest GitHub Releases.
 on:
@@ -28,6 +30,7 @@ env:
 
 jobs:
   version:
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event.head_commit && !contains(github.event.head_commit.message, '[skip ci]')) }}
     runs-on: ubuntu-latest
     outputs:
       name: ${{ steps.meta.outputs.name }}
@@ -37,21 +40,17 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Read versions
+      - name: Read shared version
         id: meta
         run: |
-          name=$(node -p "require('./package.json').version")
-          android_name=$(node -e "
-            const fs = require('fs');
-            const t = fs.readFileSync('android/app/build.gradle.kts','utf8');
-            const m = t.match(/versionName\\s*=\\s*\"([^\"]+)\"/);
-            if (!m) process.exit(1);
-            process.stdout.write(m[1]);
-          ")
+          set -euo pipefail
+          name=$(node scripts/bump-shared-version.mjs --print)
+          # Ensure Android matches desktop before we advertise the tag.
+          node scripts/bump-shared-version.mjs --set "$name"
           echo "name=$name" >> "$GITHUB_OUTPUT"
           echo "tag=v$name" >> "$GITHUB_OUTPUT"
-          echo "android_name=$android_name" >> "$GITHUB_OUTPUT"
-          echo "Desktop $name / Android $android_name → tag v$name"
+          echo "android_name=$name" >> "$GITHUB_OUTPUT"
+          echo "Shared version $name → tag v$name"
 
   windows:
     needs: version
@@ -60,6 +59,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Apply shared version
+        run: node scripts/bump-shared-version.mjs --set "${{ needs.version.outputs.name }}"
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -99,6 +101,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Apply shared version
+        run: node scripts/bump-shared-version.mjs --set "${{ needs.version.outputs.name }}"
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -175,6 +180,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Apply shared version
+        run: node scripts/bump-shared-version.mjs --set "${{ needs.version.outputs.name }}"
+
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
@@ -211,6 +219,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Apply shared version
+        run: node scripts/bump-shared-version.mjs --set "${{ needs.version.outputs.name }}"
 
       - name: Setup Java
         uses: actions/setup-java@v4
@@ -298,6 +309,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Download packages
         uses: actions/download-artifact@v4
@@ -316,7 +329,7 @@ jobs:
           ls -la packages
 
           notes=$(cat <<EOF
-          Figma Console Monitor ${VERSION} (Android companion ${ANDROID_VERSION}).
+          Figma Console Monitor **${VERSION}** (shared desktop + Android).
 
           Built entirely on GitHub Actions.
 
@@ -324,7 +337,7 @@ jobs:
           - Windows: \`FigmaConsoleMonitor-Portable-${VERSION}.exe\`
           - Linux: \`FigmaConsoleMonitor-Portable-${VERSION}.AppImage\`
 
-          **Android (sideload):** \`FigmaConsoleMonitor-${ANDROID_VERSION}.apk\` (or \`FigmaConsoleMonitor-debug.apk\`).
+          **Android (sideload):** \`FigmaConsoleMonitor-${VERSION}.apk\` (also \`FigmaConsoleMonitor-debug.apk\`).
 
           **macOS:** portable zip on this Release when attached; **TestFlight / App Store Connect** is the intended team install path once Mac signing is configured (see \`MAC-TESTFLIGHT-STATUS.txt\`).
 
@@ -353,15 +366,14 @@ jobs:
           fi
 
           if gh release view "$TAG" >/dev/null 2>&1; then
-            echo "Release $TAG already exists; replacing packages."
-            gh release upload "$TAG" "${assets[@]}" --clobber
-            gh release edit "$TAG" --notes "$notes"
-          else
-            gh release create "$TAG" \
-              "${assets[@]}" \
-              --title "$VERSION" \
-              --notes "$notes"
+            echo "Release $TAG already exists — refusing to clobber. Bump package.json and re-run." >&2
+            exit 1
           fi
+
+          gh release create "$TAG" \
+            "${assets[@]}" \
+            --title "$VERSION" \
+            --notes "$notes"
 
           gh release list --limit 50 --json tagName,publishedAt \
             --jq 'sort_by(.publishedAt) | reverse | .[3:] | .[].tagName' \
@@ -369,3 +381,21 @@ jobs:
                 [ -z "$old" ] && continue
                 gh release delete "$old" --yes --cleanup-tag
               done
+
+      - name: Bump shared version for next ship
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git pull --ff-only origin main
+          node scripts/bump-shared-version.mjs --bump
+          next=$(node scripts/bump-shared-version.mjs --print)
+          git add package.json android/app/build.gradle.kts
+          if git diff --cached --quiet; then
+            echo "No version bump to commit"
+            exit 0
+          fi
+          git commit -m "chore: bump shared version to ${next} [skip ci]"
+          git push origin HEAD:main

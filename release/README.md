@@ -2,11 +2,21 @@
 
 **Builds happen on GitHub Actions only** (`.github/workflows/release.yml`). Do not pack platforms on a laptop as part of **Go!**.
 
+## Shared versioning
+
+Desktop and Android share one version (`package.json` + Android `versionName`).
+
+- Starts at **0.0.1**
+- Patch goes **0.0.1 → … → 0.0.9**, then minor **0.1.0**
+- Same through **0.9.9 → 1.0.0 → 1.0.1 → … → 1.9.9 → 2.0.0**, and so on
+- Each ship creates a **new** GitHub Release (`v0.0.1`, `v0.0.2`, …); CI then bumps the repo for the next ship (`[skip ci]`)
+- Only the **three newest** Releases are kept
+
 | Platform | Where it ships |
 |---|---|
-| **Windows** | GitHub Release — portable `FigmaConsoleMonitor-Portable-*.exe` |
+| **Windows** | GitHub Release — portable `FigmaConsoleMonitor-Portable-<version>.exe` |
 | **Linux** | GitHub Release — portable AppImage |
-| **Android** | GitHub Release — sideload APK |
+| **Android** | GitHub Release — sideload `FigmaConsoleMonitor-<version>.apk` |
 | **macOS** | App Store Connect / **TestFlight** when signing is ready; portable zip also on the Release |
 | **iOS** | App Store Connect / **TestFlight** when `ios/` exists |
 
