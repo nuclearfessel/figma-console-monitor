@@ -5,11 +5,6 @@ struct StatusView: View {
     var onScan: () -> Void
     @Environment(\.colorScheme) private var scheme
 
-    @State private var selectedLive: Set<String> = []
-    @State private var selectedUntracked: Set<String> = []
-    @State private var liveSelectAll = false
-    @State private var untrackedSelectAll = false
-
     var body: some View {
         ScrollView {
             VStack(spacing: 0) {
@@ -27,134 +22,120 @@ struct StatusView: View {
                 }
 
                 MonitorSection(title: "System Status (Check!)") {
-                    VStack(alignment: .leading, spacing: 10) {
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(client.systemStatus.impactTitle)
-                                .font(.system(size: 13, weight: .semibold))
-                                .foregroundStyle(Sds.text(scheme))
-                            Text(client.systemStatus.impactBody)
-                                .font(.system(size: 13))
-                                .foregroundStyle(Sds.text(scheme))
-                                .lineSpacing(4)
-                        }
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 10)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(impactBackground, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                .stroke(impactBorder, lineWidth: 1)
-                        )
-
-                        Text(client.systemStatus.summaryLine)
-                            .font(.system(size: 13))
-                            .foregroundStyle(Sds.text(scheme))
-                            .lineSpacing(4)
-
-                        chipFlow(client.systemStatus.lanes.map { ($0.text, $0.pass) })
-                        areaGrid(client.systemStatus.areas)
-
-                        if !client.systemStatus.driftsMeta.isEmpty {
-                            Text(client.systemStatus.driftsMeta)
-                                .font(.system(size: 12))
-                                .foregroundStyle(Sds.muted(scheme))
-                        }
-
-                        if !client.systemStatus.liveFixable.isEmpty {
-                            DriftActionSection(
-                                title: "Live drift (\(client.systemStatus.liveFixable.count))",
-                                hint: "Fix repairs contracts/stubs on the PC. Figma-only issues stay until fixed in Figma.",
-                                items: client.systemStatus.liveFixable,
-                                selected: $selectedLive,
-                                selectAll: $liveSelectAll,
-                                actionTitle: "Fix selected",
-                                enabled: client.systemStatus.canFixLiveDrifts,
-                                onAction: {
-                                    let items = client.systemStatus.liveFixable.filter { selectedLive.contains($0.id) }
-                                    Task { await client.fixLiveDrifts(items) }
-                                }
-                            )
-                        }
-
-                        if !client.systemStatus.untracked.isEmpty {
-                            DriftActionSection(
-                                title: "Untracked components (\(client.systemStatus.untracked.count))",
-                                hint: "In the Components file, but not in a contract. Clear hides them on this PC.",
-                                items: client.systemStatus.untracked,
-                                selected: $selectedUntracked,
-                                selectAll: $untrackedSelectAll,
-                                actionTitle: "Clear selected",
-                                enabled: client.systemStatus.canClearUntracked,
-                                onAction: {
-                                    let items = client.systemStatus.untracked.filter { selectedUntracked.contains($0.id) }
-                                    Task { await client.clearUntracked(items) }
-                                }
-                            )
-                        }
-
-                        ForEach(client.systemStatus.snapshotDrifts) { d in
-                            (Text(d.label).fontWeight(.semibold) + Text(" — \(d.detail)"))
-                                .font(.system(size: 12))
-                                .foregroundStyle(Sds.text(scheme))
-                        }
-                    }
+                    SystemStatusContent(client: client, onScan: onScan, showGetStartedInline: false)
                 }
 
                 SectionGap()
 
                 MonitorSection(title: "File you're in") {
-                    Text(client.snapshot.fileName)
-                        .font(.system(size: 16, weight: .semibold))
-                        .tracking(-0.32)
-                        .foregroundStyle(Sds.text(scheme))
-                    if !client.snapshot.fileMeta.isEmpty {
-                        Text(client.snapshot.fileMeta)
-                            .font(.system(size: 12))
-                            .foregroundStyle(Sds.muted(scheme))
-                            .lineSpacing(3)
-                    }
+                    ActiveFileContent(client: client)
                 }
 
                 SectionGap()
 
                 MonitorSection(title: "What's selected") {
-                    if client.snapshot.selection.isEmpty {
-                        Text("Nothing selected in Figma")
-                            .font(.system(size: 13))
-                            .italic()
-                            .foregroundStyle(Sds.muted(scheme))
-                    } else {
-                        VStack(spacing: 6) {
-                            ForEach(client.snapshot.selection) { node in
-                                HStack(alignment: .top) {
-                                    VStack(alignment: .leading, spacing: 2) {
-                                        Text(node.name)
-                                            .font(.system(size: 13, weight: .medium))
-                                            .foregroundStyle(Sds.text(scheme))
-                                        Text("\(node.type)\(node.dims)")
-                                            .font(.system(size: 12))
-                                            .foregroundStyle(Sds.muted(scheme))
-                                    }
-                                    Spacer(minLength: 8)
-                                    Text(node.id)
-                                        .font(.system(size: 11, design: .monospaced))
-                                        .foregroundStyle(Sds.blue500)
-                                }
-                                .padding(8)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .background(Sds.gray100(scheme), in: RoundedRectangle(cornerRadius: 6))
-                                .onTapGesture {
-                                    UIPasteboard.general.string = node.id
-                                    client.toast = "Copied node id"
-                                }
-                            }
-                        }
-                    }
+                    SelectionContent(client: client)
                 }
             }
             .padding(.bottom, 24)
         }
         .background(Sds.bg(scheme))
+    }
+}
+
+struct SystemStatusContent: View {
+    @ObservedObject var client: MonitorClient
+    var onScan: () -> Void
+    /// When true (wide pane), show get-started inside this body if disconnected.
+    var showGetStartedInline: Bool = true
+    @Environment(\.colorScheme) private var scheme
+
+    @State private var selectedLive: Set<String> = []
+    @State private var selectedUntracked: Set<String> = []
+    @State private var liveSelectAll = false
+    @State private var untrackedSelectAll = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            if showGetStartedInline, !client.liveConnected {
+                Text(client.statusDetail)
+                    .font(.system(size: 13))
+                    .foregroundStyle(Sds.muted(scheme))
+                    .lineSpacing(4)
+                Button("Scan QR from PC", action: onScan)
+                    .buttonStyle(PrimaryButtonStyle())
+            }
+
+            VStack(alignment: .leading, spacing: 4) {
+                Text(client.systemStatus.impactTitle)
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(Sds.text(scheme))
+                Text(client.systemStatus.impactBody)
+                    .font(.system(size: 13))
+                    .foregroundStyle(Sds.text(scheme))
+                    .lineSpacing(4)
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 10)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(impactBackground, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .stroke(impactBorder, lineWidth: 1)
+            )
+
+            Text(client.systemStatus.summaryLine)
+                .font(.system(size: 13))
+                .foregroundStyle(Sds.text(scheme))
+                .lineSpacing(4)
+
+            chipFlow(client.systemStatus.lanes.map { ($0.text, $0.pass) })
+            areaGrid(client.systemStatus.areas)
+
+            if !client.systemStatus.driftsMeta.isEmpty {
+                Text(client.systemStatus.driftsMeta)
+                    .font(.system(size: 12))
+                    .foregroundStyle(Sds.muted(scheme))
+            }
+
+            if !client.systemStatus.liveFixable.isEmpty {
+                DriftActionSection(
+                    title: "Live drift (\(client.systemStatus.liveFixable.count))",
+                    hint: "Fix repairs contracts/stubs on the PC. Figma-only issues stay until fixed in Figma.",
+                    items: client.systemStatus.liveFixable,
+                    selected: $selectedLive,
+                    selectAll: $liveSelectAll,
+                    actionTitle: "Fix selected",
+                    enabled: client.systemStatus.canFixLiveDrifts,
+                    onAction: {
+                        let items = client.systemStatus.liveFixable.filter { selectedLive.contains($0.id) }
+                        Task { await client.fixLiveDrifts(items) }
+                    }
+                )
+            }
+
+            if !client.systemStatus.untracked.isEmpty {
+                DriftActionSection(
+                    title: "Untracked components (\(client.systemStatus.untracked.count))",
+                    hint: "In the Components file, but not in a contract. Clear hides them on this PC.",
+                    items: client.systemStatus.untracked,
+                    selected: $selectedUntracked,
+                    selectAll: $untrackedSelectAll,
+                    actionTitle: "Clear selected",
+                    enabled: client.systemStatus.canClearUntracked,
+                    onAction: {
+                        let items = client.systemStatus.untracked.filter { selectedUntracked.contains($0.id) }
+                        Task { await client.clearUntracked(items) }
+                    }
+                )
+            }
+
+            ForEach(client.systemStatus.snapshotDrifts) { d in
+                (Text(d.label).fontWeight(.semibold) + Text(" — \(d.detail)"))
+                    .font(.system(size: 12))
+                    .foregroundStyle(Sds.text(scheme))
+            }
+        }
         .onChange(of: client.systemStatus.liveFixable.map(\.id).joined(separator: "|")) { _ in
             selectedLive = []
             liveSelectAll = false
@@ -175,8 +156,6 @@ struct StatusView: View {
     @ViewBuilder
     private func areaGrid(_ areas: [AreaChip]) -> some View {
         if !areas.isEmpty {
-            // Same card chrome as desktop `.area-grid li` / Android `bg_area_card`:
-            // surface fill, 1px line stroke, 8px radius, 8×10 pad, name 11/500 + count 16/600.
             let preferred = ["Foundations", "Components", "Forms", "Sections", "Guidelines"]
             let ordered = preferred.filter { id in areas.contains(where: { $0.id == id }) }
                 + areas.map(\.id).filter { !preferred.contains($0) }
@@ -223,6 +202,66 @@ struct StatusView: View {
         case "drift": return Color(hex: 0xF4776A)
         case "watch", "unchecked": return Color(hex: 0xE8B931)
         default: return Sds.gray300(scheme)
+        }
+    }
+}
+
+struct ActiveFileContent: View {
+    @ObservedObject var client: MonitorClient
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(client.snapshot.fileName)
+                .font(.system(size: 16, weight: .semibold))
+                .tracking(-0.32)
+                .foregroundStyle(Sds.text(scheme))
+            if !client.snapshot.fileMeta.isEmpty {
+                Text(client.snapshot.fileMeta)
+                    .font(.system(size: 12))
+                    .foregroundStyle(Sds.muted(scheme))
+                    .lineSpacing(3)
+            }
+        }
+    }
+}
+
+struct SelectionContent: View {
+    @ObservedObject var client: MonitorClient
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        if client.snapshot.selection.isEmpty {
+            Text("Nothing selected in Figma")
+                .font(.system(size: 13))
+                .italic()
+                .foregroundStyle(Sds.muted(scheme))
+        } else {
+            VStack(spacing: 6) {
+                ForEach(client.snapshot.selection) { node in
+                    HStack(alignment: .top) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(node.name)
+                                .font(.system(size: 13, weight: .medium))
+                                .foregroundStyle(Sds.text(scheme))
+                            Text("\(node.type)\(node.dims)")
+                                .font(.system(size: 12))
+                                .foregroundStyle(Sds.muted(scheme))
+                        }
+                        Spacer(minLength: 8)
+                        Text(node.id)
+                            .font(.system(size: 11, design: .monospaced))
+                            .foregroundStyle(Sds.blue500)
+                    }
+                    .padding(8)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Sds.gray100(scheme), in: RoundedRectangle(cornerRadius: 6))
+                    .onTapGesture {
+                        UIPasteboard.general.string = node.id
+                        client.toast = "Copied node id"
+                    }
+                }
+            }
         }
     }
 }

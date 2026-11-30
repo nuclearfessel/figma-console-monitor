@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// Storybook-style chrome tokens — same palette as Android `sds_*` / desktop CSS.
 enum Sds {
@@ -91,6 +92,19 @@ extension Color {
     }
 }
 
+enum MonitorLayout {
+    /// Same breakpoint as desktop `layout-wide` (≥960). iPad landscape clears it; phone does not.
+    static let wideMinWidth: CGFloat = 960
+
+    static var isPad: Bool {
+        UIDevice.current.userInterfaceIdiom == .pad
+    }
+
+    static func prefersWideDashboard(width: CGFloat) -> Bool {
+        isPad && width >= wideMinWidth
+    }
+}
+
 struct MonitorChrome: View {
     @Environment(\.colorScheme) private var scheme
     let title: String
@@ -99,6 +113,7 @@ struct MonitorChrome: View {
     let portLabel: String
     let versionLabel: String
     var onRefresh: (() -> Void)? = nil
+    var onSettings: (() -> Void)? = nil
 
     var body: some View {
         VStack(spacing: 0) {
@@ -111,19 +126,11 @@ struct MonitorChrome: View {
                     .foregroundStyle(Sds.text(scheme))
                     .lineLimit(1)
                 Spacer(minLength: 0)
+                if let onSettings {
+                    chromeIconButton(systemImage: "gearshape", action: onSettings)
+                }
                 if let onRefresh {
-                    Button(action: onRefresh) {
-                        Image(systemName: "arrow.clockwise")
-                            .font(.system(size: 13, weight: .semibold))
-                            .foregroundStyle(Sds.text(scheme))
-                            .frame(width: 28, height: 28)
-                            .background(Sds.gray100(scheme), in: RoundedRectangle(cornerRadius: 6))
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 6)
-                                    .stroke(Sds.gray300(scheme), lineWidth: 1)
-                            )
-                    }
-                    .buttonStyle(.plain)
+                    chromeIconButton(systemImage: "arrow.clockwise", action: onRefresh)
                 }
             }
             .padding(.horizontal, 16)
@@ -147,6 +154,21 @@ struct MonitorChrome: View {
         }
     }
 
+    private func chromeIconButton(systemImage: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: systemImage)
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(Sds.text(scheme))
+                .frame(width: 28, height: 28)
+                .background(Sds.gray100(scheme), in: RoundedRectangle(cornerRadius: 6))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 6)
+                        .stroke(Sds.gray300(scheme), lineWidth: 1)
+                )
+        }
+        .buttonStyle(.plain)
+    }
+
     private func statusPill(dot: DotState? = nil, text: String) -> some View {
         HStack(spacing: 6) {
             if let dot {
@@ -163,6 +185,35 @@ struct MonitorChrome: View {
         .padding(.vertical, 4)
         .background(Sds.chip(scheme), in: Capsule())
         .overlay(Capsule().stroke(Sds.btnBorder(scheme), lineWidth: 1))
+    }
+}
+
+/// Desktop `layout-wide` section: bordered surface card with sticky header + scroll body.
+struct MonitorPane<Content: View>: View {
+    @Environment(\.colorScheme) private var scheme
+    let title: String
+    var trailing: AnyView? = nil
+    @ViewBuilder var content: () -> Content
+
+    var body: some View {
+        VStack(spacing: 0) {
+            SectionHeader(title: title, trailing: trailing)
+            ScrollView {
+                content()
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 16)
+                    .padding(.top, 10)
+                    .padding(.bottom, 14)
+            }
+            .background(Sds.surface(scheme))
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .background(Sds.surface(scheme))
+        .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                .stroke(Sds.line(scheme), lineWidth: 1)
+        )
     }
 }
 

@@ -9,30 +9,43 @@ struct ActivityView: View {
             VStack(spacing: 0) {
                 MonitorSection(
                     title: "Recent edits",
-                    trailing: client.snapshot.changes.isEmpty
-                        ? nil
-                        : AnyView(
-                            Button("Clear") { client.clearActivity() }
-                                .buttonStyle(ClearHeaderButtonStyle())
-                        )
+                    trailing: clearTrailing
                 ) {
-                    if client.snapshot.changes.isEmpty {
-                        Text("No edits recorded yet")
-                            .font(.system(size: 13))
-                            .italic()
-                            .foregroundStyle(Sds.muted(scheme))
-                    } else {
-                        VStack(spacing: 8) {
-                            ForEach(client.snapshot.changes) { item in
-                                LogCard(item: item, accent: Sds.muted(scheme))
-                            }
-                        }
-                    }
+                    RecentEditsContent(client: client)
                 }
             }
             .padding(.bottom, 24)
         }
         .background(Sds.bg(scheme))
+    }
+
+    private var clearTrailing: AnyView? {
+        client.snapshot.changes.isEmpty
+            ? nil
+            : AnyView(
+                Button("Clear") { client.clearActivity() }
+                    .buttonStyle(ClearHeaderButtonStyle())
+            )
+    }
+}
+
+struct RecentEditsContent: View {
+    @ObservedObject var client: MonitorClient
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        if client.snapshot.changes.isEmpty {
+            Text("No edits recorded yet")
+                .font(.system(size: 13))
+                .italic()
+                .foregroundStyle(Sds.muted(scheme))
+        } else {
+            VStack(spacing: 8) {
+                ForEach(client.snapshot.changes) { item in
+                    LogCard(item: item, accent: Sds.muted(scheme))
+                }
+            }
+        }
     }
 }
 

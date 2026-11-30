@@ -6,6 +6,7 @@ struct ContentView: View {
     @Environment(\.colorScheme) private var scheme
     @State private var tab: Tab = .status
     @State private var showScanner = false
+    @State private var showWideSettings = false
 
     enum Tab: Hashable {
         case status, activity, messages, settings
@@ -21,16 +22,89 @@ struct ContentView: View {
     }
 
     var body: some View {
-        VStack(spacing: 0) {
-            MonitorChrome(
-                title: "Figma Console Monitor",
-                bridgeLabel: client.statusTitle,
-                bridgeDot: client.dot,
-                portLabel: chromePortLabel,
-                versionLabel: chromeVersionLabel,
-                onRefresh: { client.startIfPaired() }
-            )
+        GeometryReader { geo in
+            let wide = MonitorLayout.prefersWideDashboard(width: geo.size.width)
 
+            VStack(spacing: 0) {
+                MonitorChrome(
+                    title: "Figma Console Monitor",
+                    bridgeLabel: client.statusTitle,
+                    bridgeDot: client.dot,
+                    portLabel: chromePortLabel,
+                    versionLabel: chromeVersionLabel,
+                    onRefresh: { client.startIfPaired() },
+                    onSettings: wide ? { showWideSettings = true } : nil
+                )
+
+                if wide {
+                    WideDashboardView(client: client, onScan: { showScanner = true })
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                } else {
+                    phoneBody
+                }
+            }
+            .frame(width: geo.size.width, height: geo.size.height)
+            .overlay(alignment: .bottom) {
+                toastOverlay(wide: wide)
+            }
+        }
+        .background(Sds.bg(scheme).ignoresSafeArea())
+        .fullScreenCover(isPresented: $showScanner) {
+            QRScannerView(
+                onCode: { raw in
+                    showScanner = false
+                    if let pairing = Pairing.parse(raw) {
+                        prefs.savePairing(host: pairing.host, port: pairing.port, token: pairing.token)
+                        client.restart()
+                        tab = .status
+                        client.toast = "Linked to \(pairing.host). Watching now."
+                    } else {
+                        client.toast = "That QR code is not a Figma Console Monitor link"
+                    }
+                },
+                onCancel: { showScanner = false }
+            )
+            .ignoresSafeArea()
+        }
+        .sheet(isPresented: $showWideSettings) {
+            NavigationStack {
+                SettingsView(
+                    prefs: prefs,
+                    client: client,
+                    onScan: {
+                        showWideSettings = false
+                        showScanner = true
+                    },
+                    onSave: {
+                        client.restart()
+                        showWideSettings = false
+                        client.toast = "Linked to \(prefs.host). Watching now."
+                    },
+                    onStop: { client.stop() }
+                )
+                .navigationTitle("Settings")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("Close") { showWideSettings = false }
+                    }
+                }
+            }
+        }
+        .preferredColorScheme(colorScheme)
+        .onAppear { client.startIfPaired() }
+        .onOpenURL { url in
+            if let pairing = Pairing.parse(url.absoluteString) {
+                prefs.savePairing(host: pairing.host, port: pairing.port, token: pairing.token)
+                client.restart()
+                tab = .status
+                client.toast = "Linked to \(pairing.host). Watching now."
+            }
+        }
+    }
+
+    private var phoneBody: some View {
+        VStack(spacing: 0) {
             Group {
                 switch tab {
                 case .status:
@@ -57,50 +131,24 @@ struct ContentView: View {
 
             MonitorBottomNav(selection: $tab, items: navItems)
         }
-        .background(Sds.bg(scheme).ignoresSafeArea())
-        .fullScreenCover(isPresented: $showScanner) {
-            QRScannerView(
-                onCode: { raw in
-                    showScanner = false
-                    if let pairing = Pairing.parse(raw) {
-                        prefs.savePairing(host: pairing.host, port: pairing.port, token: pairing.token)
-                        client.restart()
-                        tab = .status
-                        client.toast = "Linked to \(pairing.host). Watching now."
-                    } else {
-                        client.toast = "That QR code is not a Figma Console Monitor link"
+    }
+
+    @ViewBuilder
+    private func toastOverlay(wide: Bool) -> some View {
+        if let toast = client.toast {
+            Text(toast)
+                .font(.system(size: 13, weight: .medium))
+                .foregroundStyle(Sds.onPrimary(scheme))
+                .padding(.horizontal, 14)
+                .padding(.vertical, 10)
+                .background(Sds.primary(scheme), in: Capsule())
+                .padding(.bottom, wide ? 24 : 72)
+                .transition(.move(edge: .bottom).combined(with: .opacity))
+                .onAppear {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 2.2) {
+                        if client.toast == toast { client.toast = nil }
                     }
-                },
-                onCancel: { showScanner = false }
-            )
-            .ignoresSafeArea()
-        }
-        .overlay(alignment: .bottom) {
-            if let toast = client.toast {
-                Text(toast)
-                    .font(.system(size: 13, weight: .medium))
-                    .foregroundStyle(Sds.onPrimary(scheme))
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 10)
-                    .background(Sds.primary(scheme), in: Capsule())
-                    .padding(.bottom, 72)
-                    .transition(.move(edge: .bottom).combined(with: .opacity))
-                    .onAppear {
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 2.2) {
-                            if client.toast == toast { client.toast = nil }
-                        }
-                    }
-            }
-        }
-        .preferredColorScheme(colorScheme)
-        .onAppear { client.startIfPaired() }
-        .onOpenURL { url in
-            if let pairing = Pairing.parse(url.absoluteString) {
-                prefs.savePairing(host: pairing.host, port: pairing.port, token: pairing.token)
-                client.restart()
-                tab = .status
-                client.toast = "Linked to \(pairing.host). Watching now."
-            }
+                }
         }
     }
 
