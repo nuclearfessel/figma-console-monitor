@@ -1,0 +1,13 @@
+---
+description: Figma components/variants prefixed with _ or . are unpublished and must never be treated as tracked drifts
+alwaysApply: true
+---
+
+# Figma unpublished name prefix
+
+In Figma, any **component** or **variant** whose name starts with `_` or `.` is **never published**. It stays intentionally untracked.
+
+- Do **not** flag these as live drifts (`untracked-component`, missing Storybook/docs, variant-not-in-contract, etc.).
+- Do **not** require contracts, code, or Storybook coverage for them.
+- The desktop/Android monitor live audit must skip them whenever Desktop Bridge inventories are present.
+- Same convention applies when agents create, rename, or audit Figma components in this project.

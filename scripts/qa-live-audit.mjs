@@ -207,6 +207,42 @@ const untracked = cAudit.liveDrifts.filter((d) => d.ruleId === 'untracked-compon
 if (!untracked.length) bad('untracked-component not detected');
 else ok('untracked-component still works');
 
+// `_` / `.` prefixed components are unpublished — never drift as untracked
+const { isUnpublishedFigmaName } = require('../lib/live-audit.js');
+if (!isUnpublishedFigmaName('_Hidden') || !isUnpublishedFigmaName('.Internal')) {
+  bad('isUnpublishedFigmaName should match _ and . prefixes');
+} else ok('isUnpublishedFigmaName helper');
+if (isUnpublishedFigmaName('Button') || isUnpublishedFigmaName('')) {
+  bad('isUnpublishedFigmaName false positives');
+} else ok('isUnpublishedFigmaName ignores normal names');
+
+const prefixSnap = {
+  activeFile: { fileKey: pack.componentsFileKey, fileName: 'Components' },
+  componentsInventory: {
+    fileKey: pack.componentsFileKey,
+    source: 'bridge-full',
+    coverage: 'all-pages',
+    sets: [
+      { id: 'u1', name: '_PrivateSet', variants: [], propDefs: {} },
+      { id: 'u2', name: '.DotSet', variants: [], propDefs: {} },
+      { id: 'u3', name: 'BrandNewThing', variants: [], propDefs: {} },
+    ],
+    components: [
+      { id: 'u4', name: '_WIP' },
+      { id: 'u5', name: '.Draft' },
+    ],
+  },
+};
+const prefixAudit = auditLive({ pack, snapshot: prefixSnap });
+const prefixUntracked = prefixAudit.liveDrifts.filter((d) => d.ruleId === 'untracked-component');
+const prefixedLeak = prefixUntracked.filter((d) => isUnpublishedFigmaName(d.name));
+if (prefixedLeak.length) {
+  bad(`unpublished prefixes leaked as untracked: ${prefixedLeak.map((d) => d.name).join(', ')}`);
+} else ok('unpublished _/. prefixes never untracked-drift');
+if (!prefixUntracked.some((d) => d.name === 'BrandNewThing')) {
+  bad('normal untracked component still required');
+} else ok('normal untracked still flagged beside unpublished');
+
 // Empty full inventory must NOT mark all nodes missing
 const emptyInv = {
   activeFile: { fileKey: pack.componentsFileKey },
