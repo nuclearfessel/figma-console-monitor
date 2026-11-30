@@ -123,6 +123,7 @@ const methodsBlock = `
             connectedAt: active.connectedAt,
           }
         : null,
+      targetLocked: this._targetLocked === true,
       connectedFiles,
       selection: selection
         ? {
@@ -523,6 +524,53 @@ const routesBlock = `
       });
       return;
     }
+
+    // Desktop monitor: follow OS-focused Figma window (no selection required)
+    if (pathname === '/monitor/active' && req.method === 'POST') {
+      let raw = '';
+      req.on('data', (chunk) => { raw += chunk; });
+      req.on('end', () => {
+        try {
+          const data = raw ? JSON.parse(raw) : {};
+          const fileKey = typeof data.fileKey === 'string' ? data.fileKey : '';
+          if (!fileKey) {
+            res.writeHead(400, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ ok: false, error: 'fileKey required' }));
+            return;
+          }
+          if (this._targetLocked || this._heldPin) {
+            res.writeHead(200, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({
+              ok: false,
+              skipped: true,
+              reason: 'target-locked',
+              activeFileKey: this._activeFileKey,
+            }));
+            return;
+          }
+          const client = this.clients.get(fileKey);
+          if (!client || client.ws.readyState !== WebSocket.OPEN) {
+            res.writeHead(404, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ ok: false, error: 'file not connected' }));
+            return;
+          }
+          if (this._activeFileKey !== fileKey) {
+            this._activeFileKey = fileKey;
+            this.scheduleMonitorNotify();
+          }
+          res.writeHead(200, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({
+            ok: true,
+            activeFileKey: this._activeFileKey,
+            reason: data.reason || null,
+          }));
+        } catch (error) {
+          res.writeHead(400, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ ok: false, error: String(error) }));
+        }
+      });
+      return;
+    }
     // <<<END_FIGMA_CONSOLE_MONITOR_ROUTES>>>
 `;
 
@@ -740,7 +788,12 @@ if (fs.existsSync(bridgeUi)) {
     /\n\s*\/\/ <<<FIGMA_CONSOLE_MONITOR_FILE_ACTIVITY_UI>>>[\s\S]*?\/\/ <<<END_FIGMA_CONSOLE_MONITOR_FILE_ACTIVITY_UI>>>\n/g,
     '\n'
   );
-  if (!ui.includes('FIGMA_CONSOLE_MONITOR_FILE_ACTIVITY_UI')) {
+  // Prior applies could leave duplicate switch cases — collapse to none first.
+  ui = ui.replace(
+    /\n\s*case 'FILE_ACTIVITY':\n\s*if \(window\.__wsForwardFileActivity\) window\.__wsForwardFileActivity\(msg\.data\);\n\s*break;/g,
+    ''
+  );
+  if (!ui.includes('__wsForwardFileActivity')) {
     ui = ui.replace(
       /window\.__wsForwardPageChange = function\(data\) \{\n        if \(wsConnected\) \{\n          broadcastToAll\(\{ type: 'PAGE_CHANGE', data: data \}\);\n        \}\n      \};/,
       (m) =>
@@ -752,6 +805,8 @@ if (fs.existsSync(bridgeUi)) {
         `      };\n` +
         `      // <<<END_FIGMA_CONSOLE_MONITOR_FILE_ACTIVITY_UI>>>`
     );
+  }
+  if (!ui.includes("case 'FILE_ACTIVITY':")) {
     ui = ui.replace(
       /\/\/ Page change events \(for page tracking via WebSocket\)\n        case 'PAGE_CHANGE':\n          if \(window\.__wsForwardPageChange\) window\.__wsForwardPageChange\(msg\.data\);\n          break;/,
       (m) =>
@@ -759,34 +814,34 @@ if (fs.existsSync(bridgeUi)) {
         `          if (window.__wsForwardFileActivity) window.__wsForwardFileActivity(msg.data);\n` +
         `          break;`
     );
-    // When the plugin panel / host window becomes active, ask code.js to report.
-    if (!ui.includes('FCM_REPORT_FOCUS')) {
-      ui = ui.replace(
-        /<\/script>\s*<\/body>/,
-        `  // <<<FIGMA_CONSOLE_MONITOR_FILE_ACTIVITY_UI>>>\n` +
-          `  (function() {\n` +
-          `    var last = false;\n` +
-          `    function tick() {\n` +
-          `      var on = false;\n` +
-          `      try { on = !document.hidden && document.hasFocus(); } catch (e) { on = !document.hidden; }\n` +
-          `      if (on && !last) {\n` +
-          `        try {\n` +
-          `          parent.postMessage({ pluginMessage: { type: 'FCM_REPORT_FOCUS', reason: 'ui-focus' } }, '*');\n` +
-          `        } catch (e) {}\n` +
-          `      }\n` +
-          `      last = on;\n` +
-          `    }\n` +
-          `    document.addEventListener('visibilitychange', tick);\n` +
-          `    window.addEventListener('focus', tick);\n` +
-          `    setInterval(tick, 800);\n` +
-          `  })();\n` +
-          `  // <<<END_FIGMA_CONSOLE_MONITOR_FILE_ACTIVITY_UI>>>\n` +
-          `  </script>\n</body>`
-      );
-    }
-    fs.writeFileSync(bridgeUi, ui);
-    console.log(`Patched: ${bridgeUi}`);
   }
+  // Plugin-iframe focus is a weak secondary signal; OS foreground (monitor) is primary.
+  if (!ui.includes('FCM_REPORT_FOCUS')) {
+    ui = ui.replace(
+      /<\/script>\s*<\/body>/,
+      `  // <<<FIGMA_CONSOLE_MONITOR_FILE_ACTIVITY_UI>>>\n` +
+        `  (function() {\n` +
+        `    var last = false;\n` +
+        `    function tick() {\n` +
+        `      var on = false;\n` +
+        `      try { on = !document.hidden && document.hasFocus(); } catch (e) { on = !document.hidden; }\n` +
+        `      if (on && !last) {\n` +
+        `        try {\n` +
+        `          parent.postMessage({ pluginMessage: { type: 'FCM_REPORT_FOCUS', reason: 'ui-focus' } }, '*');\n` +
+        `        } catch (e) {}\n` +
+        `      }\n` +
+        `      last = on;\n` +
+        `    }\n` +
+        `    document.addEventListener('visibilitychange', tick);\n` +
+        `    window.addEventListener('focus', tick);\n` +
+        `    setInterval(tick, 800);\n` +
+        `  })();\n` +
+        `  // <<<END_FIGMA_CONSOLE_MONITOR_FILE_ACTIVITY_UI>>>\n` +
+        `  </script>\n</body>`
+    );
+  }
+  fs.writeFileSync(bridgeUi, ui);
+  console.log(`Patched: ${bridgeUi}`);
 } else {
   console.warn(`Warn: Desktop Bridge ui.html missing at ${bridgeUi}`);
 }

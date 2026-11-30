@@ -14,6 +14,10 @@ const {
   clearDismissed,
 } = require('./lib/dismissed-untracked');
 const { fixLiveDrifts } = require('./lib/fix-live-drifts');
+const {
+  matchConnectedFile,
+  startForegroundWatcher,
+} = require('./lib/figma-foreground');
 
 const PORT_START = 9223;
 const PORT_END = 9232;
@@ -29,6 +33,10 @@ let relay = null;
 let relayEnabled = true;
 let relayPort = DEFAULT_RELAY_PORT;
 let relayToken = null;
+/** @type {{ connectedFiles?: any[], activeFile?: any, targetLocked?: boolean } | null} */
+let lastMonitorSnapshot = null;
+let lastFollowedFileKey = null;
+let foregroundWatcher = null;
 
 function settingsPath() {
   return path.join(app.getPath('userData'), 'relay-settings.json');
@@ -105,6 +113,84 @@ function fetchJson(url, timeoutMs = 1200) {
     req.on('timeout', () => { req.destroy(); reject(new Error('timeout')); });
     req.on('error', reject);
   });
+}
+
+function postJson(url, payload, timeoutMs = 1500) {
+  return new Promise((resolve, reject) => {
+    const body = JSON.stringify(payload || {});
+    const u = new URL(url);
+    const req = http.request(
+      {
+        hostname: u.hostname === '[::1]' ? '::1' : u.hostname,
+        port: u.port,
+        path: u.pathname + u.search,
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Content-Length': Buffer.byteLength(body),
+        },
+        timeout: timeoutMs,
+      },
+      (res) => {
+        let data = '';
+        res.on('data', (c) => { data += c; });
+        res.on('end', () => {
+          try {
+            resolve({
+              status: res.statusCode,
+              body: data ? JSON.parse(data) : null,
+            });
+          } catch (err) {
+            reject(err);
+          }
+        });
+      }
+    );
+    req.on('timeout', () => { req.destroy(); reject(new Error('timeout')); });
+    req.on('error', reject);
+    req.write(body);
+    req.end();
+  });
+}
+
+/**
+ * When the designer switches Figma file windows, Bridge does not fire
+ * selection/viewport — follow the OS foreground window title instead.
+ */
+async function followForegroundFigmaFile(title) {
+  if (!current?.port || !current?.host) return;
+  const snap = lastMonitorSnapshot;
+  if (!snap || snap.targetLocked) return;
+  const files = snap.connectedFiles || [];
+  if (files.length < 2) return;
+
+  const match = matchConnectedFile(title, files);
+  if (!match?.fileKey) return;
+  if (match.fileKey === lastFollowedFileKey) return;
+  if (snap.activeFile?.fileKey === match.fileKey) {
+    lastFollowedFileKey = match.fileKey;
+    return;
+  }
+
+  try {
+    const { status, body } = await postJson(
+      `${baseUrl(current.host, current.port)}/monitor/active`,
+      { fileKey: match.fileKey, reason: 'os-foreground' }
+    );
+    if (status === 200 && body?.ok) {
+      lastFollowedFileKey = match.fileKey;
+      lastMonitorSnapshot = {
+        ...snap,
+        activeFile: {
+          ...(snap.activeFile || {}),
+          fileKey: match.fileKey,
+          fileName: match.fileName,
+        },
+      };
+    }
+  } catch {
+    // MCP may be restarting
+  }
 }
 
 async function discoverEndpoint() {
@@ -296,6 +382,10 @@ async function refreshDiscovery() {
     try {
       const mon = await fetchJson(`${baseUrl(current.host, current.port)}/monitor`);
       if (mon.status === 200 && mon.body) {
+        lastMonitorSnapshot = mon.body;
+        if (mon.body.activeFile?.fileKey) {
+          lastFollowedFileKey = mon.body.activeFile.fileKey;
+        }
         setTrayState(mon.body.bridgeConnected ? 'green' : 'yellow');
       } else setTrayState('yellow');
     } catch {
@@ -573,11 +663,20 @@ app.whenReady().then(async () => {
   await refreshDiscovery();
   panel.show();
   discoveryTimer = setInterval(refreshDiscovery, 5000);
+  if (!foregroundWatcher) {
+    foregroundWatcher = startForegroundWatcher((title) => {
+      followForegroundFigmaFile(title);
+    });
+  }
 });
 
 app.on('before-quit', async () => {
   app.isQuitting = true;
   if (discoveryTimer) clearInterval(discoveryTimer);
+  if (foregroundWatcher) {
+    try { foregroundWatcher.stop(); } catch {}
+    foregroundWatcher = null;
+  }
   if (relay) {
     try { await relay.stop(); } catch {}
   }

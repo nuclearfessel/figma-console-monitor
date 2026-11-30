@@ -300,10 +300,37 @@ for (const needle of [
   'FIGMA_CONSOLE_MONITOR_FILE_ACTIVITY',
   'FIGMA_CONSOLE_MONITOR_ACTIVE_ON_DOC',
   '__fcmReportFileActivity',
+  '/monitor/active',
+  'targetLocked: this._targetLocked',
 ]) {
   if (!patch.includes(needle)) bad(`apply-monitor-api missing ${needle}`);
   else ok(`patch contains ${needle}`);
 }
+
+const fg = fs.readFileSync(path.join(ROOT, 'lib', 'figma-foreground.js'), 'utf8');
+for (const needle of ['matchConnectedFile', 'startForegroundWatcher', 'GetForegroundWindow']) {
+  if (!fg.includes(needle)) bad(`figma-foreground missing ${needle}`);
+  else ok(`figma-foreground contains ${needle}`);
+}
+const mainSrc = fs.readFileSync(path.join(ROOT, 'main.js'), 'utf8');
+for (const needle of ['followForegroundFigmaFile', 'os-foreground', '/monitor/active']) {
+  if (!mainSrc.includes(needle)) bad(`main.js missing ${needle}`);
+  else ok(`main.js contains ${needle}`);
+}
+
+const { matchConnectedFile } = require('../lib/figma-foreground.js');
+const fgFiles = [
+  { fileKey: 'comp', fileName: 'Simple DS - Components' },
+  { fileKey: 'found', fileName: 'Simple DS - Foundations' },
+];
+const hitComp = matchConnectedFile('Simple DS - Components – Figma', fgFiles);
+if (hitComp?.fileKey !== 'comp') bad(`matchConnectedFile Components got ${hitComp?.fileKey}`);
+else ok('matchConnectedFile picks Components from Figma window title');
+const hitFound = matchConnectedFile('Simple DS - Foundations - Figma', fgFiles);
+if (hitFound?.fileKey !== 'found') bad(`matchConnectedFile Foundations got ${hitFound?.fileKey}`);
+else ok('matchConnectedFile picks Foundations from Figma window title');
+if (matchConnectedFile('Chrome - Google', fgFiles)) bad('matchConnectedFile matched non-Figma title');
+else ok('matchConnectedFile ignores non-Figma titles');
 
 // dismissed-untracked store helpers
 const dismissedMod = require('../lib/dismissed-untracked.js');
