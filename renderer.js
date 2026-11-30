@@ -258,13 +258,12 @@
       })
       .join('');
     const allLive = status.liveDrifts || [];
-    const untrackedItems = allLive
-      .filter((d) => d.ruleId === 'untracked-component')
-      .slice(0, 20);
-    const otherLive = allLive
-      .filter((d) => d.ruleId !== 'untracked-component')
-      .slice(0, 12);
+    // Keep full lists for Select all / Clear / Fix — do not silently drop rows.
+    const untrackedItems = allLive.filter((d) => d.ruleId === 'untracked-component');
+    const otherLive = allLive.filter((d) => d.ruleId !== 'untracked-component');
     const liveItems = [...otherLive, ...untrackedItems];
+    systemStatusEl._untrackedDrifts = untrackedItems;
+    systemStatusEl._liveDrifts = otherLive;
     const otherLiveHtml = otherLive
       .map((d, i) => {
         const legs = (d.legs || [])
@@ -311,8 +310,8 @@
       })
       .join('');
     const untrackedBlock = untrackedHtml
-      ? `<div class="status-section">` +
-          `<div class="section-title">Untracked components</div>` +
+      ? `<div class="status-section" data-section="untracked">` +
+          `<div class="section-title">Untracked components${untrackedItems.length ? ` (${untrackedItems.length})` : ''}</div>` +
           `<div class="section-hint">In the Components file, but not in a contract. Clear hides them on this machine.</div>` +
           `<div class="row untracked-actions">` +
             `<label class="toggle"><input type="checkbox" id="untracked-select-all"> Select all</label>` +
@@ -322,8 +321,8 @@
         `</div>`
       : '';
     const otherBlock = otherLiveHtml
-      ? `<div class="status-section">` +
-          `<div class="section-title">Live drift</div>` +
+      ? `<div class="status-section" data-section="live">` +
+          `<div class="section-title">Live drift${otherLive.length ? ` (${otherLive.length})` : ''}</div>` +
           `<div class="section-hint">Libraries · design · code · Storybook · docs — Fix repairs contracts/stubs in the DS repo. Figma-only issues stay until fixed in Figma.</div>` +
           `<div class="row untracked-actions">` +
             `<label class="toggle"><input type="checkbox" id="live-select-all"> Select all</label>` +
@@ -374,41 +373,80 @@
         renderSystemStatus(next);
       }
     });
-    const selectAllUntracked = document.getElementById('untracked-select-all');
-    selectAllUntracked?.addEventListener('change', () => {
-      systemStatusEl.querySelectorAll('input.untracked-check').forEach((el) => {
-        el.checked = selectAllUntracked.checked;
+    function wireSelectAll(masterEl, itemSelector) {
+      if (!masterEl) return;
+      const syncMaster = () => {
+        const items = [...systemStatusEl.querySelectorAll(itemSelector)];
+        const checked = items.filter((el) => el.checked).length;
+        masterEl.indeterminate = checked > 0 && checked < items.length;
+        masterEl.checked = items.length > 0 && checked === items.length;
+      };
+      masterEl.addEventListener('change', () => {
+        masterEl.indeterminate = false;
+        const on = masterEl.checked;
+        systemStatusEl.querySelectorAll(itemSelector).forEach((el) => {
+          el.checked = on;
+        });
       });
-    });
+      systemStatusEl.querySelectorAll(itemSelector).forEach((el) => {
+        el.addEventListener('change', syncMaster);
+      });
+    }
+    wireSelectAll(document.getElementById('untracked-select-all'), 'input.untracked-check');
+    wireSelectAll(document.getElementById('live-select-all'), 'input.live-check');
+
     document.getElementById('btn-clear-untracked')?.addEventListener('click', async () => {
-      const selected = [...systemStatusEl.querySelectorAll('input.untracked-check:checked')].map((el) => ({
+      const master = document.getElementById('untracked-select-all');
+      const fromDom = [...systemStatusEl.querySelectorAll('input.untracked-check:checked')].map((el) => ({
         fileKey: el.getAttribute('data-file-key') || null,
         nodeId: el.getAttribute('data-node-id') || null,
         name: el.getAttribute('data-name') || null,
       }));
-      if (!selected.length) return;
-      await window.monitorApi.dismissUntracked(selected);
+      // If Select all is fully on, clear the full untracked list (not just a prior slice).
+      const selected =
+        master?.checked && !master.indeterminate && Array.isArray(systemStatusEl._untrackedDrifts)
+          ? systemStatusEl._untrackedDrifts.map((d) => ({
+              fileKey: d.fileKey || null,
+              nodeId: d.nodeId || null,
+              name: d.name || null,
+            }))
+          : fromDom;
+      if (!selected.length) {
+        showToast('Select untracked items to clear');
+        return;
+      }
+      const result = await window.monitorApi.dismissUntracked(selected);
       await refreshSystemStatus(lastSnapshot);
-      showToast(`Cleared ${selected.length} untracked`);
+      showToast(`Cleared ${selected.length} untracked`, 2200);
+      if (!result?.ok && result?.count == null) {
+        showToast('Clear failed — see main process', 2200);
+      }
     });
-    const selectAllLive = document.getElementById('live-select-all');
-    selectAllLive?.addEventListener('change', () => {
-      systemStatusEl.querySelectorAll('input.live-check').forEach((el) => {
-        el.checked = selectAllLive.checked;
-      });
-    });
+
     document.getElementById('btn-fix-live')?.addEventListener('click', async () => {
-      const selected = [...systemStatusEl.querySelectorAll('input.live-check:checked')].map((el) => ({
+      const master = document.getElementById('live-select-all');
+      const fromDom = [...systemStatusEl.querySelectorAll('input.live-check:checked')].map((el) => ({
         ruleId: el.getAttribute('data-rule-id') || null,
         fileKey: el.getAttribute('data-file-key') || null,
         nodeId: el.getAttribute('data-node-id') || null,
         name: el.getAttribute('data-name') || null,
         area: el.getAttribute('data-area') || null,
       }));
+      const selected =
+        master?.checked && !master.indeterminate && Array.isArray(systemStatusEl._liveDrifts)
+          ? systemStatusEl._liveDrifts.map((d) => ({
+              ruleId: d.ruleId || null,
+              fileKey: d.fileKey || null,
+              nodeId: d.nodeId || null,
+              name: d.name || null,
+              area: d.area || null,
+            }))
+          : fromDom;
       if (!selected.length) {
         showToast('Select live drifts to fix');
         return;
       }
+      showToast(`Fixing ${selected.length}…`, 1200);
       const result = await window.monitorApi.fixLiveDrifts({
         drifts: selected,
         snapshot: lastSnapshot || null,
@@ -417,12 +455,16 @@
       else await refreshSystemStatus(lastSnapshot);
       const n = result?.repaired?.length || 0;
       const m = result?.failed?.length || 0;
+      if (!result) {
+        showToast('Fix failed — no response from app', 3200);
+        return;
+      }
       if (m) {
         const why = (result.failed || [])
           .slice(0, 2)
           .map((f) => `${f.name || '—'}: ${f.reason || 'failed'}`)
           .join(' · ');
-        showToast(`Repaired ${n} · could not repair ${m}${why ? ` — ${why}` : ''}`, 3200);
+        showToast(`Repaired ${n} · could not repair ${m}${why ? ` — ${why}` : ''}`, 4200);
       } else {
         showToast(`Repaired ${n}`, 2200);
       }

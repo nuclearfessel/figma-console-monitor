@@ -315,8 +315,76 @@ try {
   const loaded = dismissedMod.loadDismissedSet(tmpDismiss);
   if (!loaded.has('fk::1:2')) bad('loadDismissedSet missing key');
   else ok('loadDismissedSet reads persisted keys');
+  dismissedMod.dismissUntracked(tmpDismiss, [{ nodeId: '9:9', name: 'Solo' }]);
+  const loaded2 = dismissedMod.loadDismissedSet(tmpDismiss);
+  if (!loaded2.has('node::9:9') && !loaded2.has('name:Solo')) {
+    bad('dismiss without fileKey should still store node/name keys');
+  } else ok('dismiss without fileKey stores fallback keys');
 } finally {
   try { fs.unlinkSync(tmpDismiss); } catch {}
+}
+
+// Wrong-file componentsInventory must not drive Components node-missing
+{
+  const { pickComponentsInventory } = require('../lib/live-audit.js');
+  const foundationsKey = pack.foundationsFileKey;
+  const componentsKey = pack.componentsFileKey;
+  const wrongSnap = {
+    activeFile: { fileKey: componentsKey, fileName: 'Components' },
+    componentsInventory: {
+      fileKey: foundationsKey,
+      source: 'bridge-full',
+      sets: [{ id: 'icon:1', name: 'Zap', page: 'Icons', variants: [], propDefs: {} }],
+      components: [],
+    },
+    componentInventories: {
+      [foundationsKey]: {
+        fileKey: foundationsKey,
+        sets: [{ id: 'icon:1', name: 'Zap', page: 'Icons', variants: [], propDefs: {} }],
+        components: [],
+      },
+    },
+  };
+  const prof = profileFromPack(pack);
+  const picked = pickComponentsInventory(wrongSnap, prof);
+  if (picked && picked.fileKey === foundationsKey) {
+    bad('pickComponentsInventory accepted Foundations inventory for Components audit');
+  } else ok('pickComponentsInventory rejects wrong-file inventory');
+
+  const rightSnap = {
+    ...wrongSnap,
+    componentInventories: {
+      ...wrongSnap.componentInventories,
+      [componentsKey]: {
+        fileKey: componentsKey,
+        sets: [{ id: 'acc:1', name: 'Accordion', page: 'Components', variants: [], propDefs: {} }],
+        components: [],
+      },
+    },
+  };
+  const pickedRight = pickComponentsInventory(rightSnap, prof);
+  if (pickedRight?.fileKey !== componentsKey || pickedRight?.sets?.[0]?.name !== 'Accordion') {
+    bad('pickComponentsInventory should prefer Components map entry');
+  } else ok('pickComponentsInventory prefers Components file map');
+
+  const wrongAudit = auditLive({ pack, snapshot: wrongSnap });
+  const falseMissing = wrongAudit.liveDrifts.filter((d) => d.ruleId === 'node-missing-in-file');
+  if (falseMissing.length) {
+    bad(`wrong-file inventory caused ${falseMissing.length} node-missing false positives`);
+  } else ok('wrong-file inventory does not false-positive node-missing');
+
+  // Real monitor snap: must pick Components map even if active tab is Foundations
+  try {
+    const real = JSON.parse(fs.readFileSync(path.join(ROOT, '.tmp-monitor-snap.json'), 'utf8'));
+    if (real?.componentInventories?.[componentsKey]) {
+      const realPick = pickComponentsInventory(real, prof);
+      if (realPick?.fileKey !== componentsKey) {
+        bad(`real snap pick got ${realPick?.fileKey}, want Components`);
+      } else ok('real snap picks Components inventory from map');
+    }
+  } catch {
+    // optional when snap file absent
+  }
 }
 
 // --- fix-live-drifts: real repairs, no dismiss ---

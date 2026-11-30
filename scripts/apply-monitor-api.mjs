@@ -51,6 +51,8 @@ const fieldsBlock = `
   private _monitorNotifyTimer: ReturnType<typeof setTimeout> | null = null;
   /** Cached design inventories for live drift (any DS file — not SDS-hardcoded). */
   private _componentsInventory: Record<string, unknown> | null = null;
+  /** Per-fileKey component/set crawls — never overwrite Foundations with Components or vice versa. */
+  private _componentInventories: Record<string, Record<string, unknown>> = {};
   private _componentsInventoryAt = 0;
   private _componentsInventoryBusy = false;
   private _variablesInventory: Record<string, unknown> | null = null;
@@ -124,7 +126,14 @@ const methodsBlock = `
         : null,
       documentChanges,
       consoleLogs,
-      componentsInventory: this._componentsInventory,
+      componentsInventory: (() => {
+        const activeKey = active?.fileKey || null;
+        if (activeKey && this._componentInventories[activeKey]) {
+          return this._componentInventories[activeKey];
+        }
+        return this._componentsInventory;
+      })(),
+      componentInventories: this._componentInventories,
       variablesInventory: this._variablesInventory,
       libraryInventories: this._libraryInventories,
       librarySubscriptions: this._librarySubscriptions,
@@ -144,6 +153,7 @@ const methodsBlock = `
     const connected = this.getConnectedFiles();
     if (!connected.length) {
       this._componentsInventory = null;
+      this._componentInventories = {};
       this._variablesInventory = null;
       return;
     }
@@ -165,9 +175,11 @@ const methodsBlock = `
       if (!f.fileKey) continue;
       await this.refreshVariablesInventory(f.fileKey).catch(() => {});
       await this.refreshLibrarySyncInventory(f.fileKey).catch(() => {});
+      // Component sets per connected file (Components + Foundations both may have them).
+      await this.refreshComponentsInventory(f.fileKey).catch(() => {});
     }
-    if (active?.fileKey) {
-      await this.refreshComponentsInventory(active.fileKey).catch(() => {});
+    if (active?.fileKey && this._componentInventories[active.fileKey]) {
+      this._componentsInventory = this._componentInventories[active.fileKey];
     }
   }
 
@@ -226,7 +238,21 @@ const methodsBlock = `
       const crawl = await this.sendCommand('EXECUTE_CODE', { code, timeout: 45000 }, 50000, fileKey);
       const payload = crawl?.result ?? crawl;
       if (payload && (payload.sets || payload.components)) {
-        this._componentsInventory = payload as Record<string, unknown>;
+        const fk =
+          (typeof payload.fileKey === 'string' && payload.fileKey) ||
+          fileKey ||
+          this.getConnectedFileInfo()?.fileKey ||
+          null;
+        if (fk) {
+          (payload as Record<string, unknown>).fileKey = fk;
+          this._componentInventories[fk] = payload as Record<string, unknown>;
+        }
+        const active = this.getConnectedFileInfo();
+        if (active?.fileKey && fk === active.fileKey) {
+          this._componentsInventory = payload as Record<string, unknown>;
+        } else if (!this._componentsInventory && fk) {
+          this._componentsInventory = payload as Record<string, unknown>;
+        }
         this._componentsInventoryAt = Date.now();
         this.broadcastMonitorSnapshot();
       }

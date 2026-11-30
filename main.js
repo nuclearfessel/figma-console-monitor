@@ -380,15 +380,79 @@ ipcMain.handle('system-status:clear-dismissed', async () => {
   return { ok: true, count: 0, items: [] };
 });
 
+async function fetchMonitorSnapshotFallback() {
+  for (const host of CANDIDATE_HOSTS) {
+    for (let port = PORT_START; port <= PORT_END; port++) {
+      try {
+        const { status, body } = await fetchJson(`${baseUrl(host, port)}/monitor`, 2000);
+        if (status === 200 && body && body.status === 'ok') return body;
+      } catch {
+        // try next
+      }
+    }
+  }
+  return null;
+}
+
 ipcMain.handle('system-status:fix-live-drifts', async (_e, payload) => {
   try {
     const pack = loadPack();
     const dsRoot = pack?.source || null;
     const drifts = Array.isArray(payload?.drifts) ? payload.drifts : [];
-    const snapshot = payload?.snapshot || null;
-    const inventory = snapshot?.componentsInventory || payload?.inventory || null;
+    let snapshot = payload?.snapshot || null;
+    const { pickComponentsInventory } = require('./lib/live-audit');
+    const { profileFromPack } = require('./lib/ds-profile');
+    const profile = profileFromPack(pack);
+    let inventory =
+      payload?.inventory ||
+      pickComponentsInventory(snapshot, profile) ||
+      null;
+    if (!inventory || (!(inventory.sets || []).length && !(inventory.components || []).length)) {
+      const fresh = await fetchMonitorSnapshotFallback();
+      if (fresh) {
+        snapshot = { ...(snapshot || {}), ...fresh };
+        inventory = pickComponentsInventory(snapshot, profile) || fresh.componentsInventory || inventory;
+      }
+    }
+    // Never Fix Components contracts against a non-Components inventory.
+    const wantKeys = [
+      ...(profile?.componentsFileKeys || []),
+      pack?.componentsFileKey,
+    ].filter(Boolean);
+    if (
+      wantKeys.length &&
+      inventory?.fileKey &&
+      !wantKeys.includes(inventory.fileKey)
+    ) {
+      return {
+        ok: false,
+        repaired: [],
+        failed: drifts.map((d) => ({
+          name: d.name,
+          ruleId: d.ruleId,
+          reason: `Bridge inventory is for another file (${inventory.fileKey}) — wait for Components crawl or reopen Desktop Bridge on Components`,
+        })),
+        status: statusWithDismissals(snapshot),
+      };
+    }
     const fileKey =
-      snapshot?.activeFile?.fileKey || inventory?.fileKey || pack?.componentsFileKey || null;
+      wantKeys[0] ||
+      snapshot?.activeFile?.fileKey ||
+      inventory?.fileKey ||
+      pack?.componentsFileKey ||
+      null;
+    if (!dsRoot) {
+      return {
+        ok: false,
+        repaired: [],
+        failed: drifts.map((d) => ({
+          name: d.name,
+          ruleId: d.ruleId,
+          reason: 'status pack has no source (DS root) — run sync-system-status',
+        })),
+        status: statusWithDismissals(snapshot),
+      };
+    }
     const result = fixLiveDrifts({ dsRoot, drifts, inventory, fileKey });
     if (result.repaired.length) {
       try {
