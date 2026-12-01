@@ -227,48 +227,122 @@
     return area ? `${area} / ${name}` : name;
   }
 
-  function renderInspectionStrip(inspection, gapPolicy) {
+  function remChip(d) {
+    const rem = d?.remediation;
+    if (!rem?.actionLabel) return '';
+    const tone = rem.layerA ? 'agree' : rem.path === 'figma' ? 'warn' : rem.layerB ? 'warn' : 'neutral';
+    return `<span class="chip ${tone} rem-chip" title="${escapeAttr(rem.summary || '')}">${escapeHtml(rem.actionLabel)}</span>`;
+  }
+
+  function partitionHealthFindings(health) {
+    if (health?.display) return health.display;
+    const priority = [];
+    const other = [];
+    const notes = [];
+    for (const c of health?.categories || []) {
+      const cat = c.shortLabel || c.label || c.id || '';
+      for (const f of c.findings || []) {
+        if (!f || f.unavailable) continue;
+        const row = { cat, ...f };
+        if (f.severity === 'info' && (f.score == null || Number(f.score) >= 100)) {
+          notes.push(row);
+          continue;
+        }
+        if (f.severity === 'pass') continue;
+        if (f.severity === 'fail' || f.severity === 'warning') priority.push(row);
+        else other.push(row);
+      }
+    }
+    return { priority, other, notes };
+  }
+
+  function renderInspectionStrip(inspection, gapPolicy, hints) {
     if (!inspection && !gapPolicy) return '';
-    const bits = [];
-    if (inspection?.date) bits.push(inspection.date);
-    if (inspection?.overall != null) bits.push(`${inspection.overall}/100`);
-    if (inspection?.status) {
-      bits.push(inspection.status === 'needs-work' ? 'needs work' : inspection.status);
+    const placeholder = !inspection || inspection.placeholder === true;
+    if (placeholder) {
+      const gap =
+        gapPolicy?.uncovered != null
+          ? `<div class="meta">Pack gap policy → ${escapeHtml(String(gapPolicy.uncovered))}</div>`
+          : '';
+      return (
+        `<div class="inspection-strip" id="last-inspection">` +
+          `<span class="inspection-label">Last inspection</span>` +
+          `<div class="inspection-line">No deep inspection on pack yet</div>` +
+          `<div class="meta">Episodic ds-inspection — not live System Health. Fixture/placeholder only until you run a deep pass and sync into the pack.</div>` +
+          gap +
+        `</div>`
+      );
     }
-    if (inspection?.due) {
-      const overdue =
-        inspection.daysOverdue != null && inspection.daysOverdue > 0
-          ? `${inspection.daysOverdue}d overdue`
-          : 'inspection due';
-      bits.push(overdue);
-    } else if (inspection?.cadenceDays && inspection?.ageDays != null) {
-      bits.push(`${inspection.ageDays}d / ${inspection.cadenceDays}d cadence`);
+    const headline = [];
+    if (inspection.overall != null) headline.push(`${inspection.overall}/100`);
+    if (inspection.status) {
+      headline.push(inspection.status === 'needs-work' ? 'Needs work' : inspection.status);
     }
-    if (gapPolicy?.uncovered) bits.push(`gaps → ${gapPolicy.uncovered}`);
-    const stationBits = (inspection?.stations || [])
-      .filter((s) => s.status === 'red' || s.status === 'yellow')
-      .slice(0, 4)
-      .map((s) => s.label || s.id)
-      .join(', ');
+    if (inspection.due) {
+      headline.push(
+        inspection.daysOverdue > 0 ? `${inspection.daysOverdue}d overdue` : 'Due'
+      );
+    }
+    const meta = [];
+    if (inspection.date) meta.push(inspection.date);
+    if (!inspection.due && inspection.cadenceDays && inspection.ageDays != null) {
+      meta.push(`${inspection.ageDays}/${inspection.cadenceDays}d cadence`);
+    }
+    if (inspection.source) meta.push(String(inspection.source));
+    if (gapPolicy?.uncovered) meta.push(`gaps → ${gapPolicy.uncovered}`);
+    const stations = Array.isArray(hints) && hints.length
+      ? hints
+      : (inspection.stations || [])
+          .filter((s) => s.status === 'red' || s.status === 'yellow')
+          .map((s) => ({
+            label: s.label || s.id,
+            status: s.status,
+            score: s.score,
+            actionLabel: s.actionLabel,
+          }));
+    const stationRows = stations
+      .map((h) => {
+        const bits = [h.status, h.score != null ? String(h.score) : null, h.actionLabel]
+          .filter(Boolean)
+          .join(' · ');
+        return (
+          `<li>` +
+            `<div class="drift-row-head"><strong>${escapeHtml(h.label || h.id)}</strong></div>` +
+            (bits ? `<div class="finding-detail">${escapeHtml(bits)}</div>` : '') +
+          `</li>`
+        );
+      })
+      .join('');
     return (
-      `<div class="inspection-strip${inspection?.due ? ' due' : ''}" id="last-inspection">` +
-        `<div class="inspection-label">Last inspection</div>` +
-        `<div class="inspection-line">${escapeHtml(bits.join(' · ') || 'No deep inspection on pack yet')}</div>` +
-        (stationBits
-          ? `<div class="inspection-stations">Watch: ${escapeHtml(stationBits)}</div>`
+      `<div class="inspection-strip${inspection.due ? ' due' : ''}" id="last-inspection">` +
+        `<span class="inspection-label">Last inspection</span>` +
+        `<div class="inspection-line">${escapeHtml(headline.join(' · ') || 'Deep inspection on pack')}</div>` +
+        `<div class="meta">Episodic deep pass — not live System Health${meta.length ? ` · ${escapeHtml(meta.join(' · '))}` : ''}</div>` +
+        (stationRows
+          ? `<details class="status-details"><summary>${stations.length} station gap${stations.length === 1 ? '' : 's'}</summary>` +
+              `<ul class="inspection-stations-list">${stationRows}</ul>` +
+            `</details>`
           : '') +
-        `<div class="health-hint">Continuous: Monitor Health. Burn: Check!. Deep pass: Brad ds-inspection (~quarterly) — then <span class="mono">npm run sync-inspection</span>.</div>` +
       `</div>`
     );
   }
 
-  function renderHealthBlock(health, inspection, gapPolicy) {
+  function renderHealthBlock(health, inspection, gapPolicy, hints) {
+    const strip = renderInspectionStrip(inspection, gapPolicy, hints);
+    const actions =
+      `<div class="row">` +
+        `<button type="button" class="btn" id="btn-refresh-health">Refresh health</button>` +
+        `<button type="button" class="btn" id="btn-copy-preflight">Copy preflight</button>` +
+      `</div>`;
     if (!health) {
       return (
-        `<div class="health-block">` +
-          `<div class="section-title">System Health</div>` +
-          `<div class="health-hint">No health report yet.</div>` +
-          renderInspectionStrip(inspection, gapPolicy) +
+        `<div class="health-block" id="system-health">` +
+          `<div class="health-head">` +
+            `<div class="section-title" style="margin:0">System Health</div>` +
+            `<div class="health-status unavailable">unavailable</div>` +
+          `</div>` +
+          strip +
+          actions +
         `</div>`
       );
     }
@@ -288,38 +362,42 @@
         );
       })
       .join('');
-    const findings = [];
-    for (const c of health.categories || []) {
-      for (const f of c.findings || []) {
-        if (f.unavailable) continue;
-        if (f.severity === 'pass' && !f.details) continue;
-        findings.push({ cat: c.shortLabel || c.label, ...f });
-      }
-    }
-    const findingHtml = findings
-      .slice(0, 8)
+    const { priority, other, notes } = partitionHealthFindings(health);
+    const renderFinding = (f) =>
+      `<li>` +
+        `<span class="sev ${escapeAttr(f.severity || '')}">${escapeHtml(f.severity || '')}</span>` +
+        `<div>` +
+          `<div class="finding-label">${escapeHtml(f.label)}</div>` +
+          `<div class="finding-detail">${escapeHtml(f.cat)}${f.details ? ` · ${escapeHtml(f.details)}` : ''}</div>` +
+        `</div>` +
+      `</li>`;
+    const priorityHtml = priority.map(renderFinding).join('');
+    const otherHtml = other.map(renderFinding).join('');
+    const notesHtml = notes
       .map(
         (f) =>
           `<li>` +
-            `<span class="sev ${escapeAttr(f.severity || '')}">${escapeHtml(f.severity || '')}</span>` +
-            `<div><strong>${escapeHtml(f.cat)} · ${escapeHtml(f.label)}</strong>` +
-            (f.details ? `<div>${escapeHtml(f.details)}</div>` : '') +
-            `</div>` +
+            `<div class="note-title">${escapeHtml(f.label)}</div>` +
+            (f.details ? `<p class="note-body">${escapeHtml(f.details)}</p>` : '') +
           `</li>`
       )
       .join('');
-    const metaBits = [];
-    if (health.fileName || health.fileKey) metaBits.push(health.fileName || health.fileKey);
-    if (health.available && health.meta?.variableCount != null) {
-      metaBits.push(`${health.meta.variableCount} vars`);
-    }
-    if (health.meta?.tokensOnly) metaBits.push('tokens-only');
+    const otherSummary =
+      priority.length === 0 && other.length
+        ? `${other.length} note${other.length === 1 ? '' : 's'}`
+        : `${other.length} more finding${other.length === 1 ? '' : 's'}`;
     const waitReason =
       !health.available && Array.isArray(health.summary) && health.summary[0]
         ? health.summary[0]
         : !health.available
           ? 'Waiting on Foundations Bridge inventory.'
           : '';
+    const source =
+      health.fileName || health.fileKey
+        ? `<div class="meta">${escapeHtml(health.fileName || health.fileKey)}${
+            health.meta?.variableCount != null ? ` · ${health.meta.variableCount} vars` : ''
+          }</div>`
+        : '';
     return (
       `<div class="health-block" id="system-health">` +
         `<div class="health-head">` +
@@ -331,16 +409,23 @@
             health.status === 'needs-work' ? 'Needs work' : health.status || 'unavailable'
           )}</div>` +
         `</div>` +
-        `<div class="health-hint">Always scores the publisher / Foundations library (tokens), not whichever file is focused. Observe only — run Check! in the DS repo to burn findings.</div>` +
-        (metaBits.length ? `<div class="meta">${escapeHtml(metaBits.join(' · '))}</div>` : '') +
-        (waitReason ? `<div class="meaning" style="margin:6px 0">${escapeHtml(waitReason)}</div>` : '') +
+        source +
+        (waitReason ? `<div class="meta">${escapeHtml(waitReason)}</div>` : '') +
         (gauges ? `<ul class="health-gauges">${gauges}</ul>` : '') +
-        (findingHtml ? `<ul class="health-findings">${findingHtml}</ul>` : '') +
-        renderInspectionStrip(inspection, gapPolicy) +
-        `<div class="row" style="margin-top:10px">` +
-          `<button type="button" class="btn" id="btn-refresh-health">Refresh health</button>` +
-          `<button type="button" class="btn" id="btn-copy-preflight">Copy preflight</button>` +
-        `</div>` +
+        (priorityHtml ? `<ul class="health-findings">${priorityHtml}</ul>` : '') +
+        (otherHtml
+          ? `<details class="status-details"><summary>${escapeHtml(otherSummary)}</summary>` +
+              `<ul class="health-findings">${otherHtml}</ul>` +
+            `</details>`
+          : '') +
+        `<details class="status-details"><summary>About this score</summary>` +
+          `<p class="health-hint">Continuous Bridge score for the publisher / Foundations (tokens) library — not Last inspection, and not the focused file. Observe only; burn fail/warning with Check! / Console MCP in the DS.</p>` +
+          (notesHtml
+            ? `<div class="health-notes"><div class="health-notes-label">Profile notes</div><ul>${notesHtml}</ul></div>`
+            : '') +
+        `</details>` +
+        strip +
+        actions +
       `</div>`
     );
   }
@@ -371,15 +456,42 @@
     });
   }
 
+  function renderDriftRow(d, opts = {}) {
+    const { checkbox = '', badge = '' } = opts;
+    const rem = remChip(d);
+    const detailBits = [];
+    if (d.ruleId) detailBits.push(d.ruleId);
+    if (Array.isArray(d.legs) && d.legs.length) detailBits.push(d.legs.join(' · '));
+    if (d.summary) detailBits.push(d.summary);
+    if (d.repairHint) detailBits.push(d.repairHint);
+    const body =
+      `<div class="drift-row-head">` +
+        `<strong>${escapeHtml(liveDriftLabel(d))}</strong>` +
+        rem +
+        badge +
+      `</div>` +
+      (detailBits.length
+        ? `<details class="status-details"><summary>Details</summary>` +
+            `<div class="finding-detail">${escapeHtml(detailBits.join(' · '))}</div>` +
+          `</details>`
+        : '');
+    if (checkbox) {
+      return `<li class="drift-row">${checkbox}<label for="${escapeAttr(opts.forId || '')}">${body}</label></li>`;
+    }
+    return `<li class="drift-row manual-drift"><div>${body}</div></li>`;
+  }
+
   function renderSystemStatus(status) {
     if (!systemStatusEl) return;
+    const healthHtml = (s) =>
+      renderHealthBlock(s?.health, s?.inspection, s?.gapPolicy, s?.inspectionHints);
     if (!status || !status.ok) {
       systemStatusEl.innerHTML =
-        '<div class="empty">Design-system root not resolved. Set <span class="mono">DS_ROOT</span> or keep the DS repo reachable so the monitor can read contracts live.</div>' +
-        (status?.health || status?.inspection
-          ? renderHealthBlock(status.health, status.inspection, status.gapPolicy)
-          : '') +
-        '<div class="row"><button class="btn" id="btn-resync-status">Refresh live catalog</button></div>';
+        '<div class="status-stack">' +
+          '<div class="empty">Design-system root not resolved. Set <span class="mono">DS_ROOT</span> or keep the DS repo reachable so the monitor can read contracts live.</div>' +
+          (status?.health || status?.inspection ? healthHtml(status) : '') +
+          '<div class="row"><button class="btn" id="btn-resync-status">Refresh live catalog</button></div>' +
+        '</div>';
       document.getElementById('btn-resync-status')?.addEventListener('click', async () => {
         const next = await window.monitorApi.resyncSystemStatus();
         renderSystemStatus(next);
@@ -390,13 +502,26 @@
     const s = status.summary || {};
     const impl = status.implication || {};
     const checked = status.checkedAt ? new Date(status.checkedAt).toLocaleString() : '—';
-    const lanes = Object.entries(status.lanes || {})
-      .map(([k, v]) => {
-        const val = String(v || '').toLowerCase();
-        const tone = val === 'pass' ? 'agree' : val === 'fail' ? 'drift' : 'warn';
-        return `<span class="chip ${tone}">${escapeHtml(k)}: ${escapeHtml(v)}</span>`;
-      })
-      .join('');
+    const laneEntries = Object.entries(status.lanes || {}).map(([k, v]) => {
+      const val = String(v || '').toLowerCase();
+      const tone = val === 'pass' ? 'agree' : val === 'fail' ? 'drift' : 'warn';
+      return {
+        k,
+        v,
+        tone,
+        chip: `<span class="chip ${tone}">${escapeHtml(k)}: ${escapeHtml(v)}</span>`,
+        ok: val === 'pass',
+      };
+    });
+    const laneAttention = laneEntries.filter((l) => !l.ok).map((l) => l.chip).join('');
+    const laneOk = laneEntries.filter((l) => l.ok).map((l) => l.chip).join('');
+    const lanes =
+      (laneAttention ? `<div class="chips">${laneAttention}</div>` : '') +
+      (laneOk
+        ? `<details class="status-details"><summary>${laneEntries.filter((l) => l.ok).length} lanes passing</summary>` +
+            `<div class="chips">${laneOk}</div>` +
+          `</details>`
+        : '');
     const areaCards = Array.isArray(status.areas) && status.areas.length
       ? status.areas
       : Object.entries(s.byArea || {})
@@ -429,75 +554,44 @@
     systemStatusEl._untrackedDrifts = untrackedItems;
     systemStatusEl._liveDrifts = fixableLive;
     const fixableLiveHtml = fixableLive
-      .map((d, i) => {
-        const legs = (d.legs || [])
-          .map((leg) => `<span class="chip drift">${escapeHtml(leg)}</span>`)
-          .join('');
-        return (
-          `<li class="drift-row">` +
+      .map((d, i) =>
+        renderDriftRow(d, {
+          forId: `live-${i}`,
+          checkbox:
             `<input type="checkbox" class="drift-check live-check" ` +
               `data-rule-id="${escapeAttr(d.ruleId || '')}" ` +
               `data-file-key="${escapeAttr(d.fileKey || '')}" ` +
               `data-node-id="${escapeAttr(d.nodeId || '')}" ` +
               `data-name="${escapeAttr(d.name || '')}" ` +
-              `data-area="${escapeAttr(d.area || '')}" id="live-${i}">` +
-            `<label for="live-${i}">` +
-              `<strong>${escapeHtml(liveDriftLabel(d))}</strong> ` +
-              `<span class="meta">${escapeHtml(d.ruleId || '')}</span>` +
-              `<div class="chips" style="margin:4px 0">${legs}</div>` +
-              `<div>${escapeHtml(d.summary || '')}</div>` +
-            `</label>` +
-          `</li>`
-        );
-      })
+              `data-area="${escapeAttr(d.area || '')}" id="live-${i}">`,
+        })
+      )
       .join('');
     const manualLiveHtml = manualLive
-      .map((d) => {
-        const legs = (d.legs || [])
-          .map((leg) => `<span class="chip drift">${escapeHtml(leg)}</span>`)
-          .join('');
-        const badge = d.figmaOnly
-          ? '<span class="chip warn">Figma</span>'
-          : '<span class="chip warn">Manual</span>';
-        return (
-          `<li class="drift-row manual-drift">` +
-            `<div>` +
-              `<strong>${escapeHtml(liveDriftLabel(d))}</strong> ` +
-              `<span class="meta">${escapeHtml(d.ruleId || '')}</span> ${badge}` +
-              `<div class="chips" style="margin:4px 0">${legs}</div>` +
-              `<div>${escapeHtml(d.summary || '')}</div>` +
-              `<div class="meta">${escapeHtml(d.repairHint || 'Not auto-repairable from this PC')}</div>` +
-            `</div>` +
-          `</li>`
-        );
-      })
+      .map((d) =>
+        renderDriftRow(d, {
+          badge: d.figmaOnly
+            ? '<span class="chip warn">Figma</span>'
+            : '<span class="chip warn">Manual</span>',
+        })
+      )
       .join('');
     const untrackedHtml = untrackedItems
       .map((d, i) => {
-        const legs = (d.legs || [])
-          .map((leg) => `<span class="chip drift">${escapeHtml(leg)}</span>`)
-          .join('');
         const key = escapeAttr(`${d.fileKey || ''}::${d.nodeId || d.name || i}`);
-        return (
-          `<li class="drift-row">` +
+        return renderDriftRow(d, {
+          forId: `untracked-${i}`,
+          checkbox:
             `<input type="checkbox" class="drift-check untracked-check" data-untracked-key="${key}" ` +
               `data-file-key="${escapeAttr(d.fileKey || '')}" ` +
               `data-node-id="${escapeAttr(d.nodeId || '')}" ` +
-              `data-name="${escapeAttr(d.name || '')}" id="untracked-${i}">` +
-            `<label for="untracked-${i}">` +
-              `<strong>${escapeHtml(liveDriftLabel(d))}</strong> ` +
-              `<span class="meta">${escapeHtml(d.ruleId || '')}</span>` +
-              `<div class="chips" style="margin:4px 0">${legs}</div>` +
-              `<div>${escapeHtml(d.summary || '')}</div>` +
-            `</label>` +
-          `</li>`
-        );
+              `data-name="${escapeAttr(d.name || '')}" id="untracked-${i}">`,
+        });
       })
       .join('');
     const untrackedBlock = untrackedHtml
       ? `<div class="status-section" data-section="untracked">` +
-          `<div class="section-title">Untracked components${untrackedItems.length ? ` (${untrackedItems.length})` : ''}</div>` +
-          `<div class="section-hint">In the Components file, but not in a contract. Clear hides them on this machine.</div>` +
+          `<div class="section-title">Untracked · ${untrackedItems.length}</div>` +
           `<div class="row untracked-actions">` +
             `<label class="toggle"><input type="checkbox" id="untracked-select-all"> Select all</label>` +
             `<button type="button" class="btn" id="btn-clear-untracked">Clear selected</button>` +
@@ -507,8 +601,7 @@
       : '';
     const fixableBlock = fixableLiveHtml
       ? `<div class="status-section" data-section="live">` +
-          `<div class="section-title">Fixable live drift${fixableLive.length ? ` (${fixableLive.length})` : ''}</div>` +
-          `<div class="section-hint">Contracts / stubs in the DS repo — Fix repairs those on this PC.</div>` +
+          `<div class="section-title">Fixable · ${fixableLive.length}</div>` +
           `<div class="row untracked-actions">` +
             `<label class="toggle"><input type="checkbox" id="live-select-all"> Select all</label>` +
             `<button type="button" class="btn primary" id="btn-fix-live">Fix selected</button>` +
@@ -518,61 +611,63 @@
       : '';
     const manualBlock = manualLiveHtml
       ? `<div class="status-section" data-section="manual">` +
-          `<div class="section-title">Needs Figma or token sync${manualLive.length ? ` (${manualLive.length})` : ''}</div>` +
-          `<div class="section-hint">Library publish/subscribe, Foundations variables, or token export — Fix cannot repair these. Resolve in Figma or the DS repo Check! gate.</div>` +
+          `<div class="section-title">Needs Figma or sync · ${manualLive.length}</div>` +
           `<ul class="drift-list untracked-list">${manualLiveHtml}</ul>` +
         `</div>`
       : '';
-    const otherBlock = fixableBlock + manualBlock;
-    const liveBits = [];
-    if (status.liveAudit) {
-      liveBits.push(`live ${status.liveAudit.count || 0}`);
-      if (status.liveAudit.onComponentsFile) liveBits.push('components file');
-      if (status.liveAudit.onFoundationsFile) liveBits.push('foundations file');
-    }
-    const liveMeta = liveBits.length ? ` · ${liveBits.join(' · ')}` : '';
-    const liveLabel = liveItems.length
-      ? 'Live drift (libraries · design · code · Storybook · docs)'
-      : 'No live drift right now.';
-    const impactWhere = impl.where
-      ? `<div class="where">${escapeHtml(impl.where)}</div>`
-      : '';
-    const impactMeaning = impl.meaning
-      ? `<div class="meaning">${escapeHtml(impl.meaning)}</div>`
-      : (!impl.where && !impl.next && impl.summary
-        ? `<div class="meaning">${escapeHtml(impl.summary)}</div>`
+    const attentionBlock = liveItems.length
+      ? fixableBlock + manualBlock + untrackedBlock
+      : `<div class="status-section"><div class="section-title">Attention</div><div class="meta">No live drift across design, code, Storybook, or docs.</div></div>`;
+    let impactDetail =
+      (impl.meaning ? `<div class="meaning">${escapeHtml(impl.meaning)}</div>` : '') +
+      (impl.next
+        ? `<div class="next"><span class="next-label">What to do</span>${escapeHtml(impl.next)}</div>`
         : '');
-    const impactNext = impl.next
-      ? `<div class="next"><span class="next-label">What to do</span>${escapeHtml(impl.next)}</div>`
-      : '';
+    if (!impactDetail && !impl.where && impl.summary) {
+      impactDetail = `<div class="meaning">${escapeHtml(impl.summary)}</div>`;
+    }
     const dsName = status.designSystem?.activeName || status.checkProfile || '';
-    const dsMeta = dsName ? ` · ${escapeHtml(dsName)}` : '';
-    systemStatusEl.innerHTML =
-      `<div class="impact ${escapeAttr(impl.level || '')}">` +
-        `<div class="title">${escapeHtml(impl.title || 'System Status')}</div>` +
-        impactWhere +
-        impactMeaning +
-        impactNext +
-      `</div>` +
-      `<div><strong>${s.agreeCount || 0} of ${s.total || 0}</strong> surfaces agree` +
-        `${s.driftCount ? ` · ${s.driftCount} with drift` : ''}` +
-        `${s.notCheckedCount ? ` · some checks not checked` : ''}` +
-        ` · last Check ${escapeHtml(checked)}${escapeHtml(liveMeta)}${dsMeta}</div>` +
-      `<div class="chips">${lanes}</div>` +
-      `<ul class="area-grid">${areas}</ul>` +
-      renderHealthBlock(status.health, status.inspection, status.gapPolicy) +
-      (liveItems.length
-        ? (otherBlock || `<div class="meta">${liveLabel}</div>`) + untrackedBlock
-        : `<div class="meta">${liveLabel}</div>`) +
-      `<div class="status-section">` +
+    const catalogMeta = [
+      dsName,
+      `last Check ${checked}`,
+      status.liveAudit?.count != null ? `live ${status.liveAudit.count}` : null,
+    ]
+      .filter(Boolean)
+      .join(' · ');
+    const catalogBlock =
+      `<div class="status-section" data-section="catalog">` +
+        `<div class="section-title">Catalog</div>` +
+        `<div class="catalog-summary">` +
+          `<div><strong>${s.agreeCount || 0} of ${s.total || 0}</strong> surfaces agree` +
+            `${s.driftCount ? ` · ${s.driftCount} with drift` : ''}` +
+            `${s.notCheckedCount ? ` · some not checked` : ''}` +
+          `</div>` +
+          (catalogMeta ? `<div class="meta-line">${escapeHtml(catalogMeta)}</div>` : '') +
+        `</div>` +
+        lanes +
+        (areas
+          ? `<details class="status-details"><summary>Areas · ${areaCards.length}</summary><ul class="area-grid">${areas}</ul></details>`
+          : '') +
         (drifts
-          ? `<div class="section-title">Check! lane drift</div>` +
-            `<div class="section-hint">From the DS Check! snapshot on disk — contracted surfaces themselves come from live contracts.</div>` +
-            `<ul class="drift-list">${drifts}</ul>`
-          : `<div class="section-title">Check! lanes</div>` +
-            `<div class="section-hint">No Drift tags in the DS Check! snapshot.</div>`) +
-      `</div>` +
-      `<div class="row"><button class="btn" id="btn-resync-status">Refresh live catalog</button></div>`;
+          ? `<details class="status-details"><summary>Check! lane drift (${Math.min(8, (s.drifts || status.drifts || []).length)})</summary>` +
+              `<ul class="drift-list">${drifts}</ul>` +
+            `</details>`
+          : '') +
+        `<div class="row"><button class="btn" id="btn-resync-status">Refresh live catalog</button></div>` +
+      `</div>`;
+    systemStatusEl.innerHTML =
+      `<div class="status-stack">` +
+        `<div class="impact ${escapeAttr(impl.level || '')}">` +
+          `<div class="title">${escapeHtml(impl.title || 'System Status')}</div>` +
+          (impl.where ? `<div class="where">${escapeHtml(impl.where)}</div>` : '') +
+          (impactDetail
+            ? `<details class="status-details"><summary>Context</summary>${impactDetail}</details>`
+            : '') +
+        `</div>` +
+        healthHtml(status) +
+        attentionBlock +
+        catalogBlock +
+      `</div>`;
     document.getElementById('btn-resync-status')?.addEventListener('click', async () => {
       const next = await window.monitorApi.resyncSystemStatus();
       if (lastSnapshot) {

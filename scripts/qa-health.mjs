@@ -12,7 +12,12 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 
 const { scoreSystemHealth, runHealth, healthConfig } = require('../lib/health');
-const { scoreModeCoverageFinding, scoreTokenArchitecture, scoreConsistency } = require('../lib/health/score');
+const {
+  scoreModeCoverageFinding,
+  scoreTokenArchitecture,
+  scoreTokenTierFinding,
+  scoreConsistency,
+} = require('../lib/health/score');
 const { publicStatus } = require('../lib/system-status');
 const { adaptSnapshotForHealth } = require('../lib/health/adapter');
 
@@ -209,6 +214,28 @@ console.log('— mode coverage (MCP token-mode-coverage) —');
   const mode = tokens.findings.find((f) => f.id === 'token-mode-coverage');
   assert(mode && mode.score === 100, 'rich fixture mode coverage 100');
   assert(String(mode.details || '').includes('modes'), 'mode finding text mentions modes');
+  const tier = tokens.findings.find((f) => f.id === 'token-tier-ladder');
+  assert(tier && tier.score === 100, `tokensOnly primitive+semantic → tier 100 (got ${tier?.score})`);
+  assert(tier.severity === 'pass', 'tokensOnly tier ladder is pass, not warning');
+  assert(
+    String(tier.details || '').toLowerCase().includes('tokens-only'),
+    'tier details mention tokens-only Foundations expectation',
+  );
+}
+
+console.log('— non-tokensOnly still warns on two-tier (no component collections) —');
+{
+  const twoTier = scoreTokenTierFinding(
+    [
+      { name: 'Color Primitives' },
+      { name: 'Color' },
+      { name: 'Size' },
+    ],
+    [],
+    { tokensOnly: false },
+  );
+  assert(twoTier.score === 85, `full-file two-tier → 85 (got ${twoTier.score})`);
+  assert(twoTier.severity === 'warning', 'full-file two-tier stays warning');
 }
 
 console.log('— consistency delimiter among delimited names —');
@@ -217,6 +244,125 @@ console.log('— consistency delimiter among delimited names —');
   const consist = scoreConsistency(data);
   const delim = consist.findings.find((f) => f.id === 'consistency-delimiter');
   assert(delim && delim.score === 100, `slash-only names → delimiter 100 (got ${delim?.score})`);
+}
+
+console.log('— tokensOnly 100: score-100 infos are notes, not findings —');
+{
+  const { collectHealthDisplay, isProfileNote } = require('../lib/health/findings-display');
+  const { runHealth } = require('../lib/health');
+  // Generic tokensOnly pack: enough vars/collections for overall 100 (no named consumer DS).
+  const padVars = Array.from({ length: 40 }, (_, i) => ({
+    name: `space/scale/${String(i + 1).padStart(2, '0')}`,
+    resolvedType: 'FLOAT',
+  }));
+  const semanticColors = [
+    'color/brand/primary',
+    'color/brand/secondary',
+    'color/brand/accent',
+    'color/error/default',
+    'color/warning/default',
+    'color/success/default',
+    'color/danger/default',
+    'color/info/default',
+    'color/positive/default',
+    'color/disabled/default',
+    'color/surface/default',
+    'color/text/primary',
+  ].map((name) => ({ name, resolvedType: 'COLOR' }));
+  const perfectVars = {
+    ...richVars,
+    variables: [
+      ...semanticColors,
+      { name: 'space/100', resolvedType: 'FLOAT' },
+      { name: 'space/200', resolvedType: 'FLOAT' },
+      { name: 'radius/sm', resolvedType: 'FLOAT' },
+      { name: 'font/family', resolvedType: 'STRING' },
+      { name: 'flag/dense', resolvedType: 'BOOLEAN' },
+      ...padVars,
+    ],
+  };
+  const perfectSnap = {
+    bridgeConnected: true,
+    monitorApiVersion: 1,
+    activeFile: { fileKey: FOUNDATIONS, fileName: 'Foundations' },
+    libraryInventories: { [FOUNDATIONS]: perfectVars },
+    variablesInventory: perfectVars,
+  };
+  const report = runHealth({ profile, snapshot: perfectSnap });
+  assert(report.overall === 100, `tokensOnly perfect → overall 100 (got ${report.overall})`);
+  const failWarn = [];
+  for (const c of report.categories) {
+    for (const f of c.findings || []) {
+      if (f.unavailable) continue;
+      if (f.severity === 'fail' || f.severity === 'warning') failWarn.push(f.id);
+    }
+  }
+  assert(failWarn.length === 0, `no fail/warning at 100 (got ${failWarn.join(',') || 'none'})`);
+  const display = report.display || collectHealthDisplay(report.categories);
+  assert(display.priority.length === 0, 'display.priority empty at 100');
+  assert(display.other.length === 0, 'display.other empty at 100 (infos not listed as findings)');
+  assert(display.notes.length >= 2, `profile notes captured (${display.notes.length})`);
+  assert(
+    display.notes.every((n) => isProfileNote(n)),
+    'notes are score-100 info rows',
+  );
+  assert(
+    display.notes.some((n) => n.id === 'a11y-contrast-note'),
+    'contrast deferral is a note',
+  );
+  assert(
+    display.notes.some((n) => n.id === 'meta-tokens-only' || n.id === 'cov-core-deferred'),
+    'tokensOnly deferrals are notes',
+  );
+}
+
+console.log('— fixture inspection is placeholder (not overdue debt) —');
+{
+  const { normalizeInspection } = require('../lib/inspection/normalize');
+  const fixture = normalizeInspection({
+    date: '2026-08-01',
+    overall: 74,
+    status: 'needs-work',
+    source: 'fixture',
+    cadenceDays: 90,
+    stations: [
+      { id: '01-coverage', label: 'Coverage gaps', score: 7, status: 'yellow' },
+      { id: '03-accessibility', label: 'Accessibility', score: 7, status: 'yellow' },
+    ],
+  });
+  assert(fixture && fixture.placeholder === true, 'fixture → placeholder');
+  assert(fixture.due === false, 'fixture never due/overdue');
+  assert(fixture.daysOverdue === 0, 'fixture daysOverdue 0');
+  assert(fixture.overall === 74, 'fixture keeps overall for sync/debug');
+  assert(fixture.stations.length === 2, 'fixture keeps stations data');
+
+  const unset = normalizeInspection({
+    overall: 50,
+    source: 'placeholder',
+    stations: [{ id: '01-coverage', status: 'red', score: 2 }],
+  });
+  assert(unset?.placeholder === true, 'explicit placeholder source');
+}
+
+console.log('— real inspection summary still actionable —');
+{
+  const { normalizeInspection } = require('../lib/inspection/normalize');
+  const real = normalizeInspection({
+    date: '2020-01-01',
+    overall: 74,
+    status: 'needs-work',
+    source: 'summary',
+    cadenceDays: 90,
+    stations: [
+      { id: '01-coverage', label: 'Coverage gaps', score: 7, status: 'yellow' },
+    ],
+  });
+  assert(real && real.placeholder === false, 'summary source is real');
+  assert(real.due === true, 'old real summary can be due');
+  assert(real.daysOverdue > 0, 'old real summary daysOverdue > 0');
+  assert(real.overall === 74, 'real strip keeps grade');
+  assert(real.stations.length === 1, 'real strip keeps stations');
+  assert(real.cadenceDays === 90, 'real strip keeps cadence');
 }
 
 if (failed) {
