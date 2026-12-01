@@ -1,5 +1,6 @@
 /**
- * Generate simple PNG tray/app icons with no native deps (pure zlib CRC).
+ * Generate simple PNG tray status icons with no native deps (pure zlib CRC).
+ * App brand mark (assets/app.png) is exported from the Figma logo file — do not overwrite it here.
  */
 const fs = require('fs');
 const path = require('path');
@@ -54,9 +55,14 @@ function pngSolid(size, r, g, b) {
 
 const dir = path.join(__dirname, '..', 'assets');
 fs.mkdirSync(dir, { recursive: true });
-fs.writeFileSync(path.join(dir, 'tray-green.png'), pngSolid(32, 34, 197, 94));
+fs.writeFileSync(path.join(dir, 'tray-green.png'), pngSolid(32, 74, 222, 128));
 fs.writeFileSync(path.join(dir, 'tray-yellow.png'), pngSolid(32, 234, 179, 8));
 fs.writeFileSync(path.join(dir, 'tray-red.png'), pngSolid(32, 239, 68, 68));
-// electron-builder mac requires ≥512×512
-fs.writeFileSync(path.join(dir, 'app.png'), pngSolid(512, 14, 165, 233));
-console.log('icons written');
+
+const brand = path.join(dir, 'app.png');
+if (!fs.existsSync(brand)) {
+  console.warn('Missing assets/app.png — export Size=Large / Update from the Figma logo file before packaging.');
+} else {
+  console.log('kept brand mark', brand);
+}
+console.log('tray icons written');

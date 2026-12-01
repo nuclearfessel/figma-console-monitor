@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ic_launcher_background">#111111</color>
+    <color name="ic_launcher_background">#0369A1</color>
     <!-- Storybook-style light chrome (legacy sds-* token names) -->
     <color name="sds_gray_100">#F5F5F5</color>
     <color name="sds_gray_200">#E6E6E6</color>

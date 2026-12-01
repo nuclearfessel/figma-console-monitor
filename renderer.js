@@ -577,8 +577,15 @@
       relayStatusEl.textContent = 'Phone sharing is off. Turn it on so your phone can follow along.';
     } else if (info.listening) {
       relayStatusEl.textContent = 'Ready for your phone on this Wi‑Fi.';
+    } else if (info.listenError === 'EADDRINUSE') {
+      relayStatusEl.textContent =
+        'Port ' + (info.port || 9323) + ' is already in use — another monitor window is likely open. Close the extra one and use that QR, or quit all monitors and reopen one.';
     } else {
       relayStatusEl.textContent = 'Phone sharing could not start. Try turning it off and on again.';
+    }
+    if (!info.qrDataUrl) {
+      qrEl.removeAttribute('src');
+      qrEl.alt = 'QR unavailable — turn on phone sharing and connect to Wi‑Fi';
     }
     relayEndpointEl.textContent = info.lanIp
       ? `Phone should use: ${info.lanIp}  ·  port ${info.port}`

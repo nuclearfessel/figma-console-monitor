@@ -19,29 +19,31 @@ enum Pairing {
         }
 
         if let url = URL(string: text), url.scheme?.lowercased() == "fcm" {
-            let host = url.host ?? ""
-            let port = url.port ?? 9323
-            let token = URLComponents(url: url, resolvingAgainstBaseURL: false)?
-                .queryItems?
-                .first(where: { $0.name == "token" })?
-                .value ?? ""
-            let target = PairingTarget(host: host, port: port, token: token)
-            return target.isValid ? target : nil
+            return target(from: url)
         }
 
         if let url = URL(string: text),
            let scheme = url.scheme?.lowercased(),
            scheme == "http" || scheme == "https" {
-            let host = url.host ?? ""
-            let port = url.port ?? 9323
-            let token = URLComponents(url: url, resolvingAgainstBaseURL: false)?
-                .queryItems?
-                .first(where: { $0.name == "token" })?
-                .value ?? ""
-            let target = PairingTarget(host: host, port: port, token: token)
-            return target.isValid ? target : nil
+            return target(from: url)
         }
 
         return nil
+    }
+
+    private static func target(from url: URL) -> PairingTarget? {
+        let host = url.host ?? ""
+        let port = url.port ?? 9323
+        let token = (
+            URLComponents(url: url, resolvingAgainstBaseURL: false)?
+                .queryItems?
+                .first(where: { $0.name == "token" })?
+                .value ?? ""
+        ).trimmingCharacters(in: .whitespacesAndNewlines)
+        if token.isEmpty || token.lowercased() == "null" || token.lowercased() == "undefined" {
+            return nil
+        }
+        let parsed = PairingTarget(host: host, port: port, token: token)
+        return parsed.isValid ? parsed : nil
     }
 }

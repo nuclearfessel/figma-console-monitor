@@ -1,5 +1,9 @@
 ﻿# Figma Console Monitor
 
+<p align="center">
+  <img src="assets/app.png" alt="Figma Console Monitor mark" width="128" height="128" />
+</p>
+
 A realtime companion for **any design system** you’re working in Figma — not tied to one library or repo.
 
 It sits next to your design file and shows whether the system is healthy — **what file you’re in**, **what’s selected**, **recent edits**, **messages from Figma**, and the latest **Check! / System Status** pack (Agree, Drift, Not checked), plus live drifts across design ↔ code ↔ Storybook ↔ docs ↔ library dependencies. Same picture on your **desk** and on your **phone**.
@@ -100,6 +104,8 @@ More detail for builders lives in [`release/README.md`](release/README.md) and [
 ## Design language
 
 The UI uses a Storybook-style light/dark chrome so the monitor feels like part of a design-system workflow, not a random utility window.
+
+**Brand mark** (desktop / Android / iOS app icons + README): deep sky tile `#0369A1`, white diamond cluster + telemetry arc, healthy status `#4ADE80`. Source of truth lives in the Figma logo file (`Update` frame → `Logo / Mark` Size variants).
 
 ---
 

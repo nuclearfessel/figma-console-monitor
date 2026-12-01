@@ -32,6 +32,13 @@ const CANDIDATE_HOSTS = ['127.0.0.1', 'localhost', '[::1]'];
 const DEFAULT_RELAY_PORT = 9323;
 const MONITOR_API_VERSION = require('./shared/monitor-api-version.json').monitorApiVersion;
 
+// One monitor owns the LAN relay port. A second instance used to show its own QR/token
+// while the first still served 9323 — phones scanned B, relay expected A → endless 401.
+const gotSingleInstanceLock = app.requestSingleInstanceLock();
+if (!gotSingleInstanceLock) {
+  app.quit();
+}
+
 let tray = null;
 let panel = null;
 let current = { port: null, host: null };
@@ -40,6 +47,8 @@ let relay = null;
 let relayEnabled = true;
 let relayPort = DEFAULT_RELAY_PORT;
 let relayToken = null;
+/** Last relay listen error (e.g. EADDRINUSE) for Settings copy. */
+let relayListenError = null;
 /** @type {{ connectedFiles?: any[], activeFile?: any, targetLocked?: boolean } | null} */
 let lastMonitorSnapshot = null;
 let lastFollowedFileKey = null;
@@ -97,6 +106,12 @@ function ensureToken() {
   }
   if (typeof s.relayPort === 'number') relayPort = s.relayPort;
   if (typeof s.relayEnabled === 'boolean') relayEnabled = s.relayEnabled;
+}
+
+/** Keep memory token = disk token = live relay token (prevents QR/auth drift). */
+function syncRelayToken() {
+  ensureToken();
+  if (relay && relayToken) relay.setToken(relayToken);
 }
 
 function iconPath(name) {
@@ -249,19 +264,25 @@ async function discoverEndpoint() {
 function pairingInfo() {
   const lan = pickLanIPv4();
   const ip = lan?.address || null;
-  const pairUrl = ip ? `fcm://${ip}:${relayPort}?token=${encodeURIComponent(relayToken)}` : null;
-  const httpUrl = ip ? `http://${ip}:${relayPort}/monitor?token=${encodeURIComponent(relayToken)}` : null;
+  const tokenOk = typeof relayToken === 'string' && relayToken.length >= 16;
+  const pairUrl =
+    ip && tokenOk ? `fcm://${ip}:${relayPort}?token=${encodeURIComponent(relayToken)}` : null;
+  const httpUrl =
+    ip && tokenOk
+      ? `http://${ip}:${relayPort}/monitor?token=${encodeURIComponent(relayToken)}`
+      : null;
   return {
     enabled: !!relayEnabled,
     listening: !!(relay && relay.isListening),
     port: relayPort,
-    token: relayToken,
+    token: tokenOk ? relayToken : null,
     lanIp: ip,
     lanName: lan?.name || null,
     pairUrl,
     httpUrl,
     monitorApiVersion: MONITOR_API_VERSION,
     mcp: current.port ? current : null,
+    listenError: relayListenError,
   };
 }
 
@@ -287,11 +308,18 @@ function wireRelayPhoneHandlers(target) {
 }
 
 async function ensureRelay() {
+  syncRelayToken();
   if (!relayEnabled) {
     if (relay) {
       await relay.stop();
       relay = null;
     }
+    relayListenError = null;
+    await pushRelayInfo();
+    return;
+  }
+  if (!relayToken) {
+    relayListenError = 'missing_token';
     await pushRelayInfo();
     return;
   }
@@ -302,6 +330,7 @@ async function ensureRelay() {
       getUpstream: () => (current.port ? current : null),
       onError: (err) => {
         console.error('relay error', err);
+        relayListenError = String(err && err.code ? err.code : err.message || err);
         if (panel && !panel.isDestroyed()) {
           panel.webContents.send('relay:error', String(err.message || err));
         }
@@ -315,9 +344,22 @@ async function ensureRelay() {
   if (!relay.isListening) {
     try {
       await relay.start();
+      relayListenError = null;
+      // Persist the token the live relay is actually using.
+      saveSettings({ token: relayToken });
     } catch (err) {
+      const code = err && err.code ? err.code : '';
+      relayListenError = code || String(err && err.message ? err.message : err);
       console.error('relay start failed', err);
+      if (code === 'EADDRINUSE') {
+        console.error(
+          `Port ${relayPort} is already in use — another Figma Console Monitor is likely still running. Close it or use that window’s QR.`
+        );
+      }
     }
+  } else {
+    // Already listening — still keep disk in sync with memory.
+    saveSettings({ token: relayToken });
   }
   await pushRelayInfo();
 }
@@ -727,7 +769,17 @@ ipcMain.on('window:close', () => {
   app.quit();
 });
 
+if (gotSingleInstanceLock) {
+  app.on('second-instance', () => {
+    if (!panel || panel.isDestroyed()) return;
+    if (panel.isMinimized()) panel.restore();
+    panel.show();
+    panel.focus();
+  });
+}
+
 app.whenReady().then(async () => {
+  if (!gotSingleInstanceLock) return;
   ensureToken();
   createPanel();
   createTray();
