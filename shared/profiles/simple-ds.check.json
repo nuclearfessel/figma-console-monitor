@@ -74,9 +74,18 @@
         { "name": "Hero Image", "nodeId": "348:15970", "storybookTitle": "Patterns/Heroes" },
         { "name": "Page Newsletter", "nodeId": "348:15133", "storybookTitle": "Patterns/Pages" },
         { "name": "Page Accordion", "nodeId": "348:13173", "storybookTitle": "Patterns/Pages" },
+        { "name": "Page Product", "nodeId": "348:15147", "storybookTitle": "Patterns/Pages" },
+        { "name": "Page Product Results", "nodeId": "348:13517", "storybookTitle": "Patterns/Pages" },
         { "name": "Card Grid Icon", "nodeId": "348:13221", "storybookTitle": "Patterns/Card grids" },
+        { "name": "Card Grid Image", "nodeId": "348:14431", "storybookTitle": "Patterns/Card grids" },
+        { "name": "Card Grid Content List", "nodeId": "348:13407", "storybookTitle": "Patterns/Card grids" },
+        { "name": "Card Grid Pricing", "nodeId": "348:14983", "storybookTitle": "Patterns/Card grids" },
+        { "name": "Card Grid Testimonials", "nodeId": "348:13347", "storybookTitle": "Patterns/Card grids" },
+        { "name": "Card Grid Reviews", "nodeId": "348:15213", "storybookTitle": "Patterns/Card grids" },
         { "name": "Panel Image Content", "nodeId": "348:13474", "storybookTitle": "Patterns/Panels" },
         { "name": "Panel Image Content Reverse", "nodeId": "348:15101", "storybookTitle": "Patterns/Panels" },
+        { "name": "Panel Image", "nodeId": "348:15098", "storybookTitle": "Patterns/Panels" },
+        { "name": "Panel Image Double", "nodeId": "348:13470", "storybookTitle": "Patterns/Panels" },
         { "name": "Header", "nodeId": "2287:22651", "storybookTitle": "Components/Header" },
         { "name": "Footer", "nodeId": "321:11357", "storybookTitle": "Components/Footer" }
       ]
@@ -99,9 +108,18 @@
         { "name": "Hero Image", "nodeId": "348:15970", "storybookTitle": "Recipes/Heroes" },
         { "name": "Page Newsletter", "nodeId": "348:15133", "storybookTitle": "Recipes/Pages" },
         { "name": "Page Accordion", "nodeId": "348:13173", "storybookTitle": "Recipes/Pages" },
+        { "name": "Page Product", "nodeId": "348:15147", "storybookTitle": "Recipes/Pages" },
+        { "name": "Page Product Results", "nodeId": "348:13517", "storybookTitle": "Recipes/Pages" },
         { "name": "Card Grid Icon", "nodeId": "348:13221", "storybookTitle": "Recipes/Card grids" },
+        { "name": "Card Grid Image", "nodeId": "348:14431", "storybookTitle": "Recipes/Card grids" },
+        { "name": "Card Grid Content List", "nodeId": "348:13407", "storybookTitle": "Recipes/Card grids" },
+        { "name": "Card Grid Pricing", "nodeId": "348:14983", "storybookTitle": "Recipes/Card grids" },
+        { "name": "Card Grid Testimonials", "nodeId": "348:13347", "storybookTitle": "Recipes/Card grids" },
+        { "name": "Card Grid Reviews", "nodeId": "348:15213", "storybookTitle": "Recipes/Card grids" },
         { "name": "Panel Image Content", "nodeId": "348:13474", "storybookTitle": "Recipes/Panels" },
         { "name": "Panel Image Content Reverse", "nodeId": "348:15101", "storybookTitle": "Recipes/Panels" },
+        { "name": "Panel Image", "nodeId": "348:15098", "storybookTitle": "Recipes/Panels" },
+        { "name": "Panel Image Double", "nodeId": "348:13470", "storybookTitle": "Recipes/Panels" },
         { "name": "Header chrome", "nodeId": "2287:22651", "storybookTitle": "Recipes/Chrome" },
         { "name": "Footer chrome", "nodeId": "321:11357", "storybookTitle": "Recipes/Chrome" }
       ]
@@ -135,6 +153,18 @@
     "foundationsLibraryId": "foundations",
     "tokensOnly": true,
     "required": false
+  },
+  "inspection": {
+    "cadenceDays": 90,
+    "paths": {
+      "summary": "ds-inspection/monitor-summary.json",
+      "reportsDir": "ds-inspection/reports",
+      "workOrdersDir": "ds-inspection/work-orders"
+    }
+  },
+  "gapPolicy": {
+    "uncovered": "extend",
+    "notes": "Compose from the catalog first. Local extensions need an exception note until contributed upstream. Fixture policy for Simple DS QA only."
   },
   "purpose": "Catch drift between Figma design and code/Storybook/docs — same gate vocabulary as Check!. Fixture pack sourced from the Simple DS test repo."
 }

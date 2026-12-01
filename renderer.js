@@ -227,12 +227,40 @@
     return area ? `${area} / ${name}` : name;
   }
 
-  function renderHealthBlock(health) {
+  function renderInspectionStrip(inspection, gapPolicy) {
+    if (!inspection && !gapPolicy) return '';
+    const bits = [];
+    if (inspection?.date) bits.push(inspection.date);
+    if (inspection?.overall != null) bits.push(`${inspection.overall}/100`);
+    if (inspection?.status) {
+      bits.push(inspection.status === 'needs-work' ? 'needs work' : inspection.status);
+    }
+    if (inspection?.due) bits.push('inspection due');
+    if (gapPolicy?.uncovered) bits.push(`gaps → ${gapPolicy.uncovered}`);
+    const stationBits = (inspection?.stations || [])
+      .filter((s) => s.status === 'red' || s.status === 'yellow')
+      .slice(0, 4)
+      .map((s) => s.label || s.id)
+      .join(', ');
+    return (
+      `<div class="inspection-strip${inspection?.due ? ' due' : ''}" id="last-inspection">` +
+        `<div class="inspection-label">Last inspection</div>` +
+        `<div class="inspection-line">${escapeHtml(bits.join(' · ') || 'No deep inspection on pack yet')}</div>` +
+        (stationBits
+          ? `<div class="inspection-stations">Watch: ${escapeHtml(stationBits)}</div>`
+          : '') +
+        `<div class="health-hint">Episodic Brad / Console MCP inspection — separate from live System Health. Run <span class="mono">npm run sync-inspection</span> after a ds-inspection report.</div>` +
+      `</div>`
+    );
+  }
+
+  function renderHealthBlock(health, inspection, gapPolicy) {
     if (!health) {
       return (
         `<div class="health-block">` +
           `<div class="section-title">System Health</div>` +
           `<div class="health-hint">No health report yet.</div>` +
+          renderInspectionStrip(inspection, gapPolicy) +
         `</div>`
       );
     }
@@ -300,6 +328,7 @@
         (waitReason ? `<div class="meaning" style="margin:6px 0">${escapeHtml(waitReason)}</div>` : '') +
         (gauges ? `<ul class="health-gauges">${gauges}</ul>` : '') +
         (findingHtml ? `<ul class="health-findings">${findingHtml}</ul>` : '') +
+        renderInspectionStrip(inspection, gapPolicy) +
         `<div class="row" style="margin-top:10px">` +
           `<button type="button" class="btn" id="btn-refresh-health">Refresh health</button>` +
         `</div>` +
@@ -312,7 +341,9 @@
     if (!status || !status.ok) {
       systemStatusEl.innerHTML =
         '<div class="empty">Design-system root not resolved. Set <span class="mono">DS_ROOT</span> or keep the DS repo reachable so the monitor can read contracts live.</div>' +
-        (status?.health ? renderHealthBlock(status.health) : '') +
+        (status?.health || status?.inspection
+          ? renderHealthBlock(status.health, status.inspection, status.gapPolicy)
+          : '') +
         '<div class="row"><button class="btn" id="btn-resync-status">Refresh live catalog</button></div>';
       document.getElementById('btn-resync-status')?.addEventListener('click', async () => {
         const next = await window.monitorApi.resyncSystemStatus();
@@ -497,7 +528,7 @@
         ` · last Check ${escapeHtml(checked)}${escapeHtml(liveMeta)}${dsMeta}</div>` +
       `<div class="chips">${lanes}</div>` +
       `<ul class="area-grid">${areas}</ul>` +
-      renderHealthBlock(status.health) +
+      renderHealthBlock(status.health, status.inspection, status.gapPolicy) +
       (liveItems.length
         ? (otherBlock || `<div class="meta">${liveLabel}</div>`) + untrackedBlock
         : `<div class="meta">${liveLabel}</div>`) +

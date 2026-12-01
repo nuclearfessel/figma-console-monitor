@@ -269,6 +269,14 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="6dp" />
+                        <TextView
+                            android:id="@+id/systemInspectionMeta"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:textColor="@color/sds_muted"
+                            android:textSize="12sp"
+                            android:visibility="gone" />
                         <GridLayout
                             android:id="@+id/systemAreas"
                             android:layout_width="match_parent"

@@ -68,6 +68,7 @@ struct SystemStatusModel {
     var lanes: [LaneChip] = []
     var healthMeta: String = ""
     var healthChips: [LaneChip] = []
+    var inspectionMeta: String = ""
     var areas: [AreaChip] = []
     var driftsMeta: String = ""
     var drifts: [DriftItem] = []
@@ -325,6 +326,32 @@ enum SnapshotParser {
                 }
             }
         }
+
+        var inspectionBits: [String] = []
+        if let inspection = json["inspection"] as? [String: Any] {
+            inspectionBits.append("Last inspection")
+            if let date = inspection["date"] as? String, !date.isEmpty {
+                inspectionBits.append(date)
+            }
+            if let overall = inspection["overall"] as? Int {
+                inspectionBits.append("\(overall)/100")
+            } else if let overall = inspection["overall"] as? Double {
+                inspectionBits.append("\(Int(overall))/100")
+            }
+            if let status = inspection["status"] as? String, !status.isEmpty {
+                inspectionBits.append(status == "needs-work" ? "needs work" : status)
+            }
+            if let due = inspection["due"] as? Bool, due {
+                inspectionBits.append("due")
+            }
+        }
+        if let gap = json["gapPolicy"] as? [String: Any],
+           let uncovered = gap["uncovered"] as? String,
+           !uncovered.isEmpty {
+            if inspectionBits.isEmpty { inspectionBits.append("Last inspection") }
+            inspectionBits.append("gaps → \(uncovered)")
+        }
+        model.inspectionMeta = inspectionBits.joined(separator: " · ")
 
         // Prefer server-ordered `areas` from the loaded status pack (dynamic per system).
         if let areasArr = json["areas"] as? [[String: Any]], !areasArr.isEmpty {

@@ -22,6 +22,7 @@ A lightweight desktop window that watches your local Figma setup. Think of it as
 - Connection health (is Figma sharing? is the helper alive?)
 - System Status from the loaded status pack — impact summary, pass/drift chips, area counts, live drifts
 - System Health — six-category score from live Bridge inventories (Naming, Tokens, Components, A11y, Consistency, Coverage)
+- Last inspection — optional Brad-style deep pass (`inspection` / `gapPolicy` on the status pack; see [`docs/inspection-station-matrix.md`](docs/inspection-station-matrix.md)). Separate from live Health.
 - The file and page you’re in
 - What’s selected on the canvas
 - Recent edits and messages from Figma
@@ -94,10 +95,13 @@ The monitor runs a **generalized Check!** against whichever design system it’s
 ```bash
 npm run check                 # lanes + System Health + rewrite shared/system-status.json
 npm run sync-system-status    # pack sync only (fixture helper)
+npm run sync-inspection       # merge Brad-style ds-inspection → pack inspection/gapPolicy
+npm run sync-inspection -- --fixture-only   # Simple DS fixture summary only
 node scripts/qa-health.mjs    # synthetic Bridge → health scorer regression
 ```
 
 - **Monitor Check!** = observe: profile lanes + live catalog drifts + **System Health** gauges from Desktop Bridge inventories (detect only).
+- **Last inspection** = optional episodic deep pass (Brad `ds-inspection` / Console MCP). Not blended into live Health — see [`docs/inspection-station-matrix.md`](docs/inspection-station-matrix.md).
 - **DS-repo agent Check!** (e.g. Simple DS) = full gate that can burn/fix findings. Same vocabulary; different job.
 
 Profile knobs under `health` (e.g. `tokensOnly`, `foundationsLibraryId`) keep scoring stack-agnostic. Missing Bridge variables mark categories **unavailable** — never fake zeros. Phones get slim health chips on `/system-status`.

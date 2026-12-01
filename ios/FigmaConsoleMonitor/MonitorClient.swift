@@ -359,6 +359,7 @@ final class MonitorClient: ObservableObject {
             && a.lanes == b.lanes
             && a.healthMeta == b.healthMeta
             && a.healthChips == b.healthChips
+            && a.inspectionMeta == b.inspectionMeta
             && a.areas == b.areas
             && a.drifts == b.drifts
             && a.snapshotDrifts == b.snapshotDrifts
