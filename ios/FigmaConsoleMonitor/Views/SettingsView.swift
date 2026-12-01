@@ -87,6 +87,8 @@ struct SettingsView: View {
 
     @ViewBuilder
     private func settingsBlock<Content: View>(title: String, @ViewBuilder content: () -> Content) -> some View {
+        // Build once so we don't pass a non-escaping builder into MonitorSection's stored `@ViewBuilder`.
+        let block = content()
         if isDrawer {
             VStack(alignment: .leading, spacing: 0) {
                 Text(title.uppercased())
@@ -94,12 +96,12 @@ struct SettingsView: View {
                     .tracking(0.66)
                     .foregroundStyle(Sds.muted(scheme))
                     .padding(.bottom, 10)
-                content()
+                block
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         } else {
-            MonitorSection(title: title, content: content)
+            MonitorSection(title: title) { block }
         }
     }
 
