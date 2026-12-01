@@ -272,6 +272,9 @@ const methodsBlock = `
 
   private async refreshVariablesInventory(fileKey: string): Promise<void> {
     try {
+      // Skip getPublishStatusAsync here — 60+ await round-trips routinely time out on
+      // Foundations-sized libraries and leave libraryInventories empty while components
+      // still crawl fine. Live audit can soft-skip unpublished limp without per-var status.
       const code = \`
         const collections = [];
         const variables = [];
@@ -289,15 +292,7 @@ const methodsBlock = `
             });
           }
           const vars = await figma.variables.getLocalVariablesAsync();
-          let statusChecked = 0;
           for (const v of vars) {
-            let publishStatus = null;
-            try {
-              if (typeof v.getPublishStatusAsync === 'function' && statusChecked < 60) {
-                publishStatus = await v.getPublishStatusAsync();
-                statusChecked++;
-              }
-            } catch (e) {}
             variables.push({
               id: v.id,
               name: v.name,
@@ -305,13 +300,9 @@ const methodsBlock = `
               resolvedType: v.resolvedType,
               variableCollectionId: v.variableCollectionId,
               scopes: v.scopes || [],
-              publishStatus
+              publishStatus: null
             });
           }
-          const unpublishedCount = variables.filter((v) => {
-            const s = String(v.publishStatus || '');
-            return s === 'MODIFIED' || s.includes('MODIFIED');
-          }).length;
         } catch (e) {
           return {
             fileKey: figma.fileKey || null,
@@ -327,17 +318,20 @@ const methodsBlock = `
           source: 'bridge-full',
           coverage: 'all-local',
           collections, variables,
-          unpublishedCount
+          unpublishedCount: 0
         };
       \`;
       const crawl = await this.sendCommand('EXECUTE_CODE', { code, timeout: 45000 }, 50000, fileKey);
-      const payload = crawl?.result ?? crawl;
-      if (payload && (payload.variables || payload.collections)) {
+      let payload = crawl?.result ?? crawl;
+      // Some bridge responses double-wrap { result: { variables, collections } }.
+      if (payload && !Array.isArray(payload.variables) && payload.result && typeof payload.result === 'object') {
+        payload = payload.result;
+      }
+      if (payload && (Array.isArray(payload.variables) || Array.isArray(payload.collections))) {
         const fk =
           (typeof payload.fileKey === 'string' && payload.fileKey) ||
           fileKey ||
           this.getConnectedFileInfo()?.fileKey;
-        // Keep "active" mirrors for the file we just crawled when it is active.
         const active = this.getConnectedFileInfo();
         if (active?.fileKey && fk === active.fileKey) {
           this._variablesInventory = payload as Record<string, unknown>;

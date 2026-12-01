@@ -274,11 +274,16 @@
       .join('');
     const metaBits = [];
     if (health.fileName || health.fileKey) metaBits.push(health.fileName || health.fileKey);
-    if (health.meta?.variableCount != null) metaBits.push(`${health.meta.variableCount} vars`);
-    if (health.meta?.tokensOnly) metaBits.push('tokens-only');
-    if (!health.available) {
-      metaBits.push('open Foundations with Desktop Bridge');
+    if (health.available && health.meta?.variableCount != null) {
+      metaBits.push(`${health.meta.variableCount} vars`);
     }
+    if (health.meta?.tokensOnly) metaBits.push('tokens-only');
+    const waitReason =
+      !health.available && Array.isArray(health.summary) && health.summary[0]
+        ? health.summary[0]
+        : !health.available
+          ? 'Waiting on Foundations Bridge inventory.'
+          : '';
     return (
       `<div class="health-block" id="system-health">` +
         `<div class="health-head">` +
@@ -290,8 +295,9 @@
             health.status === 'needs-work' ? 'Needs work' : health.status || 'unavailable'
           )}</div>` +
         `</div>` +
-        `<div class="health-hint">Live Bridge score for the publisher library — observe only. Run Check! in the DS repo to burn findings.</div>` +
+        `<div class="health-hint">Always scores the publisher / Foundations library (tokens), not whichever file is focused. Observe only — run Check! in the DS repo to burn findings.</div>` +
         (metaBits.length ? `<div class="meta">${escapeHtml(metaBits.join(' · '))}</div>` : '') +
+        (waitReason ? `<div class="meaning" style="margin:6px 0">${escapeHtml(waitReason)}</div>` : '') +
         (gauges ? `<ul class="health-gauges">${gauges}</ul>` : '') +
         (findingHtml ? `<ul class="health-findings">${findingHtml}</ul>` : '') +
         `<div class="row" style="margin-top:10px">` +

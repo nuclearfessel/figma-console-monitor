@@ -83,6 +83,36 @@ console.log('— unavailable when no Bridge inventory —');
   assert(report.status === 'unavailable', 'status unavailable');
 }
 
+console.log('— pack fileKeys used when Check! profile empty —');
+{
+  const { runHealth } = require('../lib/health');
+  const packish = {
+    foundationsFileKey: FOUNDATIONS,
+    componentsFileKey: COMPONENTS,
+    libraries: profile.libraries,
+    health: profile.health,
+    checkProfile: 'simple-ds',
+  };
+  const connectedEmpty = {
+    bridgeConnected: true,
+    activeFile: { fileKey: COMPONENTS, fileName: 'Components' },
+    connectedFiles: [
+      { fileKey: COMPONENTS, fileName: 'Components', isActive: true },
+      { fileKey: FOUNDATIONS, fileName: 'Foundations', isActive: false },
+    ],
+    libraryInventories: {},
+    variablesInventory: null,
+  };
+  const report = runHealth({ catalog: packish, snapshot: connectedEmpty });
+  assert(report.fileKey === FOUNDATIONS, 'catalog foundations fileKey resolved');
+  assert(report.available === false, 'connected but empty inventory → unavailable');
+  assert(
+    String(report.summary?.[0] || '').includes('variable inventory has not arrived'),
+    'message mentions crawl wait, not missing profile'
+  );
+  assert(report.overall == null, 'no fake overall from tokensOnly deferral alone');
+}
+
 console.log('— tokensOnly rich inventory scores —');
 {
   const report = scoreSystemHealth(profile, richSnap);
@@ -97,17 +127,21 @@ console.log('— tokensOnly rich inventory scores —');
   assert(Array.isArray(report.slim.categories) && report.slim.categories.length === 6, 'slim has 6 categories');
 }
 
-console.log('— missing variables → category unavailable, not zeros —');
+console.log('— missing variables → unavailable overall, not fake zeros —');
 {
   const emptySnap = {
     bridgeConnected: true,
     activeFile: { fileKey: FOUNDATIONS, fileName: 'Foundations' },
+    connectedFiles: [{ fileKey: FOUNDATIONS, fileName: 'Foundations', isActive: true }],
     libraryInventories: {},
   };
   const report = scoreSystemHealth(profile, emptySnap);
-  const tokenArch = report.categories.find((c) => c.id === 'token-architecture');
-  assert(tokenArch?.unavailable === true, 'token-architecture unavailable without vars');
-  assert(report.overall == null || report.categories.some((c) => !c.unavailable), 'no fake all-zero overall from empty');
+  assert(report.available === false, 'empty inventory → unavailable');
+  assert(report.overall == null, 'overall null (not fake zero)');
+  assert(
+    String(report.summary?.[0] || '').toLowerCase().includes('inventory'),
+    'summary explains missing inventory'
+  );
 }
 
 console.log('— health.required fails Check! soft-skip default —');
