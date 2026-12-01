@@ -331,8 +331,8 @@
     const strip = renderInspectionStrip(inspection, gapPolicy, hints);
     const actions =
       `<div class="row">` +
-        `<button type="button" class="btn" id="btn-refresh-health">Refresh health</button>` +
-        `<button type="button" class="btn" id="btn-copy-preflight">Copy preflight</button>` +
+        `<button type="button" class="btn tone-action" id="btn-refresh-health">Refresh health</button>` +
+        `<button type="button" class="btn tone-action" id="btn-copy-preflight">Copy preflight</button>` +
       `</div>`;
     if (!health) {
       return (
@@ -490,7 +490,7 @@
         '<div class="status-stack">' +
           '<div class="empty">Design-system root not resolved. Set <span class="mono">DS_ROOT</span> or keep the DS repo reachable so the monitor can read contracts live.</div>' +
           (status?.health || status?.inspection ? healthHtml(status) : '') +
-          '<div class="row"><button class="btn" id="btn-resync-status">Refresh live catalog</button></div>' +
+          '<div class="row"><button class="btn tone-action" id="btn-resync-status">Refresh live catalog</button></div>' +
         '</div>';
       document.getElementById('btn-resync-status')?.addEventListener('click', async () => {
         const next = await window.monitorApi.resyncSystemStatus();
@@ -653,7 +653,7 @@
               `<ul class="drift-list">${drifts}</ul>` +
             `</details>`
           : '') +
-        `<div class="row"><button class="btn" id="btn-resync-status">Refresh live catalog</button></div>` +
+        `<div class="row"><button class="btn tone-action" id="btn-resync-status">Refresh live catalog</button></div>` +
       `</div>`;
     systemStatusEl.innerHTML =
       `<div class="status-stack">` +

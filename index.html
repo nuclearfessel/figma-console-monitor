@@ -51,6 +51,12 @@
       --chip: #EFEFEF;
       --btn-bg: #EFEFEF;
       --btn-border: #C8C8C8;
+      /* Shared muted action fill — warm (light). Hover steps down enough to read
+         clearly vs rest; #111 text stays well above 4.5:1 on the hover fill. */
+      --btn-action-bg: #F0E4D4;
+      --btn-action-border: #D0B898;
+      --btn-action-hover-bg: #D7B992;
+      --btn-action-hover-border: #B89268;
       --primary: #111111;
       --on-primary: #FFFFFF;
       --scrim: rgba(12, 12, 13, 0.4);
@@ -74,6 +80,11 @@
       --chip: #2C2C2C;
       --btn-bg: #2C2C2C;
       --btn-border: #383838;
+      /* Shared muted action fill — warm (dark) */
+      --btn-action-bg: #42362C;
+      --btn-action-border: #5E4E3E;
+      --btn-action-hover-bg: #524538;
+      --btn-action-hover-border: #6E5C4A;
       --primary: #F5F5F5;
       --on-primary: #111111;
       --scrim: rgba(0, 0, 0, 0.55);
@@ -185,8 +196,20 @@
       -webkit-mask: var(--icon-mask) center / contain no-repeat;
       mask: var(--icon-mask) center / contain no-repeat;
     }
-    #titlebar button:hover { filter: brightness(0.96); }
-    html[data-theme="sds-dark"] #titlebar button:hover { filter: brightness(1.12); }
+    #titlebar button,
+    #titlebar button:hover,
+    #titlebar button:focus-visible,
+    #titlebar button:active {
+      color: var(--text);
+      font-weight: 500;
+      filter: none;
+      opacity: 1;
+    }
+    #titlebar button:hover,
+    #titlebar button:focus-visible {
+      background: var(--btn-action-hover-bg);
+      border-color: var(--btn-action-hover-border);
+    }
     #status-row {
       flex: 0 0 auto;
       display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
@@ -250,8 +273,8 @@
       grid-template-columns: minmax(280px, 2fr) minmax(200px, 1fr) minmax(200px, 1fr);
       grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
       grid-template-areas:
-        "system file edits"
-        "system selection console";
+        "system file selection"
+        "system edits console";
       gap: 12px;
       padding: 12px;
       align-content: stretch;
@@ -633,13 +656,68 @@
     .btn {
       border: 1px solid var(--btn-border); background: var(--btn-bg); color: var(--text);
       border-radius: 6px; padding: 6px 10px; cursor: pointer; font: 500 12px/1.2 var(--font);
+      font-weight: 500;
+      filter: none;
+      opacity: 1;
     }
-    .btn:hover { filter: brightness(0.96); }
-    html[data-theme="sds-dark"] .btn:hover { filter: brightness(1.12); }
+    .btn,
+    .btn:hover,
+    .btn:focus,
+    .btn:focus-visible,
+    .btn:active {
+      color: var(--text);
+      font-weight: 500;
+      filter: none;
+      opacity: 1;
+    }
+    .btn:hover,
+    .btn:focus-visible {
+      background: var(--btn-action-hover-bg);
+      border-color: var(--btn-action-hover-border);
+    }
     .btn.primary {
-      background: var(--primary); color: var(--on-primary); border-color: var(--primary);
+      background: var(--primary);
+      border-color: var(--primary);
     }
-    .btn.primary:hover { filter: none; opacity: 0.9; }
+    .btn.primary,
+    .btn.primary:hover,
+    .btn.primary:focus,
+    .btn.primary:focus-visible,
+    .btn.primary:active {
+      color: var(--on-primary);
+      font-weight: 500;
+      filter: none;
+      opacity: 1;
+    }
+    .btn.primary:hover,
+    .btn.primary:focus-visible {
+      background: var(--gray-800);
+      border-color: var(--gray-800);
+    }
+    html[data-theme="sds-dark"] .btn.primary:hover,
+    html[data-theme="sds-dark"] .btn.primary:focus-visible {
+      background: #E0E0E0;
+      border-color: #E0E0E0;
+    }
+    .btn.tone-action {
+      background: var(--btn-action-bg);
+      border-color: var(--btn-action-border);
+    }
+    .btn.tone-action,
+    .btn.tone-action:hover,
+    .btn.tone-action:focus,
+    .btn.tone-action:focus-visible,
+    .btn.tone-action:active {
+      color: var(--text);
+      font-weight: 500;
+      filter: none;
+      opacity: 1;
+    }
+    .btn.tone-action:hover,
+    .btn.tone-action:focus-visible {
+      background: var(--btn-action-hover-bg);
+      border-color: var(--btn-action-hover-border);
+    }
     .mono { font-family: var(--mono); font-size: 11px; word-break: break-all; color: var(--muted); line-height: 1.45; }
     label.toggle { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 500; line-height: 1.4; }
 
@@ -876,14 +954,14 @@
       <section>
         <div class="section-head">
           <h2>Recent edits</h2>
-          <button type="button" class="btn" id="btn-clear-changes" title="Clear recent edits" hidden>Clear</button>
+          <button type="button" class="btn tone-action" id="btn-clear-changes" title="Clear recent edits" hidden>Clear</button>
         </div>
         <div class="body" id="changes"><div class="empty">No edits recorded yet</div></div>
       </section>
       <section>
         <div class="section-head">
           <h2>Messages from Figma</h2>
-          <button type="button" class="btn" id="btn-clear-console" title="Clear messages from Figma" hidden>Clear</button>
+          <button type="button" class="btn tone-action" id="btn-clear-console" title="Clear messages from Figma" hidden>Clear</button>
         </div>
         <div class="body" id="console"><div class="empty">No messages yet</div></div>
       </section>
