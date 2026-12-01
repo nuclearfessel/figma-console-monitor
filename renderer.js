@@ -231,8 +231,8 @@
     if (!systemStatusEl) return;
     if (!status || !status.ok) {
       systemStatusEl.innerHTML =
-        '<div class="empty">System Status pack missing. Run <span class="mono">npm run sync-system-status</span> after Check!.</div>' +
-        '<div class="row"><button class="btn" id="btn-resync-status">Refresh status pack</button></div>';
+        '<div class="empty">Design-system root not resolved. Set <span class="mono">DS_ROOT</span> or keep the DS repo reachable so the monitor can read contracts live.</div>' +
+        '<div class="row"><button class="btn" id="btn-resync-status">Refresh live catalog</button></div>';
       document.getElementById('btn-resync-status')?.addEventListener('click', async () => {
         const next = await window.monitorApi.resyncSystemStatus();
         renderSystemStatus(next);
@@ -386,13 +386,13 @@
         : `<div class="meta">${liveLabel}</div>`) +
       `<div class="status-section">` +
         (drifts
-          ? `<div class="section-title">Check! snapshot drift</div>` +
-            `<div class="section-hint">From the last synced status pack — not the live Bridge crawl.</div>` +
+          ? `<div class="section-title">Check! lane drift</div>` +
+            `<div class="section-hint">From the DS Check! snapshot on disk — contracted surfaces themselves come from live contracts.</div>` +
             `<ul class="drift-list">${drifts}</ul>`
-          : `<div class="section-title">Check! snapshot</div>` +
-            `<div class="section-hint">No Drift tags in the last Check! snapshot.</div>`) +
+          : `<div class="section-title">Check! lanes</div>` +
+            `<div class="section-hint">No Drift tags in the DS Check! snapshot.</div>`) +
       `</div>` +
-      `<div class="row"><button class="btn" id="btn-resync-status">Refresh status pack</button></div>`;
+      `<div class="row"><button class="btn" id="btn-resync-status">Refresh live catalog</button></div>`;
     document.getElementById('btn-resync-status')?.addEventListener('click', async () => {
       const next = await window.monitorApi.resyncSystemStatus();
       if (lastSnapshot) {

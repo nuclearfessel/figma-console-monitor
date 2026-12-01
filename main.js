@@ -24,6 +24,8 @@ const {
   setActiveProfile,
   getActiveState,
 } = require('./lib/check/registry');
+const { setWritableMonitorRoot } = require('./lib/pack-store');
+const { loadLiveCatalog, rememberDsRoot, resolveLiveDsRoot } = require('./lib/live-surfaces');
 
 const PORT_START = 9223;
 const PORT_END = 9232;
@@ -661,13 +663,19 @@ ipcMain.handle('system-status:get', async (_e, snapshot) => {
 
 ipcMain.handle('system-status:resync', async () => {
   try {
-    // In-process sync — never spawn process.execPath (that's Electron, which opens a new window).
-    syncSystemStatus();
-    for (const rel of ['./shared/system-status.json', './shared/simple-ds-system-status.json']) {
-      try {
-        delete require.cache[require.resolve(rel)];
-      } catch {}
+    // Refresh live catalog from DS contracts — pack write is optional bootstrap only.
+    setWritableMonitorRoot(app.getPath('userData'));
+    const dsRoot = resolveLiveDsRoot({ force: true });
+    if (dsRoot) rememberDsRoot(dsRoot);
+    try {
+      syncSystemStatus({
+        dsRoot: dsRoot || undefined,
+        monitorRoot: require('./lib/pack-store').effectiveMonitorRoot(),
+      });
+    } catch {
+      // Live catalog does not require writing a pack; continue.
     }
+    loadLiveCatalog({ dsRoot: dsRoot || undefined });
     return statusWithDismissals(null);
   } catch (err) {
     return {
@@ -780,6 +788,15 @@ if (gotSingleInstanceLock) {
 
 app.whenReady().then(async () => {
   if (!gotSingleInstanceLock) return;
+  // Portable/asar: remember writable root; resolve DS live (contracts), never trust asar surfaces.
+  setWritableMonitorRoot(app.getPath('userData'));
+  try {
+    const dsRoot = resolveLiveDsRoot();
+    if (dsRoot) rememberDsRoot(dsRoot);
+    loadLiveCatalog({ dsRoot: dsRoot || undefined });
+  } catch (err) {
+    console.warn('[live-surfaces] initial catalog failed:', err && err.message ? err.message : err);
+  }
   ensureToken();
   createPanel();
   createTray();

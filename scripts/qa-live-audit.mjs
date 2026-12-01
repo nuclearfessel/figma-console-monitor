@@ -529,11 +529,106 @@ try {
   else ok('loadDismissedSet reads persisted keys');
   dismissedMod.dismissUntracked(tmpDismiss, [{ nodeId: '9:9', name: 'Solo' }]);
   const loaded2 = dismissedMod.loadDismissedSet(tmpDismiss);
-  if (!loaded2.has('node::9:9') && !loaded2.has('name:Solo')) {
-    bad('dismiss without fileKey should still store node/name keys');
-  } else ok('dismiss without fileKey stores fallback keys');
+  if (loaded2.has('node::9:9') || loaded2.has('name:Solo')) {
+    bad('dismiss without fileKey must not store name/node-only keys');
+  } else ok('dismiss without fileKey skips unstable keys');
+
+  // Legacy name-scoped keys must not silence a newly published component node
+  fs.writeFileSync(
+    tmpDismiss,
+    JSON.stringify({
+      updatedAt: new Date().toISOString(),
+      items: [
+        'name:BrandNewThing',
+        `${pack.componentsFileKey}::name:BrandNewThing`,
+        'node::999:1',
+      ],
+    })
+  );
+  const legacySet = dismissedMod.loadDismissedSet(tmpDismiss);
+  if (legacySet.size !== 0) bad('sanitize should drop name/node-only dismiss keys');
+  else ok('legacy name dismiss keys sanitized on load');
+  const nameSilenceAudit = auditLive({
+    pack,
+    snapshot: compSnap,
+    dismissedUntracked: new Set(['name:BrandNewThing', `${pack.componentsFileKey}::name:BrandNewThing`]),
+  });
+  const nameStill = nameSilenceAudit.liveDrifts.filter((d) => d.ruleId === 'untracked-component');
+  if (!nameStill.some((d) => d.nodeId === '999:1')) {
+    bad('name-scoped dismiss must not hide a new published component node');
+  } else ok('name-scoped dismiss no longer hides new nodes');
 } finally {
   try { fs.unlinkSync(tmpDismiss); } catch {}
+}
+
+// Live catalog — stale pack.surfaces must not hide contracts that exist on disk
+{
+  const { loadLiveCatalog } = require('../lib/live-surfaces.js');
+  const tmpDs = path.join(ROOT, '.tmp-qa-live-catalog-ds');
+  try {
+    fs.rmSync(tmpDs, { recursive: true, force: true });
+    fs.mkdirSync(path.join(tmpDs, 'src', 'contracts'), { recursive: true });
+    fs.mkdirSync(path.join(tmpDs, 'src', 'system'), { recursive: true });
+    fs.writeFileSync(
+      path.join(tmpDs, 'src', 'contracts', 'BrandNewLive.contract.json'),
+      JSON.stringify(
+        {
+          name: 'BrandNewLive',
+          figma: {
+            source: 'figma',
+            fileKey: pack.componentsFileKey,
+            nodeId: '777:1',
+          },
+          storybook: { title: 'Components/BrandNewLive' },
+          props: [],
+        },
+        null,
+        2
+      )
+    );
+    const live = loadLiveCatalog({ dsRoot: tmpDs });
+    if (!live.ok) bad(`loadLiveCatalog failed: ${live.error}`);
+    else ok('loadLiveCatalog builds from DS contracts');
+    const hit = (live.surfaces || []).find((s) => s.name === 'BrandNewLive' && s.nodeId === '777:1');
+    if (!hit) bad('live catalog missing BrandNewLive contract surface');
+    else ok('live catalog includes new contract not in pack');
+
+    const stalePack = {
+      ...pack,
+      source: tmpDs,
+      surfaces: (pack.surfaces || []).filter((s) => s.name !== 'BrandNewLive'),
+      summary: { total: 0, byArea: {}, areaOrder: [], drifts: [] },
+    };
+    if ((stalePack.surfaces || []).some((s) => s.name === 'BrandNewLive')) {
+      bad('stale pack fixture unexpectedly contains BrandNewLive');
+    } else ok('stale pack omits BrandNewLive surfaces');
+
+    const snap = {
+      activeFile: {
+        fileKey: pack.componentsFileKey,
+        fileName: 'Components',
+        currentPage: 'Forms',
+      },
+      selection: { nodes: [{ id: '777:1', name: 'BrandNewLive' }] },
+    };
+    const imp = liveImplication(live, snap);
+    if (imp.level === 'untracked' || !/BrandNewLive/i.test(imp.where || '')) {
+      bad(`liveImplication should track BrandNewLive, got ${imp.level} ${imp.title}`);
+    } else ok('liveImplication tracks contract absent from pack.surfaces');
+
+    const status = publicStatus(stalePack, snap);
+    const compArea = (status.areas || []).find((a) => a.name === 'Components');
+    if (!status.ok || !compArea || compArea.total < 1) {
+      bad('publicStatus from stale pack should rebuild live Components surfaces');
+    } else ok('publicStatus rebuilds live catalog over stale pack');
+    if (status.implication?.level === 'untracked') {
+      bad('publicStatus must not report untracked for live contract');
+    } else ok('publicStatus does not untrack live contract');
+  } finally {
+    try {
+      fs.rmSync(tmpDs, { recursive: true, force: true });
+    } catch {}
+  }
 }
 
 // Wrong-file componentsInventory must not drive Components node-missing
