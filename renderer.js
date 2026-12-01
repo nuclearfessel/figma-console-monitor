@@ -754,17 +754,23 @@
   }
 
   dsAutoEl?.addEventListener('change', async () => {
+    const previous = !dsAutoEl.checked;
     try {
       if (dsAutoEl.checked) {
         const info = await window.monitorApi.setDesignSystem({ mode: 'auto' });
         renderDesignSystemSettings(info);
       } else {
         const profileId = dsSelectEl?.value;
-        const info = await window.monitorApi.setDesignSystem({ mode: 'locked', profileId });
+        const info = await window.monitorApi.setDesignSystem({
+          mode: 'locked',
+          profileId: profileId || undefined,
+        });
         renderDesignSystemSettings(info);
       }
       await refreshSystemStatus(lastSnapshot);
     } catch (err) {
+      // Revert the checkbox so UI matches the failed write (common on older asar builds).
+      if (dsAutoEl) dsAutoEl.checked = previous;
       showToast(String(err.message || err));
     }
   });

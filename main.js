@@ -702,10 +702,12 @@ ipcMain.handle('system-status:clear-dismissed', async () => {
 ipcMain.handle('design-system:get', async () => designSystemInfo());
 
 ipcMain.handle('design-system:set', async (_e, payload) => {
+  setWritableMonitorRoot(app.getPath('userData'));
   const mode = payload?.mode === 'locked' ? 'locked' : 'auto';
   if (mode === 'auto') {
     const state = getActiveState();
-    if (state.profileId) setActiveProfile(state.profileId, { mode: 'auto' });
+    const profileId = state.profileId || state.profiles?.[0]?.id;
+    if (profileId) setActiveProfile(profileId, { mode: 'auto' });
     const fileKey =
       lastMonitorSnapshot?.activeFile?.fileKey ||
       payload?.fileKey ||
@@ -715,7 +717,8 @@ ipcMain.handle('design-system:set', async (_e, payload) => {
     notifyDesignSystem({ ...info, switched: true, reason: 'settings-auto' });
     return info;
   }
-  const profileId = payload?.profileId;
+  const profileId =
+    payload?.profileId || getActiveState().profileId || getActiveState().profiles?.[0]?.id;
   if (!profileId) throw new Error('profileId required when locking design system');
   setActiveProfile(profileId, { mode: 'locked' });
   lastDesignSystemProfileId = profileId;
