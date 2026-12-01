@@ -233,6 +233,50 @@ else ok('missing-library-subscription');
 if (!rules.get('upstream-var-missing')) bad('missing upstream-var-missing');
 else ok('upstream-var-missing');
 
+// Key-match: consumer binds VariableID:<40-hex-key>/… while publisher inventory
+// stores local VariableID:n:m + key — must not false-flag upstream-var-missing.
+{
+  const libKey = 'a'.repeat(40);
+  const keySnap = {
+    ...snap,
+    libraryInventories: {
+      AAA: {
+        fileKey: 'AAA',
+        unpublishedCount: 0,
+        variables: [
+          { id: 'VariableID:1:195', key: libKey, name: 'color/bg' },
+          { id: 'VariableID:1:196', key: 'b'.repeat(40), name: 'color/fg' },
+        ],
+      },
+    },
+    librarySubscriptions: {
+      DDD: {
+        collections: [
+          {
+            libraryName: 'Brand Tokens',
+            name: 'Color',
+            key: 'c1',
+            variables: [
+              { key: libKey, name: 'color/bg' },
+              { key: 'b'.repeat(40), name: 'color/fg' },
+            ],
+          },
+        ],
+      },
+    },
+    libraryUsage: {
+      DDD: {
+        variableIds: [`VariableID:${libKey}/1:10`, `VariableID:${'b'.repeat(40)}/1:11`],
+        variableKeys: [libKey, 'b'.repeat(40)],
+      },
+    },
+  };
+  const keyLive = auditLive({ pack: multi, snapshot: keySnap });
+  const missing = keyLive.liveDrifts.filter((d) => d.ruleId === 'upstream-var-missing');
+  if (missing.length) bad(`key-matched library vars false-flagged upstream-var-missing (${missing.length})`);
+  else ok('upstream-var-missing skipped when library keys match');
+}
+
 // Legs must include libraries
 const badLegs = live.liveDrifts.filter(
   (d) => d.area === 'Libraries' && !(d.legs || []).includes('libraries')

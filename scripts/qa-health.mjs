@@ -12,7 +12,9 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 
 const { scoreSystemHealth, runHealth, healthConfig } = require('../lib/health');
+const { scoreModeCoverageFinding, scoreTokenArchitecture, scoreConsistency } = require('../lib/health/score');
 const { publicStatus } = require('../lib/system-status');
+const { adaptSnapshotForHealth } = require('../lib/health/adapter');
 
 let failed = 0;
 function ok(msg) {
@@ -176,6 +178,45 @@ console.log('— runHealth persist —');
 {
   const report = runHealth({ profile, snapshot: richSnap, persistDir: path.join(ROOT, '.tmp') });
   assert(report.overall != null, 'runHealth scores');
+}
+
+console.log('— mode coverage (MCP token-mode-coverage) —');
+{
+  // Anonymous fixtures: no product names / file keys in the scorer path.
+  const primSem = scoreModeCoverageFinding([
+    { name: 'Primitives', modes: [{ name: 'Default' }] },
+    { name: 'Semantic', modes: [{ name: 'Light' }, { name: 'Dark' }] },
+    { name: 'Size', modes: [{ name: 'Default' }] },
+  ]);
+  assert(primSem.score === 100, `primitive+semantic multi-mode → 100 (got ${primSem.score})`);
+
+  const allSingle = scoreModeCoverageFinding([
+    { name: 'Primitives', modes: [{ name: 'Default' }] },
+    { name: 'Scale', modes: [{ name: 'Default' }] },
+    { name: 'Size', modes: [{ name: 'Default' }] },
+  ]);
+  assert(allSingle.score === 50, `all single-mode → low/50 (got ${allSingle.score})`);
+
+  const mostlyMulti = scoreModeCoverageFinding([
+    { name: 'Color', modes: [{ name: 'Light' }, { name: 'Dark' }] },
+    { name: 'Theme', modes: [{ name: 'A' }, { name: 'B' }, { name: 'C' }] },
+    { name: 'Space', modes: [{ name: 'Default' }] },
+  ]);
+  assert(mostlyMulti.score === 100, `mostly multi-mode → 100 (got ${mostlyMulti.score})`);
+
+  const data = adaptSnapshotForHealth(profile, richSnap);
+  const tokens = scoreTokenArchitecture(data);
+  const mode = tokens.findings.find((f) => f.id === 'token-mode-coverage');
+  assert(mode && mode.score === 100, 'rich fixture mode coverage 100');
+  assert(String(mode.details || '').includes('modes'), 'mode finding text mentions modes');
+}
+
+console.log('— consistency delimiter among delimited names —');
+{
+  const data = adaptSnapshotForHealth(profile, richSnap);
+  const consist = scoreConsistency(data);
+  const delim = consist.findings.find((f) => f.id === 'consistency-delimiter');
+  assert(delim && delim.score === 100, `slash-only names → delimiter 100 (got ${delim?.score})`);
 }
 
 if (failed) {
