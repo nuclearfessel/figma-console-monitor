@@ -881,6 +881,7 @@ class MainActivity : AppCompatActivity() {
             binding.systemLanes.removeAllViews()
             binding.systemHealth.removeAllViews()
             binding.systemHealthMeta.visibility = View.GONE
+            binding.systemInspectionMeta.visibility = View.GONE
             binding.systemAreas.removeAllViews()
             binding.systemDriftsMeta.text = ""
             binding.systemDrifts.removeAllViews()
@@ -955,6 +956,7 @@ class MainActivity : AppCompatActivity() {
         }
         renderSystemLanes(json.optJSONObject("lanes"))
         renderSystemHealth(json.optJSONObject("health") ?: json.optJSONObject("healthSlim"))
+        renderInspectionMeta(json.optJSONObject("inspection"), json.optJSONObject("gapPolicy"))
         renderSystemAreas(json)
         binding.systemDrifts.removeAllViews()
         val drifts = summary?.optJSONArray("drifts") ?: json.optJSONArray("drifts")
@@ -1277,6 +1279,31 @@ class MainActivity : AppCompatActivity() {
                 )
             )
         }
+    }
+
+    private fun renderInspectionMeta(inspection: JSONObject?, gapPolicy: JSONObject?) {
+        if (inspection == null && gapPolicy == null) {
+            binding.systemInspectionMeta.visibility = View.GONE
+            return
+        }
+        val bits = mutableListOf<String>()
+        bits.add("Last inspection")
+        inspection?.optString("date")?.takeIf { it.isNotBlank() }?.let { bits.add(it) }
+        if (inspection != null && !inspection.isNull("overall")) {
+            bits.add("${inspection.optInt("overall")}/100")
+        }
+        inspection?.optString("status")?.takeIf { it.isNotBlank() }?.let {
+            bits.add(if (it == "needs-work") "needs work" else it)
+        }
+        if (inspection?.optBoolean("due", false) == true) {
+            val overdue = inspection.optInt("daysOverdue", 0)
+            bits.add(if (overdue > 0) "${overdue}d overdue" else "due")
+        }
+        gapPolicy?.optString("uncovered")?.takeIf { it.isNotBlank() }?.let {
+            bits.add("gaps → $it")
+        }
+        binding.systemInspectionMeta.visibility = View.VISIBLE
+        binding.systemInspectionMeta.text = bits.joinToString(" · ")
     }
 
     private fun renderSystemHealth(health: JSONObject?) {

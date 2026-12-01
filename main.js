@@ -688,6 +688,12 @@ ipcMain.handle('system-status:get', async (_e, snapshot) => {
   return statusWithDismissals(snapshot);
 });
 
+ipcMain.handle('inspection:snapshot', async (_e, snapshot) => {
+  const { buildInspectionSnapshot } = require('./lib/inspection');
+  const status = statusWithDismissals(snapshot || null);
+  return buildInspectionSnapshot(status, snapshot || null);
+});
+
 ipcMain.handle('system-status:resync', async () => {
   try {
     // Refresh live catalog from DS contracts — pack write is optional bootstrap only.

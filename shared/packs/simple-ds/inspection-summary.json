@@ -1,0 +1,26 @@
+{
+  "date": "2026-08-01",
+  "overall": 74,
+  "status": "needs-work",
+  "source": "fixture",
+  "cadenceDays": 90,
+  "reportPath": "ds-inspection/reports/2026-08-01-inspection.md",
+  "workOrderPath": "ds-inspection/work-orders/2026-08-01-work-order.md",
+  "stations": [
+    { "id": "01-coverage", "label": "Coverage gaps", "score": 7, "status": "yellow" },
+    { "id": "02-best-practices", "label": "Best practices", "score": 8, "status": "green" },
+    { "id": "03-accessibility", "label": "Accessibility", "score": 7, "status": "yellow" },
+    { "id": "04-shared-language", "label": "Shared language", "score": 8, "status": "green" },
+    { "id": "05-testing", "label": "Testing / validation", "score": 6, "status": "yellow" },
+    { "id": "06-orchestration", "label": "Orchestration", "score": 7, "status": "yellow" },
+    { "id": "07-governance", "label": "Governance / VCS", "score": 8, "status": "green" },
+    { "id": "08-feedback", "label": "Feedback / adoption", "score": 5, "status": "yellow" },
+    { "id": "09-machine-docs", "label": "Machine-readable docs", "score": 9, "status": "green" },
+    { "id": "10-agent-access", "label": "Agent access", "score": 9, "status": "green" }
+  ],
+  "gapPolicy": {
+    "uncovered": "extend",
+    "notes": "Compose from the catalog first. Local extensions need an exception note until contributed upstream. Fixture policy for Simple DS QA only.",
+    "updatedAt": "2026-08-01T18:00:00.000Z"
+  }
+}

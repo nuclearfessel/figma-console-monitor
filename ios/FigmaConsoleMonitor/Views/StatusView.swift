@@ -119,6 +119,11 @@ struct SystemStatusContent: View {
             if !client.systemStatus.healthChips.isEmpty {
                 chipFlow(client.systemStatus.healthChips.map { ($0.text, $0.pass) })
             }
+            if !client.systemStatus.inspectionMeta.isEmpty {
+                Text(client.systemStatus.inspectionMeta)
+                    .font(.system(size: 12))
+                    .foregroundStyle(Sds.muted(scheme))
+            }
             areaGrid(client.systemStatus.areas)
 
             if !client.systemStatus.driftsMeta.isEmpty {

@@ -18,6 +18,7 @@ contextBridge.exposeInMainWorld('monitorApi', {
     return () => ipcRenderer.removeListener('relay:info', handler);
   },
   getSystemStatus: (snapshot) => ipcRenderer.invoke('system-status:get', snapshot || null),
+  getInspectionSnapshot: (snapshot) => ipcRenderer.invoke('inspection:snapshot', snapshot || null),
   resyncSystemStatus: () => ipcRenderer.invoke('system-status:resync'),
   dismissUntracked: (entries) => ipcRenderer.invoke('system-status:dismiss-untracked', entries || []),
   listDismissedUntracked: () => ipcRenderer.invoke('system-status:list-dismissed'),
