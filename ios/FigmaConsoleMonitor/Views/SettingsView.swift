@@ -174,6 +174,10 @@ struct SettingsDrawer: View {
     var body: some View {
         GeometryReader { geo in
             let width = min(maxDrawerWidth, geo.size.width * 0.92)
+            // Drawer is full-bleed for the scrim, but the panel must clear the status bar
+            // (iPad landscape otherwise puts Close under the battery / clock).
+            let topInset = geo.safeAreaInsets.top
+            let bottomInset = geo.safeAreaInsets.bottom
 
             ZStack(alignment: .trailing) {
                 Sds.scrim(scheme)
@@ -184,7 +188,7 @@ struct SettingsDrawer: View {
 
                 HStack(spacing: 0) {
                     Spacer(minLength: 0)
-                    drawerPanel(width: width)
+                    drawerPanel(width: width, topInset: topInset, bottomInset: bottomInset)
                         .offset(x: isPresented ? 0 : width + 24)
                         .allowsHitTesting(isPresented)
                 }
@@ -196,7 +200,7 @@ struct SettingsDrawer: View {
         .accessibilityAddTraits(.isModal)
     }
 
-    private func drawerPanel(width: CGFloat) -> some View {
+    private func drawerPanel(width: CGFloat, topInset: CGFloat, bottomInset: CGFloat) -> some View {
         VStack(spacing: 0) {
             HStack(spacing: 12) {
                 Text("Settings")
@@ -209,7 +213,8 @@ struct SettingsDrawer: View {
                     .accessibilityLabel("Close settings")
             }
             .padding(.horizontal, 16)
-            .padding(.vertical, 14)
+            .padding(.top, 14 + topInset)
+            .padding(.bottom, 14)
             .background(Sds.surface(scheme))
             .overlay(alignment: .bottom) {
                 Rectangle()
@@ -226,6 +231,7 @@ struct SettingsDrawer: View {
                 presentation: .drawer
             )
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            .padding(.bottom, bottomInset)
         }
         .frame(width: width)
         .frame(maxHeight: .infinity)

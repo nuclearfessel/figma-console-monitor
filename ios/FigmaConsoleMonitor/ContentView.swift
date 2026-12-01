@@ -24,6 +24,10 @@ struct ContentView: View {
     var body: some View {
         GeometryReader { geo in
             let wide = MonitorLayout.prefersWideDashboard(width: geo.size.width)
+            // GeometryReader can lay out under the status bar on iPad landscape —
+            // keep chrome (and phone content) clear of system clock / battery.
+            let topInset = geo.safeAreaInsets.top
+            let bottomInset = geo.safeAreaInsets.bottom
 
             ZStack {
                 VStack(spacing: 0) {
@@ -34,7 +38,8 @@ struct ContentView: View {
                         portLabel: chromePortLabel,
                         versionLabel: chromeVersionLabel,
                         onRefresh: { client.refreshQuietly() },
-                        onSettings: wide ? { openWideSettings() } : nil
+                        onSettings: wide ? { openWideSettings() } : nil,
+                        topSafeInset: topInset
                     )
 
                     if wide {
@@ -44,6 +49,7 @@ struct ContentView: View {
                         phoneBody
                     }
                 }
+                .padding(.bottom, bottomInset)
                 .frame(width: geo.size.width, height: geo.size.height)
                 .overlay(alignment: .bottom) {
                     toastOverlay(wide: wide)

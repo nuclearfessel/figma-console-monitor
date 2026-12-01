@@ -119,6 +119,8 @@ struct MonitorChrome: View {
     let versionLabel: String
     var onRefresh: (() -> Void)? = nil
     var onSettings: (() -> Void)? = nil
+    /// Extra top padding so title / actions clear the status bar (iPad landscape).
+    var topSafeInset: CGFloat = 0
 
     var body: some View {
         VStack(spacing: 0) {
@@ -139,7 +141,8 @@ struct MonitorChrome: View {
                 }
             }
             .padding(.horizontal, 16)
-            .padding(.vertical, 10)
+            .padding(.top, 10 + topSafeInset)
+            .padding(.bottom, 10)
             .background(Sds.surface(scheme))
 
             Divider().background(Sds.line(scheme))
