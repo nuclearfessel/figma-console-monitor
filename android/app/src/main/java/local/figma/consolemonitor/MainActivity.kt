@@ -61,6 +61,9 @@ class MainActivity : AppCompatActivity() {
     private val actionExecutor = Executors.newSingleThreadExecutor()
     private var lastUntracked: List<JSONObject> = emptyList()
     private var lastLiveFixable: List<JSONObject> = emptyList()
+    /** Skip full view rebuilds when quiet refresh rebroadcasts identical payloads. */
+    private var lastRenderedSnapshotJson: String? = null
+    private var lastRenderedSystemStatusJson: String? = null
 
     companion object {
         private const val STATE_NAV_ID = "nav_id"
@@ -242,10 +245,8 @@ class MainActivity : AppCompatActivity() {
         binding.btnClearMessages.setOnClickListener { clearMessages() }
         binding.btnRefresh.setOnClickListener {
             if (prefs.isPaired()) {
-                liveConnected = false
-                setConnectionChrome(DotState.YELLOW, "Connecting to your PC…", "PC link ready", "Helper —")
-                refreshSetupVisibility()
-                MonitorService.restart(this)
+                // Silent: keep chrome, pills, and status content; soft-resync in the background.
+                MonitorService.refreshQuiet(this)
             } else {
                 binding.bottomNav.selectedItemId = R.id.nav_status
                 refreshSetupVisibility()
@@ -557,6 +558,9 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun renderSnapshot(json: JSONObject) {
+        val raw = json.toString()
+        if (raw == lastRenderedSnapshotJson && liveConnected) return
+        lastRenderedSnapshotJson = raw
         val api = json.optInt("monitorApiVersion", -1)
         val helper = json.optString("version", "").ifBlank { "—" }
         // Accept shared API version (BuildConfig) or the contract constant — not app marketing version.
@@ -837,6 +841,9 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun renderSystemStatus(json: JSONObject) {
+        val raw = json.toString()
+        if (raw == lastRenderedSystemStatusJson) return
+        lastRenderedSystemStatusJson = raw
         if (!json.optBoolean("ok", false)) {
             binding.systemImpactCard.setBackgroundResource(R.drawable.bg_impact_default)
             binding.systemImpactTitle.typeface = weightTypeface(600)

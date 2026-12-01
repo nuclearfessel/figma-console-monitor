@@ -44,6 +44,8 @@ class MonitorService : Service() {
     private var wifiNetwork: Network? = null
     @Volatile private var lastStatusTitle: String? = null
     @Volatile private var lastStatusDetail: String? = null
+    /** When true, skip “Connecting…” / retry chrome broadcasts so refresh doesn’t flash the UI. */
+    private val quietUi = AtomicBoolean(false)
     private val statusHandler = android.os.Handler(android.os.Looper.getMainLooper())
     private val statusTick = object : Runnable {
         override fun run() {
@@ -65,10 +67,19 @@ class MonitorService : Service() {
                 return START_NOT_STICKY
             }
             ACTION_RESTART -> {
-                // Fresh QR / refresh / host change — tear down and reconnect now.
+                // Fresh QR / host change — tear down and reconnect with connecting chrome.
+                quietUi.set(false)
                 stopMonitor()
                 startForeground(NOTIF_ONGOING, buildOngoing("Connecting to your PC…"))
                 startMonitor()
+            }
+            ACTION_REFRESH_QUIET -> {
+                // Toolbar refresh — keep current UI; soft-resync stream + System Status.
+                startForeground(
+                    NOTIF_ONGOING,
+                    buildOngoing(lastStatusTitle ?: "Connected to your PC")
+                )
+                quietSoftReconnect()
             }
             else -> {
                 // ACTION_ENSURE / sticky restart / legacy start:
@@ -299,6 +310,11 @@ class MonitorService : Service() {
     }
 
     private fun publishStatus(title: String, detail: String) {
+        // Quiet refresh: keep the Activity chrome/pills stable while the stream resyncs.
+        if (quietUi.get() && MonitorUiBus.lastSnapshotJson != null) {
+            updateOngoing(lastStatusTitle ?: title)
+            return
+        }
         lastStatusTitle = title
         lastStatusDetail = detail
         updateOngoing(title)
@@ -308,6 +324,38 @@ class MonitorService : Service() {
             putExtra(EXTRA_DETAIL, detail)
         }
         sendBroadcast(i)
+    }
+
+    /** Soft reconnect without flipping the Activity into “Get started / Connecting…”. */
+    private fun quietSoftReconnect() {
+        val prefs = Prefs(this)
+        val base = prefs.baseHttp()
+        if (base == null) {
+            quietUi.set(false)
+            startMonitor()
+            return
+        }
+        quietUi.set(true)
+        rebroadcastCachedUi()
+        fetchSystemStatus(force = true)
+
+        val gen = generation.incrementAndGet()
+        running.set(true)
+        apiMismatch = false
+        call?.cancel()
+        call = null
+        probeCall?.cancel()
+        probeCall = null
+        statusCall?.cancel()
+        statusCall = null
+        statusHandler.removeCallbacks(statusTick)
+
+        WifiHelper.bindProcessToWifi(this, timeoutMs = 3_000L) { network ->
+            if (generation.get() != gen || !running.get()) return@bindProcessToWifi
+            wifiNetwork = network
+            client = buildClient(network)
+            probeThenStream(gen, prefs, base)
+        }
     }
 
     private fun rebroadcastCachedUi() {
@@ -376,6 +424,7 @@ class MonitorService : Service() {
         )
 
         broadcastUi(json)
+        quietUi.set(false)
 
         val fileKey = active?.optString("fileKey").orEmpty()
         val fileChanged =
@@ -517,8 +566,10 @@ class MonitorService : Service() {
         const val ACTION_STOP = "local.figma.consolemonitor.STOP"
         /** Keep stream if running; start if not. Safe for Activity recreates (theme). */
         const val ACTION_ENSURE = "local.figma.consolemonitor.ENSURE"
-        /** Tear down and reconnect (refresh, new QR / host). */
+        /** Tear down and reconnect (new QR / host). */
         const val ACTION_RESTART = "local.figma.consolemonitor.RESTART"
+        /** Soft resync without connecting chrome (toolbar refresh). */
+        const val ACTION_REFRESH_QUIET = "local.figma.consolemonitor.REFRESH_QUIET"
         const val ACTION_SNAPSHOT = "local.figma.consolemonitor.SNAPSHOT"
         const val ACTION_STATUS = "local.figma.consolemonitor.STATUS"
         const val ACTION_SYSTEM_STATUS = "local.figma.consolemonitor.SYSTEM_STATUS"
@@ -535,9 +586,15 @@ class MonitorService : Service() {
             context.startForegroundService(i)
         }
 
-        /** Force reconnect — use after QR scan, manual refresh, or host/token change. */
+        /** Force reconnect — use after QR scan or host/token change (shows connecting chrome). */
         fun restart(context: Context) {
             val i = Intent(context, MonitorService::class.java).setAction(ACTION_RESTART)
+            context.startForegroundService(i)
+        }
+
+        /** Toolbar refresh — soft resync without flashing Get started / Connecting chrome. */
+        fun refreshQuiet(context: Context) {
+            val i = Intent(context, MonitorService::class.java).setAction(ACTION_REFRESH_QUIET)
             context.startForegroundService(i)
         }
 
