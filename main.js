@@ -368,8 +368,9 @@ async function ensureRelay() {
 
 function createPanel() {
   panel = new BrowserWindow({
-    width: 440,
-    height: 760,
+    // Default wide enough for layout-wide (≥960) so desktop grid previews without a manual resize.
+    width: 1200,
+    height: 800,
     show: false,
     frame: false,
     resizable: true,

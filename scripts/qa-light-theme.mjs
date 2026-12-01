@@ -81,6 +81,22 @@ assert(
   'dark mode keeps section shadow off'
 );
 
+console.log('— wide desktop layout —');
+assert(
+  /grid-template-columns:\s*minmax\([^)]+, 2fr\)\s+minmax\([^)]+, 1fr\)\s+minmax\([^)]+, 1fr\)/.test(
+    html
+  ),
+  'layout-wide system column is half width (2fr vs 1fr+1fr)'
+);
+assert(
+  html.includes('"system file edits"') && html.includes('"system selection console"'),
+  'layout-wide stacks file→selection and edits→console'
+);
+assert(
+  /width:\s*1200/.test(fs.readFileSync(path.join(ROOT, 'main.js'), 'utf8')),
+  'default BrowserWindow width opens layout-wide (≥960)'
+);
+
 if (failed) {
   console.error(`\n${failed} failure(s)`);
   process.exitCode = 1;
