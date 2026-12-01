@@ -21,6 +21,7 @@ A lightweight desktop window that watches your local Figma setup. Think of it as
 
 - Connection health (is Figma sharing? is the helper alive?)
 - System Status from the loaded status pack — impact summary, pass/drift chips, area counts, live drifts
+- System Health — six-category score from live Bridge inventories (Naming, Tokens, Components, A11y, Consistency, Coverage)
 - The file and page you’re in
 - What’s selected on the canvas
 - Recent edits and messages from Figma
@@ -87,13 +88,19 @@ Pushing app changes to `main` builds **all platforms on GitHub Actions** and pub
 **After tooling updates**
 Run `npm run update-mcp` on the PC — refreshes local Figma Console MCP to **2.5.1** and re-applies `/monitor` (override with `-Version latest` if needed). See `shared/monitor-api-version.json`. Platform apps build on GitHub; after a Release, `npm run update-local` pulls Windows + Android onto this machine.
 
-**Status pack + Check!**
+**Status pack + Check! + System Health**
 The monitor runs a **generalized Check!** against whichever design system it’s hooked into via a profile (`shared/active-check-profile.json`, or `CHECK_PROFILE` / `DS_ROOT`):
 
 ```bash
-npm run check                 # lanes + rewrite shared/system-status.json
+npm run check                 # lanes + System Health + rewrite shared/system-status.json
 npm run sync-system-status    # pack sync only (fixture helper)
+node scripts/qa-health.mjs    # synthetic Bridge → health scorer regression
 ```
+
+- **Monitor Check!** = observe: profile lanes + live catalog drifts + **System Health** gauges from Desktop Bridge inventories (detect only).
+- **DS-repo agent Check!** (e.g. Simple DS) = full gate that can burn/fix findings. Same vocabulary; different job.
+
+Profile knobs under `health` (e.g. `tokensOnly`, `foundationsLibraryId`) keep scoring stack-agnostic. Missing Bridge variables mark categories **unavailable** — never fake zeros. Phones get slim health chips on `/system-status`.
 
 Simple DS ships as the fixture profile (`shared/profiles/simple-ds.check.json`). Packs land in `shared/packs/{id}/` and mirror to `shared/system-status.json` for the active system. With **Auto from Figma** (Settings), focusing a Bridge library file switches the active Check! pack by `fileKey`. Lock a system in Settings to stop auto-switching. SDS’s own `npm run check` still pushes here via `report-monitor` after its gate.
 

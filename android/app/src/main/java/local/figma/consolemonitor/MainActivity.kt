@@ -857,6 +857,8 @@ class MainActivity : AppCompatActivity() {
                 "On the PC run npm run sync-system-status (or update-mcp) after Check!, then refresh."
             binding.systemSummary.text = "—"
             binding.systemLanes.removeAllViews()
+            binding.systemHealth.removeAllViews()
+            binding.systemHealthMeta.visibility = View.GONE
             binding.systemAreas.removeAllViews()
             binding.systemDriftsMeta.text = ""
             binding.systemDrifts.removeAllViews()
@@ -930,6 +932,7 @@ class MainActivity : AppCompatActivity() {
             append(rest)
         }
         renderSystemLanes(json.optJSONObject("lanes"))
+        renderSystemHealth(json.optJSONObject("health") ?: json.optJSONObject("healthSlim"))
         renderSystemAreas(json)
         binding.systemDrifts.removeAllViews()
         val drifts = summary?.optJSONArray("drifts") ?: json.optJSONArray("drifts")
@@ -1198,6 +1201,64 @@ class MainActivity : AppCompatActivity() {
                 includeFontPadding = false
             }
             binding.systemLanes.addView(
+                chip,
+                ViewGroup.MarginLayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+                )
+            )
+        }
+    }
+
+    private fun renderSystemHealth(health: JSONObject?) {
+        binding.systemHealth.removeAllViews()
+        if (health == null) {
+            binding.systemHealthMeta.visibility = View.GONE
+            return
+        }
+        val overall = if (health.isNull("overall")) null else health.optInt("overall", -1).takeIf { it >= 0 }
+        val status = health.optString("status", "unavailable")
+        val label = if (overall != null) "System Health $overall/100 · $status" else "System Health · $status"
+        binding.systemHealthMeta.visibility = View.VISIBLE
+        binding.systemHealthMeta.text = label
+
+        val categories = health.optJSONArray("categories")
+        if (categories == null) return
+        for (i in 0 until categories.length()) {
+            val row = categories.optJSONObject(i) ?: continue
+            val short = row.optString("shortLabel").ifBlank { row.optString("id") }
+            val unavailable = row.optBoolean("unavailable", false)
+            val score = if (unavailable || row.isNull("score")) "n/a" else row.optInt("score").toString()
+            val pass = !unavailable && row.optInt("score", 0) >= 90
+            val fail = !unavailable && row.optInt("score", 0) < 50
+            val chip = TextView(this).apply {
+                text = "$short: $score"
+                textSize = 12f
+                typeface = weightTypeface(500)
+                setTextColor(
+                    ContextCompat.getColor(
+                        this@MainActivity,
+                        when {
+                            pass -> R.color.chip_agree_fg
+                            fail -> R.color.chip_drift_fg
+                            else -> R.color.sds_muted
+                        }
+                    )
+                )
+                background = ContextCompat.getDrawable(
+                    this@MainActivity,
+                    when {
+                        pass -> R.drawable.bg_chip_agree
+                        fail -> R.drawable.bg_chip_drift
+                        else -> R.drawable.bg_area_card
+                    }
+                )
+                setPadding(6.dp, 2.dp, 6.dp, 2.dp)
+                minHeight = 18.dp
+                gravity = Gravity.CENTER_VERTICAL
+                includeFontPadding = false
+            }
+            binding.systemHealth.addView(
                 chip,
                 ViewGroup.MarginLayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT,

@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-01T04:26:28.182Z",
-  "checkedAt": "2026-12-01T03:54:45.585Z",
+  "generatedAt": "2026-12-01T06:16:32.458Z",
+  "checkedAt": "2026-12-01T05:59:43.622Z",
   "source": "D:\\ClaudeLocalExperiments\\simple-ds",
   "checkProfile": "simple-ds",
   "foundationsFileKey": "tb6xrgqtemqZobLxnZw1Dd",
@@ -23,6 +23,11 @@
       ]
     }
   ],
+  "health": {
+    "foundationsLibraryId": "foundations",
+    "tokensOnly": true,
+    "required": false
+  },
   "lanes": {
     "contracts": "pass",
     "lintTokens": "pass",
@@ -93,13 +98,13 @@
           "id": "generated-tokens",
           "label": "Generated tokens",
           "status": "Agree",
-          "detail": "check:lint-tokens passed · 2026-12-01T03:54:45.580Z"
+          "detail": "check:lint-tokens passed · 2026-12-01T05:59:43.616Z"
         },
         {
           "id": "live-parity",
           "label": "Live Figma parity",
           "status": "Agree",
-          "detail": "Offline token lint passed · 2026-12-01T03:54:45.580Z. Live Figma Console parity set on Check! when Bridge results are present."
+          "detail": "Offline token lint passed · 2026-12-01T05:59:43.616Z. Live Figma Console parity set on Check! when Bridge results are present."
         }
       ]
     },
@@ -116,13 +121,13 @@
           "id": "generated-tokens",
           "label": "Generated tokens",
           "status": "Agree",
-          "detail": "check:lint-tokens passed · 2026-12-01T03:54:45.580Z"
+          "detail": "check:lint-tokens passed · 2026-12-01T05:59:43.616Z"
         },
         {
           "id": "live-parity",
           "label": "Live Figma parity",
           "status": "Agree",
-          "detail": "Offline token lint passed · 2026-12-01T03:54:45.580Z. Live Figma Console parity set on Check! when Bridge results are present."
+          "detail": "Offline token lint passed · 2026-12-01T05:59:43.616Z. Live Figma Console parity set on Check! when Bridge results are present."
         }
       ]
     },
@@ -139,13 +144,13 @@
           "id": "generated-tokens",
           "label": "Generated tokens",
           "status": "Agree",
-          "detail": "check:lint-tokens passed · 2026-12-01T03:54:45.580Z"
+          "detail": "check:lint-tokens passed · 2026-12-01T05:59:43.616Z"
         },
         {
           "id": "live-parity",
           "label": "Live Figma parity",
           "status": "Agree",
-          "detail": "Offline token lint passed · 2026-12-01T03:54:45.580Z. Live Figma Console parity set on Check! when Bridge results are present."
+          "detail": "Offline token lint passed · 2026-12-01T05:59:43.616Z. Live Figma Console parity set on Check! when Bridge results are present."
         }
       ]
     },
@@ -162,13 +167,13 @@
           "id": "generated-tokens",
           "label": "Generated tokens",
           "status": "Agree",
-          "detail": "check:lint-tokens passed · 2026-12-01T03:54:45.580Z"
+          "detail": "check:lint-tokens passed · 2026-12-01T05:59:43.616Z"
         },
         {
           "id": "live-parity",
           "label": "Live Figma parity",
           "status": "Agree",
-          "detail": "Offline token lint passed · 2026-12-01T03:54:45.580Z. Live Figma Console parity set on Check! when Bridge results are present."
+          "detail": "Offline token lint passed · 2026-12-01T05:59:43.616Z. Live Figma Console parity set on Check! when Bridge results are present."
         }
       ]
     },
@@ -185,13 +190,13 @@
           "id": "generated-tokens",
           "label": "Generated tokens",
           "status": "Agree",
-          "detail": "check:lint-tokens passed · 2026-12-01T03:54:45.580Z"
+          "detail": "check:lint-tokens passed · 2026-12-01T05:59:43.616Z"
         },
         {
           "id": "live-parity",
           "label": "Live Figma parity",
           "status": "Agree",
-          "detail": "Offline token lint passed · 2026-12-01T03:54:45.580Z. Live Figma Console parity set on Check! when Bridge results are present."
+          "detail": "Offline token lint passed · 2026-12-01T05:59:43.616Z. Live Figma Console parity set on Check! when Bridge results are present."
         }
       ]
     },
@@ -208,13 +213,13 @@
           "id": "generated-tokens",
           "label": "Generated tokens",
           "status": "Agree",
-          "detail": "check:lint-tokens passed · 2026-12-01T03:54:45.580Z"
+          "detail": "check:lint-tokens passed · 2026-12-01T05:59:43.616Z"
         },
         {
           "id": "live-parity",
           "label": "Live Figma parity",
           "status": "Agree",
-          "detail": "Offline token lint passed · 2026-12-01T03:54:45.580Z. Live Figma Console parity set on Check! when Bridge results are present."
+          "detail": "Offline token lint passed · 2026-12-01T05:59:43.616Z. Live Figma Console parity set on Check! when Bridge results are present."
         }
       ]
     },
@@ -231,13 +236,13 @@
           "id": "generated-tokens",
           "label": "Generated tokens",
           "status": "Agree",
-          "detail": "check:lint-tokens passed · 2026-12-01T03:54:45.580Z"
+          "detail": "check:lint-tokens passed · 2026-12-01T05:59:43.616Z"
         },
         {
           "id": "live-parity",
           "label": "Live Figma parity",
           "status": "Agree",
-          "detail": "Offline token lint passed · 2026-12-01T03:54:45.580Z. Live Figma Console parity set on Check! when Bridge results are present."
+          "detail": "Offline token lint passed · 2026-12-01T05:59:43.616Z. Live Figma Console parity set on Check! when Bridge results are present."
         }
       ]
     },
@@ -254,7 +259,7 @@
           "id": "figma-node",
           "label": "Figma node",
           "status": "Agree",
-          "detail": "Lint clean"
+          "detail": "Library pair in sync"
         },
         {
           "id": "property-names",
@@ -283,7 +288,7 @@
           "id": "figma-node",
           "label": "Figma node",
           "status": "Agree",
-          "detail": "Lint clean"
+          "detail": "Library pair in sync"
         },
         {
           "id": "property-names",
@@ -312,7 +317,7 @@
           "id": "figma-node",
           "label": "Figma node",
           "status": "Agree",
-          "detail": "Lint clean"
+          "detail": "Library pair in sync"
         },
         {
           "id": "property-names",
@@ -341,7 +346,7 @@
           "id": "figma-node",
           "label": "Figma node",
           "status": "Agree",
-          "detail": "Lint clean"
+          "detail": "Library pair in sync"
         },
         {
           "id": "property-names",
@@ -370,7 +375,7 @@
           "id": "figma-node",
           "label": "Figma node",
           "status": "Agree",
-          "detail": "Contract + React + Storybook added; Figma lint clean after Range stroke + Body/Medium text styles"
+          "detail": "Lint 0 after Label/Medium Strong + instance override reset on Month/Year/Select; library pair exact"
         },
         {
           "id": "property-names",
@@ -399,7 +404,7 @@
           "id": "figma-node",
           "label": "Figma node",
           "status": "Agree",
-          "detail": "Lint clean"
+          "detail": "Library pair in sync"
         },
         {
           "id": "property-names",
@@ -428,7 +433,7 @@
           "id": "figma-node",
           "label": "Figma node",
           "status": "Agree",
-          "detail": "Lint clean"
+          "detail": "Library pair in sync"
         },
         {
           "id": "property-names",
@@ -457,7 +462,7 @@
           "id": "figma-node",
           "label": "Figma node",
           "status": "Agree",
-          "detail": "Lint clean"
+          "detail": "Library pair in sync"
         },
         {
           "id": "property-names",
@@ -486,7 +491,7 @@
           "id": "figma-node",
           "label": "Figma node",
           "status": "Agree",
-          "detail": "Lint clean; pairs with Calendar"
+          "detail": "Library pair in sync"
         },
         {
           "id": "property-names",
@@ -515,7 +520,7 @@
           "id": "figma-node",
           "label": "Figma node",
           "status": "Agree",
-          "detail": "Lint clean"
+          "detail": "Library pair in sync"
         },
         {
           "id": "property-names",
@@ -544,7 +549,7 @@
           "id": "figma-node",
           "label": "Figma node",
           "status": "Agree",
-          "detail": "Lint clean"
+          "detail": "Library pair in sync"
         },
         {
           "id": "property-names",
@@ -573,7 +578,7 @@
           "id": "figma-node",
           "label": "Figma node",
           "status": "Agree",
-          "detail": "Lint clean"
+          "detail": "Library pair in sync"
         },
         {
           "id": "property-names",
@@ -602,7 +607,7 @@
           "id": "figma-node",
           "label": "Figma node",
           "status": "Agree",
-          "detail": "Lint clean"
+          "detail": "Library pair in sync"
         },
         {
           "id": "property-names",
@@ -631,7 +636,7 @@
           "id": "figma-node",
           "label": "Figma node",
           "status": "Agree",
-          "detail": "Lint clean"
+          "detail": "Library pair in sync"
         },
         {
           "id": "property-names",
@@ -660,7 +665,7 @@
           "id": "figma-node",
           "label": "Figma node",
           "status": "Agree",
-          "detail": "Lint clean"
+          "detail": "Library pair in sync"
         },
         {
           "id": "property-names",
@@ -689,7 +694,7 @@
           "id": "figma-node",
           "label": "Figma node",
           "status": "Agree",
-          "detail": "Lint clean"
+          "detail": "Library pair in sync"
         },
         {
           "id": "property-names",
@@ -718,7 +723,7 @@
           "id": "figma-node",
           "label": "Figma node",
           "status": "Agree",
-          "detail": "Lint clean"
+          "detail": "Library pair in sync"
         },
         {
           "id": "property-names",
@@ -747,7 +752,7 @@
           "id": "figma-node",
           "label": "Figma node",
           "status": "Agree",
-          "detail": "Lint clean"
+          "detail": "Library pair in sync"
         },
         {
           "id": "property-names",
@@ -776,7 +781,7 @@
           "id": "figma-node",
           "label": "Figma node",
           "status": "Agree",
-          "detail": "Lint clean"
+          "detail": "Library pair in sync"
         },
         {
           "id": "property-names",
@@ -805,7 +810,7 @@
           "id": "figma-node",
           "label": "Figma node",
           "status": "Agree",
-          "detail": "Lint clean"
+          "detail": "Library pair in sync"
         },
         {
           "id": "property-names",
@@ -834,7 +839,7 @@
           "id": "figma-node",
           "label": "Figma node",
           "status": "Agree",
-          "detail": "Lint clean"
+          "detail": "Library pair in sync"
         },
         {
           "id": "property-names",
@@ -863,7 +868,7 @@
           "id": "figma-node",
           "label": "Figma node",
           "status": "Agree",
-          "detail": "Lint clean"
+          "detail": "Library pair in sync"
         },
         {
           "id": "property-names",
@@ -892,7 +897,7 @@
           "id": "figma-node",
           "label": "Figma node",
           "status": "Agree",
-          "detail": "Lint clean"
+          "detail": "Library pair in sync"
         },
         {
           "id": "property-names",
@@ -921,7 +926,7 @@
           "id": "figma-node",
           "label": "Figma node",
           "status": "Agree",
-          "detail": "Lint clean"
+          "detail": "Library pair in sync"
         },
         {
           "id": "property-names",
@@ -950,7 +955,7 @@
           "id": "figma-node",
           "label": "Figma node",
           "status": "Agree",
-          "detail": "Lint clean"
+          "detail": "Library pair in sync"
         },
         {
           "id": "property-names",
@@ -979,7 +984,7 @@
           "id": "figma-node",
           "label": "Figma node",
           "status": "Agree",
-          "detail": "Lint clean"
+          "detail": "Library pair in sync"
         },
         {
           "id": "property-names",
@@ -1008,7 +1013,7 @@
           "id": "figma-node",
           "label": "Figma node",
           "status": "Agree",
-          "detail": "Lint clean"
+          "detail": "Library pair in sync"
         },
         {
           "id": "property-names",
@@ -1037,7 +1042,7 @@
           "id": "figma-node",
           "label": "Figma node",
           "status": "Agree",
-          "detail": "Lint clean"
+          "detail": "Library pair in sync"
         },
         {
           "id": "property-names",
@@ -1066,7 +1071,7 @@
           "id": "figma-node",
           "label": "Figma node",
           "status": "Agree",
-          "detail": "Lint clean"
+          "detail": "Library pair in sync"
         },
         {
           "id": "property-names",
@@ -1095,7 +1100,7 @@
           "id": "figma-node",
           "label": "Figma node",
           "status": "Agree",
-          "detail": "Lint clean"
+          "detail": "Library pair in sync"
         },
         {
           "id": "property-names",
@@ -1124,7 +1129,7 @@
           "id": "figma-node",
           "label": "Figma node",
           "status": "Agree",
-          "detail": "Lint clean"
+          "detail": "Library pair in sync"
         },
         {
           "id": "property-names",
@@ -1153,7 +1158,7 @@
           "id": "figma-node",
           "label": "Figma node",
           "status": "Agree",
-          "detail": "Lint clean"
+          "detail": "Library pair in sync"
         },
         {
           "id": "property-names",
@@ -1182,7 +1187,7 @@
           "id": "figma-node",
           "label": "Figma node",
           "status": "Agree",
-          "detail": "Lint clean"
+          "detail": "Library pair in sync"
         },
         {
           "id": "property-names",
@@ -1228,7 +1233,7 @@
           "id": "composition-parity",
           "label": "Composition parity",
           "status": "Agree",
-          "detail": "Patterns masters · docs pass · interactions pass · 2026-12-01T03:54:45.580Z"
+          "detail": "Patterns masters · docs pass · interactions pass · 2026-12-01T05:59:43.616Z"
         }
       ]
     },
@@ -1262,7 +1267,7 @@
           "id": "composition-parity",
           "label": "Composition parity",
           "status": "Agree",
-          "detail": "Patterns masters · docs pass · interactions pass · 2026-12-01T03:54:45.580Z"
+          "detail": "Patterns masters · docs pass · interactions pass · 2026-12-01T05:59:43.616Z"
         }
       ]
     },
@@ -1296,7 +1301,7 @@
           "id": "composition-parity",
           "label": "Composition parity",
           "status": "Agree",
-          "detail": "Patterns masters · docs pass · interactions pass · 2026-12-01T03:54:45.580Z"
+          "detail": "Patterns masters · docs pass · interactions pass · 2026-12-01T05:59:43.616Z"
         }
       ]
     },
@@ -1330,7 +1335,7 @@
           "id": "composition-parity",
           "label": "Composition parity",
           "status": "Agree",
-          "detail": "Patterns masters · docs pass · interactions pass · 2026-12-01T03:54:45.580Z"
+          "detail": "Patterns masters · docs pass · interactions pass · 2026-12-01T05:59:43.616Z"
         }
       ]
     },
@@ -1364,7 +1369,7 @@
           "id": "composition-parity",
           "label": "Composition parity",
           "status": "Agree",
-          "detail": "Patterns masters · docs pass · interactions pass · 2026-12-01T03:54:45.580Z"
+          "detail": "Patterns masters · docs pass · interactions pass · 2026-12-01T05:59:43.616Z"
         }
       ]
     },
@@ -1398,7 +1403,7 @@
           "id": "composition-parity",
           "label": "Composition parity",
           "status": "Agree",
-          "detail": "Patterns masters · docs pass · interactions pass · 2026-12-01T03:54:45.580Z"
+          "detail": "Patterns masters · docs pass · interactions pass · 2026-12-01T05:59:43.616Z"
         }
       ]
     },
@@ -1432,7 +1437,7 @@
           "id": "composition-parity",
           "label": "Composition parity",
           "status": "Agree",
-          "detail": "Patterns masters · docs pass · interactions pass · 2026-12-01T03:54:45.580Z"
+          "detail": "Patterns masters · docs pass · interactions pass · 2026-12-01T05:59:43.616Z"
         }
       ]
     },
@@ -1466,7 +1471,7 @@
           "id": "composition-parity",
           "label": "Composition parity",
           "status": "Agree",
-          "detail": "Patterns masters · docs pass · interactions pass · 2026-12-01T03:54:45.580Z"
+          "detail": "Patterns masters · docs pass · interactions pass · 2026-12-01T05:59:43.616Z"
         }
       ]
     },
@@ -1500,7 +1505,7 @@
           "id": "composition-parity",
           "label": "Composition parity",
           "status": "Agree",
-          "detail": "Patterns masters · docs pass · interactions pass · 2026-12-01T03:54:45.580Z"
+          "detail": "Patterns masters · docs pass · interactions pass · 2026-12-01T05:59:43.616Z"
         }
       ]
     },
@@ -1534,7 +1539,7 @@
           "id": "composition-parity",
           "label": "Composition parity",
           "status": "Agree",
-          "detail": "Patterns masters · docs pass · interactions pass · 2026-12-01T03:54:45.580Z"
+          "detail": "Patterns masters · docs pass · interactions pass · 2026-12-01T05:59:43.616Z"
         }
       ]
     },
@@ -1568,7 +1573,7 @@
           "id": "composition-parity",
           "label": "Composition parity",
           "status": "Agree",
-          "detail": "Patterns masters · docs pass · interactions pass · 2026-12-01T03:54:45.580Z"
+          "detail": "Patterns masters · docs pass · interactions pass · 2026-12-01T05:59:43.616Z"
         }
       ]
     },
@@ -1602,7 +1607,7 @@
           "id": "composition-parity",
           "label": "Composition parity",
           "status": "Agree",
-          "detail": "Patterns masters · docs pass · interactions pass · 2026-12-01T03:54:45.580Z"
+          "detail": "Patterns masters · docs pass · interactions pass · 2026-12-01T05:59:43.616Z"
         }
       ]
     },
@@ -1636,7 +1641,7 @@
           "id": "composition-parity",
           "label": "Composition parity",
           "status": "Agree",
-          "detail": "Patterns masters · docs pass · interactions pass · 2026-12-01T03:54:45.580Z"
+          "detail": "Patterns masters · docs pass · interactions pass · 2026-12-01T05:59:43.616Z"
         }
       ]
     },
@@ -1670,7 +1675,7 @@
           "id": "composition-parity",
           "label": "Composition parity",
           "status": "Agree",
-          "detail": "Patterns masters · docs pass · interactions pass · 2026-12-01T03:54:45.580Z"
+          "detail": "Patterns masters · docs pass · interactions pass · 2026-12-01T05:59:43.616Z"
         }
       ]
     },
@@ -1704,7 +1709,7 @@
           "id": "composition-parity",
           "label": "Composition parity",
           "status": "Agree",
-          "detail": "Patterns masters · docs pass · interactions pass · 2026-12-01T03:54:45.580Z"
+          "detail": "Patterns masters · docs pass · interactions pass · 2026-12-01T05:59:43.616Z"
         }
       ]
     },
@@ -1738,7 +1743,7 @@
           "id": "composition-parity",
           "label": "Composition parity",
           "status": "Agree",
-          "detail": "Patterns masters · docs pass · interactions pass · 2026-12-01T03:54:45.580Z"
+          "detail": "Patterns masters · docs pass · interactions pass · 2026-12-01T05:59:43.616Z"
         }
       ]
     },
@@ -1772,7 +1777,7 @@
           "id": "composition-parity",
           "label": "Composition parity",
           "status": "Agree",
-          "detail": "Patterns masters · docs pass · interactions pass · 2026-12-01T03:54:45.580Z"
+          "detail": "Patterns masters · docs pass · interactions pass · 2026-12-01T05:59:43.616Z"
         }
       ]
     },
@@ -1806,7 +1811,7 @@
           "id": "composition-parity",
           "label": "Composition parity",
           "status": "Agree",
-          "detail": "Patterns masters · docs pass · interactions pass · 2026-12-01T03:54:45.580Z"
+          "detail": "Patterns masters · docs pass · interactions pass · 2026-12-01T05:59:43.616Z"
         }
       ]
     },
@@ -1840,7 +1845,7 @@
           "id": "composition-parity",
           "label": "Composition parity",
           "status": "Agree",
-          "detail": "Recipes gallery · docs pass · interactions pass · 2026-12-01T03:54:45.580Z"
+          "detail": "Recipes gallery · docs pass · interactions pass · 2026-12-01T05:59:43.616Z"
         }
       ]
     },
@@ -1874,7 +1879,7 @@
           "id": "composition-parity",
           "label": "Composition parity",
           "status": "Agree",
-          "detail": "Recipes gallery · docs pass · interactions pass · 2026-12-01T03:54:45.580Z"
+          "detail": "Recipes gallery · docs pass · interactions pass · 2026-12-01T05:59:43.616Z"
         }
       ]
     },
@@ -1908,7 +1913,7 @@
           "id": "composition-parity",
           "label": "Composition parity",
           "status": "Agree",
-          "detail": "Recipes gallery · docs pass · interactions pass · 2026-12-01T03:54:45.580Z"
+          "detail": "Recipes gallery · docs pass · interactions pass · 2026-12-01T05:59:43.616Z"
         }
       ]
     },
@@ -1942,7 +1947,7 @@
           "id": "composition-parity",
           "label": "Composition parity",
           "status": "Agree",
-          "detail": "Recipes gallery · docs pass · interactions pass · 2026-12-01T03:54:45.580Z"
+          "detail": "Recipes gallery · docs pass · interactions pass · 2026-12-01T05:59:43.616Z"
         }
       ]
     },
@@ -1976,7 +1981,7 @@
           "id": "composition-parity",
           "label": "Composition parity",
           "status": "Agree",
-          "detail": "Recipes gallery · docs pass · interactions pass · 2026-12-01T03:54:45.580Z"
+          "detail": "Recipes gallery · docs pass · interactions pass · 2026-12-01T05:59:43.616Z"
         }
       ]
     },
@@ -2010,7 +2015,7 @@
           "id": "composition-parity",
           "label": "Composition parity",
           "status": "Agree",
-          "detail": "Recipes gallery · docs pass · interactions pass · 2026-12-01T03:54:45.580Z"
+          "detail": "Recipes gallery · docs pass · interactions pass · 2026-12-01T05:59:43.616Z"
         }
       ]
     },
@@ -2044,7 +2049,7 @@
           "id": "composition-parity",
           "label": "Composition parity",
           "status": "Agree",
-          "detail": "Recipes gallery · docs pass · interactions pass · 2026-12-01T03:54:45.580Z"
+          "detail": "Recipes gallery · docs pass · interactions pass · 2026-12-01T05:59:43.616Z"
         }
       ]
     },
@@ -2078,7 +2083,7 @@
           "id": "composition-parity",
           "label": "Composition parity",
           "status": "Agree",
-          "detail": "Recipes gallery · docs pass · interactions pass · 2026-12-01T03:54:45.580Z"
+          "detail": "Recipes gallery · docs pass · interactions pass · 2026-12-01T05:59:43.616Z"
         }
       ]
     },
@@ -2112,7 +2117,7 @@
           "id": "composition-parity",
           "label": "Composition parity",
           "status": "Agree",
-          "detail": "Recipes gallery · docs pass · interactions pass · 2026-12-01T03:54:45.580Z"
+          "detail": "Recipes gallery · docs pass · interactions pass · 2026-12-01T05:59:43.616Z"
         }
       ]
     },
@@ -2146,7 +2151,7 @@
           "id": "composition-parity",
           "label": "Composition parity",
           "status": "Agree",
-          "detail": "Recipes gallery · docs pass · interactions pass · 2026-12-01T03:54:45.580Z"
+          "detail": "Recipes gallery · docs pass · interactions pass · 2026-12-01T05:59:43.616Z"
         }
       ]
     },
@@ -2180,7 +2185,7 @@
           "id": "composition-parity",
           "label": "Composition parity",
           "status": "Agree",
-          "detail": "Recipes gallery · docs pass · interactions pass · 2026-12-01T03:54:45.580Z"
+          "detail": "Recipes gallery · docs pass · interactions pass · 2026-12-01T05:59:43.616Z"
         }
       ]
     },
@@ -2214,7 +2219,7 @@
           "id": "composition-parity",
           "label": "Composition parity",
           "status": "Agree",
-          "detail": "Recipes gallery · docs pass · interactions pass · 2026-12-01T03:54:45.580Z"
+          "detail": "Recipes gallery · docs pass · interactions pass · 2026-12-01T05:59:43.616Z"
         }
       ]
     },
@@ -2248,7 +2253,7 @@
           "id": "composition-parity",
           "label": "Composition parity",
           "status": "Agree",
-          "detail": "Recipes gallery · docs pass · interactions pass · 2026-12-01T03:54:45.580Z"
+          "detail": "Recipes gallery · docs pass · interactions pass · 2026-12-01T05:59:43.616Z"
         }
       ]
     },
@@ -2282,7 +2287,7 @@
           "id": "composition-parity",
           "label": "Composition parity",
           "status": "Agree",
-          "detail": "Recipes gallery · docs pass · interactions pass · 2026-12-01T03:54:45.580Z"
+          "detail": "Recipes gallery · docs pass · interactions pass · 2026-12-01T05:59:43.616Z"
         }
       ]
     },
@@ -2316,7 +2321,7 @@
           "id": "composition-parity",
           "label": "Composition parity",
           "status": "Agree",
-          "detail": "Recipes gallery · docs pass · interactions pass · 2026-12-01T03:54:45.580Z"
+          "detail": "Recipes gallery · docs pass · interactions pass · 2026-12-01T05:59:43.616Z"
         }
       ]
     },
@@ -2350,7 +2355,7 @@
           "id": "composition-parity",
           "label": "Composition parity",
           "status": "Agree",
-          "detail": "Recipes gallery · docs pass · interactions pass · 2026-12-01T03:54:45.580Z"
+          "detail": "Recipes gallery · docs pass · interactions pass · 2026-12-01T05:59:43.616Z"
         }
       ]
     },
@@ -2384,7 +2389,7 @@
           "id": "composition-parity",
           "label": "Composition parity",
           "status": "Agree",
-          "detail": "Recipes gallery · docs pass · interactions pass · 2026-12-01T03:54:45.580Z"
+          "detail": "Recipes gallery · docs pass · interactions pass · 2026-12-01T05:59:43.616Z"
         }
       ]
     },
@@ -2418,7 +2423,7 @@
           "id": "composition-parity",
           "label": "Composition parity",
           "status": "Agree",
-          "detail": "Recipes gallery · docs pass · interactions pass · 2026-12-01T03:54:45.580Z"
+          "detail": "Recipes gallery · docs pass · interactions pass · 2026-12-01T05:59:43.616Z"
         }
       ]
     },
@@ -2435,7 +2440,7 @@
           "id": "design-code-intent",
           "label": "Design ↔ code intent",
           "status": "Agree",
-          "detail": "Guidelines docs · docs pass · storybook-links pass · 2026-12-01T03:54:45.580Z"
+          "detail": "Guidelines docs · docs pass · storybook-links pass · 2026-12-01T05:59:43.616Z"
         }
       ]
     },
@@ -2452,7 +2457,7 @@
           "id": "design-code-intent",
           "label": "Design ↔ code intent",
           "status": "Agree",
-          "detail": "Guidelines docs · docs pass · storybook-links pass · 2026-12-01T03:54:45.580Z"
+          "detail": "Guidelines docs · docs pass · storybook-links pass · 2026-12-01T05:59:43.616Z"
         }
       ]
     },
@@ -2469,7 +2474,7 @@
           "id": "design-code-intent",
           "label": "Design ↔ code intent",
           "status": "Agree",
-          "detail": "Guidelines docs · docs pass · storybook-links pass · 2026-12-01T03:54:45.580Z"
+          "detail": "Guidelines docs · docs pass · storybook-links pass · 2026-12-01T05:59:43.616Z"
         }
       ]
     },
@@ -2486,7 +2491,7 @@
           "id": "design-code-intent",
           "label": "Design ↔ code intent",
           "status": "Agree",
-          "detail": "Guidelines docs · docs pass · storybook-links pass · 2026-12-01T03:54:45.580Z"
+          "detail": "Guidelines docs · docs pass · storybook-links pass · 2026-12-01T05:59:43.616Z"
         }
       ]
     }

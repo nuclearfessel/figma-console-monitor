@@ -227,15 +227,94 @@
     return area ? `${area} / ${name}` : name;
   }
 
+  function renderHealthBlock(health) {
+    if (!health) {
+      return (
+        `<div class="health-block">` +
+          `<div class="section-title">System Health</div>` +
+          `<div class="health-hint">No health report yet.</div>` +
+        `</div>`
+      );
+    }
+    const statusClass = escapeAttr(health.status || 'unavailable');
+    const overall =
+      health.overall == null
+        ? '—'
+        : `${escapeHtml(health.overall)}<span class="unit">/100</span>`;
+    const gauges = (health.categories || [])
+      .map((c) => {
+        const score = c.unavailable ? 'n/a' : escapeHtml(c.score);
+        return (
+          `<li class="${c.unavailable ? 'unavailable' : ''}">` +
+            `<span class="g-label">${escapeHtml(c.shortLabel || c.label || c.id)}</span>` +
+            `<span class="g-score">${score}</span>` +
+          `</li>`
+        );
+      })
+      .join('');
+    const findings = [];
+    for (const c of health.categories || []) {
+      for (const f of c.findings || []) {
+        if (f.unavailable) continue;
+        if (f.severity === 'pass' && !f.details) continue;
+        findings.push({ cat: c.shortLabel || c.label, ...f });
+      }
+    }
+    const findingHtml = findings
+      .slice(0, 8)
+      .map(
+        (f) =>
+          `<li>` +
+            `<span class="sev ${escapeAttr(f.severity || '')}">${escapeHtml(f.severity || '')}</span>` +
+            `<div><strong>${escapeHtml(f.cat)} · ${escapeHtml(f.label)}</strong>` +
+            (f.details ? `<div>${escapeHtml(f.details)}</div>` : '') +
+            `</div>` +
+          `</li>`
+      )
+      .join('');
+    const metaBits = [];
+    if (health.fileName || health.fileKey) metaBits.push(health.fileName || health.fileKey);
+    if (health.meta?.variableCount != null) metaBits.push(`${health.meta.variableCount} vars`);
+    if (health.meta?.tokensOnly) metaBits.push('tokens-only');
+    if (!health.available) {
+      metaBits.push('open Foundations with Desktop Bridge');
+    }
+    return (
+      `<div class="health-block" id="system-health">` +
+        `<div class="health-head">` +
+          `<div>` +
+            `<div class="section-title" style="margin:0">System Health</div>` +
+            `<div class="health-overall">${overall}</div>` +
+          `</div>` +
+          `<div class="health-status ${statusClass}">${escapeHtml(
+            health.status === 'needs-work' ? 'Needs work' : health.status || 'unavailable'
+          )}</div>` +
+        `</div>` +
+        `<div class="health-hint">Live Bridge score for the publisher library — observe only. Run Check! in the DS repo to burn findings.</div>` +
+        (metaBits.length ? `<div class="meta">${escapeHtml(metaBits.join(' · '))}</div>` : '') +
+        (gauges ? `<ul class="health-gauges">${gauges}</ul>` : '') +
+        (findingHtml ? `<ul class="health-findings">${findingHtml}</ul>` : '') +
+        `<div class="row" style="margin-top:10px">` +
+          `<button type="button" class="btn" id="btn-refresh-health">Refresh health</button>` +
+        `</div>` +
+      `</div>`
+    );
+  }
+
   function renderSystemStatus(status) {
     if (!systemStatusEl) return;
     if (!status || !status.ok) {
       systemStatusEl.innerHTML =
         '<div class="empty">Design-system root not resolved. Set <span class="mono">DS_ROOT</span> or keep the DS repo reachable so the monitor can read contracts live.</div>' +
+        (status?.health ? renderHealthBlock(status.health) : '') +
         '<div class="row"><button class="btn" id="btn-resync-status">Refresh live catalog</button></div>';
       document.getElementById('btn-resync-status')?.addEventListener('click', async () => {
         const next = await window.monitorApi.resyncSystemStatus();
         renderSystemStatus(next);
+      });
+      document.getElementById('btn-refresh-health')?.addEventListener('click', async () => {
+        const merged = await window.monitorApi.getSystemStatus(lastSnapshot || null);
+        renderSystemStatus(merged);
       });
       return;
     }
@@ -381,6 +460,7 @@
         ` · last Check ${escapeHtml(checked)}${escapeHtml(liveMeta)}${dsMeta}</div>` +
       `<div class="chips">${lanes}</div>` +
       `<ul class="area-grid">${areas}</ul>` +
+      renderHealthBlock(status.health) +
       (liveItems.length
         ? (otherBlock || `<div class="meta">${liveLabel}</div>`) + untrackedBlock
         : `<div class="meta">${liveLabel}</div>`) +
@@ -401,6 +481,16 @@
       } else {
         renderSystemStatus(next);
       }
+    });
+    document.getElementById('btn-refresh-health')?.addEventListener('click', async () => {
+      const merged = await window.monitorApi.getSystemStatus(lastSnapshot || null);
+      renderSystemStatus(merged);
+      showToast(
+        merged?.health?.available
+          ? `Health ${merged.health.overall}/100`
+          : 'Health unavailable — open Foundations + Bridge',
+        2200
+      );
     });
     function wireSelectAll(masterEl, itemSelector) {
       if (!masterEl) return;

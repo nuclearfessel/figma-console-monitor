@@ -461,6 +461,7 @@ async function refreshDiscovery() {
       const mon = await fetchJson(`${baseUrl(current.host, current.port)}/monitor`);
       if (mon.status === 200 && mon.body) {
         lastMonitorSnapshot = mon.body;
+        persistBridgeSnapshot(mon.body);
         if (mon.body.activeFile?.fileKey) {
           lastFollowedFileKey = mon.body.activeFile.fileKey;
           considerDesignSystemSwitch(mon.body.activeFile.fileKey);
@@ -516,11 +517,37 @@ function dismissedStorePath() {
   return dismissedUntrackedPath(app.getPath('userData'));
 }
 
+function persistBridgeSnapshot(snapshot) {
+  if (!snapshot || typeof snapshot !== 'object') return;
+  try {
+    const dir = path.join(app.getAppPath(), '.tmp');
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(
+      path.join(dir, 'last-bridge-snapshot.json'),
+      JSON.stringify(snapshot) + '\n'
+    );
+  } catch {
+    // asar / portable may be read-only — also try userData
+    try {
+      const dir = path.join(app.getPath('userData'), '.tmp');
+      fs.mkdirSync(dir, { recursive: true });
+      fs.writeFileSync(
+        path.join(dir, 'last-bridge-snapshot.json'),
+        JSON.stringify(snapshot) + '\n'
+      );
+    } catch {
+      // non-fatal
+    }
+  }
+}
+
 function statusWithDismissals(snapshot) {
   const fileKey = snapshot?.activeFile?.fileKey || null;
   if (fileKey) considerDesignSystemSwitch(fileKey);
+  if (snapshot) persistBridgeSnapshot(snapshot);
   const status = publicStatus(loadPack(), snapshot || null, {
     dismissedUntracked: loadDismissedSet(dismissedStorePath()),
+    persistHealthDir: path.join(app.getPath('userData'), 'health'),
   });
   const ds = designSystemInfo();
   return {

@@ -21,9 +21,12 @@ function argValue(flag) {
 }
 
 const profilePath = argValue('--profile');
+const inventoryPath = argValue('--health') || argValue('--inventory');
 const result = runCheck({
   profilePath: profilePath || undefined,
   ignoreSnapshot: process.argv.includes('--fresh'),
+  inventoryPath: inventoryPath || undefined,
+  skipHealth: process.argv.includes('--no-health'),
 });
 
 const laneLine = Object.entries(result.lanes)
@@ -34,6 +37,15 @@ if (result.summary) {
   console.log(
     `Status pack ${result.summary.agreeCount}/${result.summary.total} agree · ${result.summary.driftCount} drift`
   );
+}
+if (result.health) {
+  const h = result.health;
+  const score =
+    h.overall == null ? 'unavailable' : `${h.overall}/100 (${h.status})`;
+  console.log(`System Health ${score}${h.available ? '' : ' · open Foundations + Bridge to score'}`);
+  for (const line of h.summary || []) {
+    console.log(`  · ${line}`);
+  }
 }
 for (const out of result.outs || []) {
   console.log(`Wrote ${out}`);

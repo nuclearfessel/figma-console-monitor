@@ -131,5 +131,10 @@
     "accessibility": { "enabled": true },
     "figma": { "enabled": true }
   },
+  "health": {
+    "foundationsLibraryId": "foundations",
+    "tokensOnly": true,
+    "required": false
+  },
   "purpose": "Catch drift between Figma design and code/Storybook/docs — same gate vocabulary as Check!. Fixture pack sourced from the Simple DS test repo."
 }

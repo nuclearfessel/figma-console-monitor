@@ -63,6 +63,8 @@ struct SystemStatusModel {
     var impactLevel: String = ""
     var summaryLine: String = "—"
     var lanes: [LaneChip] = []
+    var healthMeta: String = ""
+    var healthChips: [LaneChip] = []
     var areas: [AreaChip] = []
     var driftsMeta: String = ""
     var drifts: [DriftItem] = []
@@ -281,6 +283,42 @@ enum SnapshotParser {
             // Always surface accessibility once System Status is loaded.
             if !model.lanes.contains(where: { $0.id == "accessibility" }) {
                 model.lanes.append(LaneChip(id: "accessibility", text: "accessibility: not-run", pass: false))
+            }
+        }
+
+        let healthObj = (json["health"] as? [String: Any]) ?? (json["healthSlim"] as? [String: Any])
+        if let health = healthObj {
+            let status = health["status"] as? String ?? "unavailable"
+            if let overall = health["overall"] as? Int {
+                model.healthMeta = "System Health \(overall)/100 · \(status)"
+            } else if let overall = health["overall"] as? Double {
+                model.healthMeta = "System Health \(Int(overall))/100 · \(status)"
+            } else {
+                model.healthMeta = "System Health · \(status)"
+            }
+            if let cats = health["categories"] as? [[String: Any]] {
+                model.healthChips = cats.compactMap { row in
+                    let id = row["id"] as? String ?? ""
+                    let short = (row["shortLabel"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? id
+                    let unavailable = row["unavailable"] as? Bool ?? false
+                    let score: String
+                    if unavailable || row["score"] == nil || row["score"] is NSNull {
+                        score = "n/a"
+                    } else if let n = row["score"] as? Int {
+                        score = "\(n)"
+                    } else if let n = row["score"] as? Double {
+                        score = "\(Int(n))"
+                    } else {
+                        score = "n/a"
+                    }
+                    let pass: Bool
+                    if unavailable { pass = false }
+                    else if let n = row["score"] as? Int { pass = n >= 90 }
+                    else if let n = row["score"] as? Double { pass = n >= 90 }
+                    else { pass = false }
+                    guard !short.isEmpty else { return nil }
+                    return LaneChip(id: id.isEmpty ? short : id, text: "\(short): \(score)", pass: pass)
+                }
             }
         }
 

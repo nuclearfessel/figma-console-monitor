@@ -319,6 +319,96 @@
     }
     .area-grid .name { display: block; color: var(--muted); font-size: 11px; font-weight: 500; }
     .area-grid .count { display: block; font-size: 16px; font-weight: 600; letter-spacing: -0.02em; }
+    .health-block {
+      margin: 12px 0 4px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--gray-100);
+    }
+    .health-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+    .health-overall {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+    .health-overall .unit { font-size: 13px; font-weight: 500; color: var(--muted); }
+    .health-status {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: capitalize;
+    }
+    .health-status.good { color: var(--green-500); }
+    .health-status.needs-work { color: var(--yellow-500); }
+    .health-status.poor { color: var(--red-500); }
+    .health-status.unavailable { color: var(--muted); }
+    .health-gauges {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr));
+      gap: 6px;
+      margin: 8px 0;
+      padding: 0;
+      list-style: none;
+    }
+    .health-gauges li {
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 6px 8px;
+      background: var(--panel);
+    }
+    .health-gauges .g-label {
+      display: block;
+      font-size: 10px;
+      font-weight: 500;
+      color: var(--muted);
+      letter-spacing: 0.02em;
+    }
+    .health-gauges .g-score {
+      display: block;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+    .health-gauges li.unavailable .g-score { color: var(--muted); font-size: 12px; font-weight: 500; }
+    .health-findings {
+      margin: 8px 0 0;
+      padding: 0;
+      list-style: none;
+      font-size: 12px;
+      line-height: 1.4;
+      color: var(--gray-700);
+    }
+    .health-findings li {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 6px 8px;
+      padding: 4px 0;
+      border-top: 1px solid var(--line);
+    }
+    .health-findings .sev {
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding-top: 2px;
+    }
+    .health-findings .sev.fail { color: var(--red-500); }
+    .health-findings .sev.warning { color: var(--yellow-500); }
+    .health-findings .sev.pass,
+    .health-findings .sev.info { color: var(--muted); }
+    .health-hint {
+      margin: 0 0 6px;
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
     .status-section {
       margin-top: 14px;
       padding: 12px 0 4px;
