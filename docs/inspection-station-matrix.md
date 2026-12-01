@@ -47,7 +47,8 @@ Optional on any status pack / live catalog:
 ```
 
 - `inspection` is shown under System Health as **Last inspection** — observe only.
-- `gapPolicy.uncovered`: `compose` | `extend` | `contribute` | `exception` (from `ds-ai-rails`). Phase 2 may soften live-audit severity for `exception`.
+- `gapPolicy.uncovered`: `compose` | `extend` | `contribute` | `exception` (from `ds-ai-rails`). When `exception`, `untracked-component` drifts are **info** (not implication-escalating fails).
+- Phase 2 detecting rules: Health `token-tier-ladder`; live-audit `machine-readable-docs`, `agent-access-gap`.
 
 ## Cadence
 
