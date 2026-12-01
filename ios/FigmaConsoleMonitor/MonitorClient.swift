@@ -358,9 +358,20 @@ final class MonitorClient: ObservableObject {
             && a.driftsMeta == b.driftsMeta
             && a.lanes == b.lanes
             && a.healthMeta == b.healthMeta
+            && a.healthSource == b.healthSource
+            && a.healthWaitReason == b.healthWaitReason
             && a.healthChips == b.healthChips
+            && a.healthPriority == b.healthPriority
+            && a.healthOther == b.healthOther
+            && a.healthNotes == b.healthNotes
             && a.inspectionMeta == b.inspectionMeta
+            && a.inspectionTitle == b.inspectionTitle
+            && a.inspectionHeadline == b.inspectionHeadline
+            && a.inspectionDetail == b.inspectionDetail
+            && a.inspectionPlaceholder == b.inspectionPlaceholder
+            && a.inspectionStations == b.inspectionStations
             && a.areas == b.areas
+            && a.attentionEmpty == b.attentionEmpty
             && a.drifts == b.drifts
             && a.snapshotDrifts == b.snapshotDrifts
             && a.liveFixable == b.liveFixable

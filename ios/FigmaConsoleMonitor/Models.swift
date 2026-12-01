@@ -31,7 +31,22 @@ struct DriftItem: Identifiable, Equatable {
     var fixable: Bool = true
     var figmaOnly: Bool = false
     var repairHint: String = ""
+    var remActionLabel: String = ""
     var isUntracked: Bool { ruleId == "untracked-component" }
+}
+
+struct HealthFinding: Identifiable, Equatable {
+    let id: String
+    let severity: String
+    let label: String
+    let cat: String
+    let details: String
+}
+
+struct InspectionStation: Identifiable, Equatable {
+    let id: String
+    let label: String
+    let detail: String
 }
 
 struct LaneChip: Identifiable, Equatable {
@@ -67,10 +82,23 @@ struct SystemStatusModel {
     var summaryLine: String = "—"
     var lanes: [LaneChip] = []
     var healthMeta: String = ""
+    var healthSource: String = ""
+    var healthWaitReason: String = ""
     var healthChips: [LaneChip] = []
+    var healthPriority: [HealthFinding] = []
+    var healthOther: [HealthFinding] = []
+    var healthNotes: [HealthFinding] = []
+    var healthAbout: String =
+        "Continuous Bridge score for the publisher / Foundations (tokens) library — not Last inspection, and not the focused file. Observe only; burn fail/warning with Check! / Console MCP in the DS."
+    var inspectionTitle: String = ""
+    var inspectionHeadline: String = ""
+    var inspectionDetail: String = ""
+    var inspectionPlaceholder: Bool = false
+    var inspectionStations: [InspectionStation] = []
     var inspectionMeta: String = ""
     var areas: [AreaChip] = []
     var driftsMeta: String = ""
+    var attentionEmpty: Bool = false
     var drifts: [DriftItem] = []
     var liveFixable: [DriftItem] = []
     var liveManual: [DriftItem] = []
@@ -293,13 +321,38 @@ enum SnapshotParser {
 
         let healthObj = (json["health"] as? [String: Any]) ?? (json["healthSlim"] as? [String: Any])
         if let health = healthObj {
-            let status = health["status"] as? String ?? "unavailable"
+            let statusRaw = health["status"] as? String ?? "unavailable"
+            let status = statusRaw == "needs-work" ? "Needs work" : statusRaw
             if let overall = health["overall"] as? Int {
-                model.healthMeta = "System Health \(overall)/100 · \(status)"
+                model.healthMeta = "System Health · \(overall)/100 · \(status)"
             } else if let overall = health["overall"] as? Double {
-                model.healthMeta = "System Health \(Int(overall))/100 · \(status)"
+                model.healthMeta = "System Health · \(Int(overall))/100 · \(status)"
             } else {
                 model.healthMeta = "System Health · \(status)"
+            }
+            var sourceBits: [String] = []
+            if let name = health["fileName"] as? String, !name.isEmpty {
+                sourceBits.append(name)
+            } else if let key = health["fileKey"] as? String, !key.isEmpty {
+                sourceBits.append(key)
+            }
+            if let meta = health["meta"] as? [String: Any] {
+                if let vars = meta["variableCount"] as? Int {
+                    sourceBits.append("\(vars) vars")
+                } else if let vars = meta["variableCount"] as? Double {
+                    sourceBits.append("\(Int(vars)) vars")
+                }
+            }
+            model.healthSource = sourceBits.joined(separator: " · ")
+            let available = health["available"] as? Bool ?? true
+            if !available {
+                if let summary = health["summary"] as? [Any],
+                   let first = summary.first as? String,
+                   !first.isEmpty {
+                    model.healthWaitReason = first
+                } else {
+                    model.healthWaitReason = "Waiting on Foundations Bridge inventory."
+                }
             }
             if let cats = health["categories"] as? [[String: Any]] {
                 model.healthChips = cats.compactMap { row in
@@ -325,39 +378,102 @@ enum SnapshotParser {
                     return LaneChip(id: id.isEmpty ? short : id, text: "\(short): \(score)", pass: pass)
                 }
             }
+            let partitioned = Self.partitionHealthFindings(health)
+            model.healthPriority = partitioned.priority
+            model.healthOther = partitioned.other
+            model.healthNotes = partitioned.notes
+        } else {
+            model.healthMeta = "System Health · unavailable"
+            model.healthWaitReason = "Waiting on Foundations Bridge inventory."
         }
 
-        var inspectionBits: [String] = []
-        if let inspection = json["inspection"] as? [String: Any] {
-            inspectionBits.append("Last inspection")
-            if let date = inspection["date"] as? String, !date.isEmpty {
-                inspectionBits.append(date)
-            }
-            if let overall = inspection["overall"] as? Int {
-                inspectionBits.append("\(overall)/100")
-            } else if let overall = inspection["overall"] as? Double {
-                inspectionBits.append("\(Int(overall))/100")
-            }
-            if let status = inspection["status"] as? String, !status.isEmpty {
-                inspectionBits.append(status == "needs-work" ? "needs work" : status)
-            }
-            if let due = inspection["due"] as? Bool, due {
-                if let overdue = inspection["daysOverdue"] as? Int, overdue > 0 {
-                    inspectionBits.append("\(overdue)d overdue")
-                } else if let overdue = inspection["daysOverdue"] as? Double, overdue > 0 {
-                    inspectionBits.append("\(Int(overdue))d overdue")
-                } else {
-                    inspectionBits.append("due")
+        let inspection = json["inspection"] as? [String: Any]
+        let gapUncovered = (json["gapPolicy"] as? [String: Any])?["uncovered"] as? String ?? ""
+        let placeholder = inspection == nil || (inspection?["placeholder"] as? Bool == true)
+        if inspection != nil || !gapUncovered.isEmpty {
+            model.inspectionTitle = "Last inspection"
+            model.inspectionPlaceholder = placeholder
+            if placeholder {
+                model.inspectionHeadline = "No deep inspection on pack yet"
+                model.inspectionDetail =
+                    "Episodic ds-inspection — not live System Health. Fixture/placeholder only until you run a deep pass and sync into the pack."
+                    + (gapUncovered.isEmpty ? "" : "\nPack gap policy → \(gapUncovered)")
+                model.inspectionMeta = "Last inspection · No deep inspection on pack yet"
+            } else if let inspection {
+                var headline: [String] = []
+                if let overall = inspection["overall"] as? Int {
+                    headline.append("\(overall)/100")
+                } else if let overall = inspection["overall"] as? Double {
+                    headline.append("\(Int(overall))/100")
                 }
+                if let status = inspection["status"] as? String, !status.isEmpty {
+                    headline.append(status == "needs-work" ? "Needs work" : status)
+                }
+                if let due = inspection["due"] as? Bool, due {
+                    if let overdue = inspection["daysOverdue"] as? Int, overdue > 0 {
+                        headline.append("\(overdue)d overdue")
+                    } else if let overdue = inspection["daysOverdue"] as? Double, overdue > 0 {
+                        headline.append("\(Int(overdue))d overdue")
+                    } else {
+                        headline.append("Due")
+                    }
+                }
+                model.inspectionHeadline = headline.joined(separator: " · ").isEmpty
+                    ? "Deep inspection on pack"
+                    : headline.joined(separator: " · ")
+
+                var meta: [String] = []
+                if let date = inspection["date"] as? String, !date.isEmpty { meta.append(date) }
+                let due = inspection["due"] as? Bool ?? false
+                if !due {
+                    let age = inspection["ageDays"] as? Int ?? (inspection["ageDays"] as? Double).map(Int.init)
+                    let cadence = inspection["cadenceDays"] as? Int ?? (inspection["cadenceDays"] as? Double).map(Int.init) ?? 0
+                    if let age, cadence > 0 { meta.append("\(age)/\(cadence)d cadence") }
+                }
+                if let source = inspection["source"] as? String, !source.isEmpty { meta.append(source) }
+                if !gapUncovered.isEmpty { meta.append("gaps → \(gapUncovered)") }
+                model.inspectionDetail =
+                    "Episodic deep pass — not live System Health"
+                    + (meta.isEmpty ? "" : " · \(meta.joined(separator: " · "))")
+
+                if let hints = json["inspectionHints"] as? [[String: Any]], !hints.isEmpty {
+                    model.inspectionStations = hints.enumerated().compactMap { idx, h in
+                        let label = (h["label"] as? String).flatMap { $0.isEmpty ? nil : $0 }
+                            ?? (h["id"] as? String ?? "")
+                        guard !label.isEmpty else { return nil }
+                        let bits = [
+                            h["status"] as? String,
+                            (h["score"] as? Int).map(String.init) ?? (h["score"] as? Double).map { "\(Int($0))" },
+                            h["actionLabel"] as? String,
+                        ].compactMap { $0 }.filter { !$0.isEmpty }
+                        return InspectionStation(
+                            id: "hint-\(idx)",
+                            label: label,
+                            detail: bits.joined(separator: " · ")
+                        )
+                    }
+                } else if let stations = inspection["stations"] as? [[String: Any]] {
+                    model.inspectionStations = stations.enumerated().compactMap { idx, s in
+                        let st = s["status"] as? String ?? ""
+                        guard st == "red" || st == "yellow" else { return nil }
+                        let label = (s["label"] as? String).flatMap { $0.isEmpty ? nil : $0 }
+                            ?? (s["id"] as? String ?? "")
+                        guard !label.isEmpty else { return nil }
+                        let bits = [
+                            st,
+                            (s["score"] as? Int).map(String.init) ?? (s["score"] as? Double).map { "\(Int($0))" },
+                            s["actionLabel"] as? String,
+                        ].compactMap { $0 }.filter { !$0.isEmpty }
+                        return InspectionStation(
+                            id: "station-\(idx)",
+                            label: label,
+                            detail: bits.joined(separator: " · ")
+                        )
+                    }
+                }
+                model.inspectionMeta = (["Last inspection"] + headline + meta).joined(separator: " · ")
             }
         }
-        if let gap = json["gapPolicy"] as? [String: Any],
-           let uncovered = gap["uncovered"] as? String,
-           !uncovered.isEmpty {
-            if inspectionBits.isEmpty { inspectionBits.append("Last inspection") }
-            inspectionBits.append("gaps → \(uncovered)")
-        }
-        model.inspectionMeta = inspectionBits.joined(separator: " · ")
 
         // Prefer server-ordered `areas` from the loaded status pack (dynamic per system).
         if let areasArr = json["areas"] as? [[String: Any]], !areasArr.isEmpty {
@@ -409,6 +525,7 @@ enum SnapshotParser {
             let fixable = (d["fixable"] as? Bool) ?? (ruleId != "untracked-component")
             let figmaOnly = (d["figmaOnly"] as? Bool) ?? false
             let repairHint = d["repairHint"] as? String ?? ""
+            let remAction = ((d["remediation"] as? [String: Any])?["actionLabel"] as? String) ?? ""
             return DriftItem(
                 id: "\(ruleId)-\(fileKey)-\(nodeId)-\(name)-\(idx)",
                 label: label,
@@ -421,7 +538,8 @@ enum SnapshotParser {
                 page: page,
                 fixable: fixable,
                 figmaOnly: figmaOnly,
-                repairHint: repairHint
+                repairHint: repairHint,
+                remActionLabel: remAction
             )
         }
 
@@ -431,36 +549,97 @@ enum SnapshotParser {
         model.liveManual = nonUntracked.filter { !$0.fixable }
         model.untracked = parsedLive.filter(\.isUntracked)
         model.drifts = parsedLive
+        model.driftsMeta = "Attention"
+        model.attentionEmpty = liveCount == 0
 
-        if liveCount > 0 {
-            model.driftsMeta = "Live drift (libraries · design · code · Storybook · docs)"
+        let drifts = (summary?["drifts"] as? [[String: Any]]) ?? (json["drifts"] as? [[String: Any]]) ?? []
+        if drifts.isEmpty {
+            model.snapshotDrifts = []
         } else {
-            let drifts = (summary?["drifts"] as? [[String: Any]]) ?? (json["drifts"] as? [[String: Any]]) ?? []
-            if drifts.isEmpty {
-                model.driftsMeta = "No live drift · no Check! Drift tags."
-                model.snapshotDrifts = []
-            } else {
-                model.driftsMeta = "Check! snapshot drift (fix toward system source of truth)"
-                model.snapshotDrifts = drifts.prefix(8).enumerated().map { idx, d in
-                    let checks = d["checks"] as? [[String: Any]] ?? []
-                    let labels = checks.compactMap { $0["label"] as? String }.joined(separator: ", ")
-                    let area = d["area"] as? String ?? ""
-                    let name = d["name"] as? String ?? ""
-                    return DriftItem(
-                        id: "snap-\(idx)",
-                        label: "\(area) / \(name)",
-                        detail: labels.isEmpty ? "Drift" : labels,
-                        ruleId: "",
-                        fileKey: "",
-                        nodeId: "",
-                        name: name,
-                        area: area,
-                        page: ""
-                    )
-                }
+            model.snapshotDrifts = drifts.prefix(8).enumerated().map { idx, d in
+                let checks = d["checks"] as? [[String: Any]] ?? []
+                let labels = checks.compactMap { $0["label"] as? String }.joined(separator: ", ")
+                let area = d["area"] as? String ?? ""
+                let name = d["name"] as? String ?? ""
+                return DriftItem(
+                    id: "snap-\(idx)",
+                    label: "\(area) / \(name)",
+                    detail: labels.isEmpty ? "Drift" : labels,
+                    ruleId: "",
+                    fileKey: "",
+                    nodeId: "",
+                    name: name,
+                    area: area,
+                    page: ""
+                )
             }
         }
 
         return model
+    }
+
+    private static func partitionHealthFindings(_ health: [String: Any]) -> (
+        priority: [HealthFinding],
+        other: [HealthFinding],
+        notes: [HealthFinding]
+    ) {
+        func row(from obj: [String: Any], fallbackCat: String = "", idPrefix: String) -> HealthFinding? {
+            if obj["unavailable"] as? Bool == true { return nil }
+            let label = obj["label"] as? String ?? ""
+            guard !label.isEmpty else { return nil }
+            let sev = obj["severity"] as? String ?? ""
+            let cat = (obj["cat"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? fallbackCat
+            let details = obj["details"] as? String ?? ""
+            return HealthFinding(
+                id: "\(idPrefix)-\(sev)-\(label)-\(cat)",
+                severity: sev,
+                label: label,
+                cat: cat,
+                details: details
+            )
+        }
+
+        if let display = health["display"] as? [String: Any] {
+            func list(_ key: String) -> [HealthFinding] {
+                let arr = display[key] as? [[String: Any]] ?? []
+                return arr.enumerated().compactMap { idx, obj in
+                    row(from: obj, idPrefix: "\(key)-\(idx)")
+                }
+            }
+            return (list("priority"), list("other"), list("notes"))
+        }
+
+        var priority: [HealthFinding] = []
+        var other: [HealthFinding] = []
+        var notes: [HealthFinding] = []
+        let cats = health["categories"] as? [[String: Any]] ?? []
+        for (ci, c) in cats.enumerated() {
+            let cat = (c["shortLabel"] as? String).flatMap { $0.isEmpty ? nil : $0 }
+                ?? (c["label"] as? String).flatMap { $0.isEmpty ? nil : $0 }
+                ?? (c["id"] as? String ?? "")
+            let findings = c["findings"] as? [[String: Any]] ?? []
+            for (fi, f) in findings.enumerated() {
+                if f["unavailable"] as? Bool == true { continue }
+                let sev = f["severity"] as? String ?? ""
+                if sev == "pass" { continue }
+                let score: Int
+                if let n = f["score"] as? Int { score = n }
+                else if let n = f["score"] as? Double { score = Int(n) }
+                else { score = 100 }
+                if sev == "info" && score >= 100 {
+                    if let r = row(from: f, fallbackCat: cat, idPrefix: "note-\(ci)-\(fi)") {
+                        notes.append(r)
+                    }
+                    continue
+                }
+                guard let r = row(from: f, fallbackCat: cat, idPrefix: "find-\(ci)-\(fi)") else { continue }
+                if sev == "fail" || sev == "warning" {
+                    priority.append(r)
+                } else {
+                    other.append(r)
+                }
+            }
+        }
+        return (priority, other, notes)
     }
 }

@@ -105,36 +105,129 @@ struct SystemStatusContent: View {
                     .stroke(impactBorder, lineWidth: 1)
             )
 
-            Text(client.systemStatus.summaryLine)
-                .font(.system(size: 13))
-                .foregroundStyle(Sds.text(scheme))
-                .lineSpacing(4)
-
-            chipFlow(client.systemStatus.lanes.map { ($0.text, $0.pass) })
-            if !client.systemStatus.healthMeta.isEmpty {
+            // Health → inspection → Attention → Catalog (same info as desktop; stacked for phone)
+            if client.systemStatus.ok, !client.systemStatus.healthMeta.isEmpty {
                 Text(client.systemStatus.healthMeta)
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(Sds.text(scheme))
+            }
+            if client.systemStatus.ok {
+            if !client.systemStatus.healthSource.isEmpty {
+                Text(client.systemStatus.healthSource)
+                    .font(.system(size: 12))
+                    .foregroundStyle(Sds.muted(scheme))
+            }
+            if !client.systemStatus.healthWaitReason.isEmpty {
+                Text(client.systemStatus.healthWaitReason)
                     .font(.system(size: 12))
                     .foregroundStyle(Sds.muted(scheme))
             }
             if !client.systemStatus.healthChips.isEmpty {
                 chipFlow(client.systemStatus.healthChips.map { ($0.text, $0.pass) })
             }
-            if !client.systemStatus.inspectionMeta.isEmpty {
-                Text(client.systemStatus.inspectionMeta)
+            ForEach(client.systemStatus.healthPriority) { f in
+                healthFindingRow(f)
+            }
+            if !client.systemStatus.healthOther.isEmpty {
+                Text(
+                    client.systemStatus.healthPriority.isEmpty
+                        ? "\(client.systemStatus.healthOther.count) note\(client.systemStatus.healthOther.count == 1 ? "" : "s")"
+                        : "\(client.systemStatus.healthOther.count) more finding\(client.systemStatus.healthOther.count == 1 ? "" : "s")"
+                )
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(Sds.muted(scheme))
+                .padding(.top, 4)
+                ForEach(client.systemStatus.healthOther) { f in
+                    healthFindingRow(f)
+                }
+            }
+            if !client.systemStatus.healthMeta.isEmpty {
+                Text("About this score — \(client.systemStatus.healthAbout)")
+                    .font(.system(size: 11))
+                    .foregroundStyle(Sds.muted(scheme))
+                    .lineSpacing(3)
+                    .padding(.top, 4)
+            }
+            if !client.systemStatus.healthNotes.isEmpty {
+                Text("Profile notes")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(Sds.text(scheme))
+                    .padding(.top, 4)
+                ForEach(client.systemStatus.healthNotes) { n in
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(n.label)
+                            .font(.system(size: 12, weight: .medium))
+                            .foregroundStyle(Sds.text(scheme))
+                        if !n.details.isEmpty {
+                            Text(n.details)
+                                .font(.system(size: 11))
+                                .foregroundStyle(Sds.muted(scheme))
+                        }
+                    }
+                }
+            }
+
+            if !client.systemStatus.inspectionTitle.isEmpty {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(client.systemStatus.inspectionTitle)
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(Sds.text(scheme))
+                    if !client.systemStatus.inspectionHeadline.isEmpty {
+                        Text(client.systemStatus.inspectionHeadline)
+                            .font(.system(size: 12))
+                            .foregroundStyle(Sds.muted(scheme))
+                    }
+                    if !client.systemStatus.inspectionDetail.isEmpty {
+                        Text(client.systemStatus.inspectionDetail)
+                            .font(.system(size: 12))
+                            .foregroundStyle(Sds.muted(scheme))
+                            .lineSpacing(3)
+                    }
+                    if !client.systemStatus.inspectionStations.isEmpty {
+                        Text(
+                            "\(client.systemStatus.inspectionStations.count) station gap\(client.systemStatus.inspectionStations.count == 1 ? "" : "s")"
+                        )
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(Sds.muted(scheme))
+                        .padding(.top, 2)
+                        ForEach(client.systemStatus.inspectionStations) { s in
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(s.label)
+                                    .font(.system(size: 12, weight: .semibold))
+                                    .foregroundStyle(Sds.text(scheme))
+                                if !s.detail.isEmpty {
+                                    Text(s.detail)
+                                        .font(.system(size: 11))
+                                        .foregroundStyle(Sds.muted(scheme))
+                                }
+                            }
+                        }
+                    }
+                }
+                .padding(.top, 4)
+            }
+
+            Text(client.systemStatus.driftsMeta.isEmpty ? "Attention" : client.systemStatus.driftsMeta)
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(Sds.text(scheme))
+                .padding(.top, 6)
+
+            if client.systemStatus.attentionEmpty {
+                Text("No live drift across design, code, Storybook, or docs.")
                     .font(.system(size: 12))
                     .foregroundStyle(Sds.muted(scheme))
-            }
-            areaGrid(client.systemStatus.areas)
-
-            if !client.systemStatus.driftsMeta.isEmpty {
-                Text(client.systemStatus.driftsMeta)
+            } else if !client.systemStatus.liveFixable.isEmpty
+                || !client.systemStatus.liveManual.isEmpty
+                || !client.systemStatus.untracked.isEmpty
+            {
+                Text("Live drift (libraries · design · code · Storybook · docs)")
                     .font(.system(size: 12))
                     .foregroundStyle(Sds.muted(scheme))
             }
 
             if !client.systemStatus.liveFixable.isEmpty {
                 DriftActionSection(
-                    title: "Fixable live drift (\(client.systemStatus.liveFixable.count))",
+                    title: "Fixable · \(client.systemStatus.liveFixable.count)",
                     hint: "Fix repairs contracts/stubs on the PC.",
                     items: client.systemStatus.liveFixable,
                     selected: $selectedLive,
@@ -149,22 +242,36 @@ struct SystemStatusContent: View {
             }
 
             if !client.systemStatus.liveManual.isEmpty {
-                Text("Needs Figma or token sync (\(client.systemStatus.liveManual.count))")
+                Text("Needs Figma or sync · \(client.systemStatus.liveManual.count)")
                     .font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(Sds.text(scheme))
                 Text("Library publish/subscribe or token export — Fix cannot repair these.")
                     .font(.system(size: 11))
                     .foregroundStyle(Sds.muted(scheme))
                 ForEach(client.systemStatus.liveManual) { d in
-                    (Text(d.label).fontWeight(.semibold) + Text(" — \(d.detail.isEmpty ? d.repairHint : d.detail)"))
-                        .font(.system(size: 12))
-                        .foregroundStyle(Sds.text(scheme))
+                    HStack(alignment: .top, spacing: 8) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(d.label)
+                                .font(.system(size: 12, weight: .semibold))
+                                .foregroundStyle(Sds.text(scheme))
+                            Text(d.detail.isEmpty ? d.repairHint : d.detail)
+                                .font(.system(size: 11))
+                                .foregroundStyle(Sds.muted(scheme))
+                        }
+                        Spacer(minLength: 4)
+                        StatusChip(
+                            text: d.remActionLabel.isEmpty
+                                ? (d.figmaOnly ? "Figma" : "Manual")
+                                : d.remActionLabel,
+                            pass: false
+                        )
+                    }
                 }
             }
 
             if !client.systemStatus.untracked.isEmpty {
                 DriftActionSection(
-                    title: "Untracked components (\(client.systemStatus.untracked.count))",
+                    title: "Untracked · \(client.systemStatus.untracked.count)",
                     hint: "In the Components file, but not in a contract. Clear hides them on this PC.",
                     items: client.systemStatus.untracked,
                     selected: $selectedUntracked,
@@ -178,11 +285,31 @@ struct SystemStatusContent: View {
                 )
             }
 
-            ForEach(client.systemStatus.snapshotDrifts) { d in
-                (Text(d.label).fontWeight(.semibold) + Text(" — \(d.detail)"))
-                    .font(.system(size: 12))
+            Text("Catalog")
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(Sds.text(scheme))
+                .padding(.top, 8)
+
+            Text(client.systemStatus.summaryLine)
+                .font(.system(size: 13))
+                .foregroundStyle(Sds.text(scheme))
+                .lineSpacing(4)
+
+            chipFlow(client.systemStatus.lanes.map { ($0.text, $0.pass) })
+            areaGrid(client.systemStatus.areas)
+
+            if !client.systemStatus.snapshotDrifts.isEmpty {
+                Text("Check! lane drift (\(client.systemStatus.snapshotDrifts.count))")
+                    .font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(Sds.text(scheme))
+                    .padding(.top, 4)
+                ForEach(client.systemStatus.snapshotDrifts) { d in
+                    (Text(d.label).fontWeight(.semibold) + Text(" — \(d.detail)"))
+                        .font(.system(size: 12))
+                        .foregroundStyle(Sds.text(scheme))
+                }
             }
+            } // client.systemStatus.ok
         }
         .onChange(of: client.systemStatus.liveFixable.map(\.id).joined(separator: "|")) { _ in
             selectedLive = []
@@ -199,6 +326,27 @@ struct SystemStatusContent: View {
         if !items.isEmpty {
             FlexibleChipWrap(items: items)
         }
+    }
+
+    @ViewBuilder
+    private func healthFindingRow(_ f: HealthFinding) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Text(f.severity.isEmpty ? "note" : f.severity)
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(Sds.text(scheme))
+                Text(f.label)
+                    .font(.system(size: 12))
+                    .foregroundStyle(Sds.text(scheme))
+            }
+            let detail = [f.cat, f.details].filter { !$0.isEmpty }.joined(separator: " · ")
+            if !detail.isEmpty {
+                Text(detail)
+                    .font(.system(size: 11))
+                    .foregroundStyle(Sds.muted(scheme))
+            }
+        }
+        .padding(.top, 4)
     }
 
     @ViewBuilder
@@ -376,9 +524,14 @@ private struct DriftActionSection: View {
                     }
                 )) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(item.label)
-                            .font(.system(size: 12, weight: .semibold))
-                            .foregroundStyle(Sds.text(scheme))
+                        HStack(alignment: .firstTextBaseline, spacing: 6) {
+                            Text(item.label)
+                                .font(.system(size: 12, weight: .semibold))
+                                .foregroundStyle(Sds.text(scheme))
+                            if !item.remActionLabel.isEmpty {
+                                StatusChip(text: item.remActionLabel, pass: false)
+                            }
+                        }
                         if !item.ruleId.isEmpty {
                             Text(item.ruleId)
                                 .font(.system(size: 11))

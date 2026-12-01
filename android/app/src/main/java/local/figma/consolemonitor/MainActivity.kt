@@ -38,6 +38,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import local.figma.consolemonitor.databinding.ActivityMainBinding
+import org.json.JSONArray
 import org.json.JSONObject
 import java.text.DateFormat
 import java.util.Date
@@ -880,11 +881,14 @@ class MainActivity : AppCompatActivity() {
             binding.systemSummary.text = "—"
             binding.systemLanes.removeAllViews()
             binding.systemHealth.removeAllViews()
+            binding.systemHealthExtra.removeAllViews()
             binding.systemHealthMeta.visibility = View.GONE
             binding.systemInspectionMeta.visibility = View.GONE
             binding.systemAreas.removeAllViews()
             binding.systemDriftsMeta.text = ""
             binding.systemDrifts.removeAllViews()
+            binding.systemCatalogDrifts.removeAllViews()
+            binding.systemCatalogLabel.visibility = View.GONE
             return
         }
         val impl = json.optJSONObject("implication")
@@ -949,16 +953,23 @@ class MainActivity : AppCompatActivity() {
             append(" · last Check $checkedLabel")
             if (liveCount > 0) append(" · live $liveCount")
         }
+        binding.systemCatalogLabel.visibility = View.VISIBLE
         binding.systemSummary.text = SpannableStringBuilder().apply {
             append(head)
             setSpan(StyleSpan(Typeface.BOLD), 0, head.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             append(rest)
         }
-        renderSystemLanes(json.optJSONObject("lanes"))
+        // Stacked phone order mirrors desktop info: Health → inspection → Attention → Catalog.
         renderSystemHealth(json.optJSONObject("health") ?: json.optJSONObject("healthSlim"))
-        renderInspectionMeta(json.optJSONObject("inspection"), json.optJSONObject("gapPolicy"))
+        renderInspectionMeta(
+            json.optJSONObject("inspection"),
+            json.optJSONObject("gapPolicy"),
+            json.optJSONArray("inspectionHints"),
+        )
+        renderSystemLanes(json.optJSONObject("lanes"))
         renderSystemAreas(json)
         binding.systemDrifts.removeAllViews()
+        binding.systemCatalogDrifts.removeAllViews()
         val drifts = summary?.optJSONArray("drifts") ?: json.optJSONArray("drifts")
         val phoneActions = json.optJSONObject("phoneActions")
         val canClear = phoneActions?.optBoolean("clearUntracked", true) != false
@@ -981,11 +992,19 @@ class MainActivity : AppCompatActivity() {
         lastLiveFixable = fixable
 
         if (fixable.isNotEmpty() || manual.isNotEmpty() || untracked.isNotEmpty()) {
-            binding.systemDriftsMeta.text = "Live drift (libraries · design · code · Storybook · docs)"
+            binding.systemDriftsMeta.text = "Attention"
+            binding.systemDrifts.addView(
+                TextView(this).apply {
+                    text = "Live drift (libraries · design · code · Storybook · docs)"
+                    setTextColor(ContextCompat.getColor(this@MainActivity, R.color.sds_muted))
+                    textSize = 12f
+                    setPadding(0, 0, 0, 4.dp)
+                }
+            )
             if (fixable.isNotEmpty()) {
                 binding.systemDrifts.addView(
                     buildActionSection(
-                        title = "Fixable live drift (${fixable.size})",
+                        title = "Fixable · ${fixable.size}",
                         hint = "Fix repairs contracts/stubs on the PC.",
                         items = fixable,
                         selectAllId = "live",
@@ -998,7 +1017,7 @@ class MainActivity : AppCompatActivity() {
             if (manual.isNotEmpty()) {
                 binding.systemDrifts.addView(
                     TextView(this).apply {
-                        text = "Needs Figma or token sync (${manual.size})"
+                        text = "Needs Figma or sync · ${manual.size}"
                         typeface = weightTypeface(600)
                         setTextColor(ContextCompat.getColor(this@MainActivity, R.color.sds_text))
                         textSize = 12f
@@ -1021,25 +1040,13 @@ class MainActivity : AppCompatActivity() {
                             "Manual sync — not auto-repairable"
                         }
                     }
-                    binding.systemDrifts.addView(
-                        TextView(this).apply {
-                            text = SpannableStringBuilder().apply {
-                                val label = liveDriftLabel(d)
-                                append(label)
-                                setSpan(StyleSpan(Typeface.BOLD), 0, label.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-                                append(" — ${d.optString("summary").ifBlank { hint }}")
-                            }
-                            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.sds_text))
-                            textSize = 12f
-                            setPadding(0, 4.dp, 0, 4.dp)
-                        }
-                    )
+                    binding.systemDrifts.addView(buildDriftHeadRow(d, d.optString("summary").ifBlank { hint }))
                 }
             }
             if (untracked.isNotEmpty()) {
                 binding.systemDrifts.addView(
                     buildActionSection(
-                        title = "Untracked components (${untracked.size})",
+                        title = "Untracked · ${untracked.size}",
                         hint = "In the Components file, but not in a contract. Clear hides them on this PC.",
                         items = untracked,
                         selectAllId = "untracked",
@@ -1049,10 +1056,28 @@ class MainActivity : AppCompatActivity() {
                     )
                 )
             }
-        } else if (drifts == null || drifts.length() == 0) {
-            binding.systemDriftsMeta.text = "No live drift · no Check! Drift tags."
         } else {
-            binding.systemDriftsMeta.text = "Check! snapshot drift (fix toward system source of truth)"
+            binding.systemDriftsMeta.text = "Attention"
+            binding.systemDrifts.addView(
+                TextView(this).apply {
+                    text = "No live drift across design, code, Storybook, or docs."
+                    setTextColor(ContextCompat.getColor(this@MainActivity, R.color.sds_muted))
+                    textSize = 12f
+                    setPadding(0, 0, 0, 4.dp)
+                }
+            )
+        }
+
+        if (drifts != null && drifts.length() > 0) {
+            binding.systemCatalogDrifts.addView(
+                TextView(this).apply {
+                    text = "Check! lane drift (${minOf(8, drifts.length())})"
+                    typeface = weightTypeface(600)
+                    setTextColor(ContextCompat.getColor(this@MainActivity, R.color.sds_text))
+                    textSize = 12f
+                    setPadding(0, 4.dp, 0, 4.dp)
+                }
+            )
             for (i in 0 until minOf(8, drifts.length())) {
                 val d = drifts.optJSONObject(i) ?: continue
                 val checks = d.optJSONArray("checks")
@@ -1070,7 +1095,7 @@ class MainActivity : AppCompatActivity() {
                     setSpan(StyleSpan(Typeface.BOLD), 0, label.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                     append(" — ${labels.ifBlank { "Drift" }}")
                 }
-                binding.systemDrifts.addView(TextView(this).apply {
+                binding.systemCatalogDrifts.addView(TextView(this).apply {
                     text = line
                     setTextColor(ContextCompat.getColor(this@MainActivity, R.color.sds_gray_700))
                     textSize = 12f
@@ -1093,6 +1118,58 @@ class MainActivity : AppCompatActivity() {
             area.isNotBlank() -> "$area / $name"
             else -> name
         }
+    }
+
+    private fun remActionLabel(d: JSONObject): String {
+        val rem = d.optJSONObject("remediation") ?: return ""
+        return rem.optString("actionLabel").trim()
+    }
+
+    private fun buildDriftHeadRow(d: JSONObject, detail: String): LinearLayout {
+        val rem = remActionLabel(d)
+        val badge = when {
+            rem.isNotBlank() -> rem
+            d.optBoolean("figmaOnly", false) -> "Figma"
+            else -> "Manual"
+        }
+        val col = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(0, 4.dp, 0, 4.dp)
+        }
+        val head = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        head.addView(
+            TextView(this).apply {
+                text = liveDriftLabel(d)
+                typeface = weightTypeface(600)
+                setTextColor(ContextCompat.getColor(this@MainActivity, R.color.sds_text))
+                textSize = 12f
+            },
+            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f),
+        )
+        if (badge.isNotBlank()) {
+            head.addView(TextView(this).apply {
+                text = badge
+                textSize = 11f
+                typeface = weightTypeface(500)
+                setTextColor(ContextCompat.getColor(this@MainActivity, R.color.chip_drift_fg))
+                background = ContextCompat.getDrawable(this@MainActivity, R.drawable.bg_chip_drift)
+                setPadding(6.dp, 2.dp, 6.dp, 2.dp)
+                includeFontPadding = false
+            })
+        }
+        col.addView(head)
+        if (detail.isNotBlank()) {
+            col.addView(TextView(this).apply {
+                text = detail
+                setTextColor(ContextCompat.getColor(this@MainActivity, R.color.sds_muted))
+                textSize = 11f
+                setPadding(0, 2.dp, 0, 0)
+            })
+        }
+        return col
     }
 
     private fun buildActionSection(
@@ -1156,11 +1233,13 @@ class MainActivity : AppCompatActivity() {
         }
 
         items.forEach { d ->
+            val rem = remActionLabel(d)
             val box = CheckBox(this).apply {
                 isEnabled = enabled
                 tag = d
                 text = buildString {
                     append(liveDriftLabel(d))
+                    if (rem.isNotBlank()) append(" · $rem")
                     val rule = d.optString("ruleId")
                     if (rule.isNotBlank()) append(" · $rule")
                 }
@@ -1170,12 +1249,15 @@ class MainActivity : AppCompatActivity() {
             }
             itemChecks.add(box)
             section.addView(box)
-            section.addView(TextView(this).apply {
-                text = d.optString("summary")
-                setTextColor(ContextCompat.getColor(this@MainActivity, R.color.sds_muted))
-                textSize = 11f
-                setPadding(40.dp, 0, 0, 6.dp)
-            })
+            val detail = d.optString("summary")
+            if (detail.isNotBlank()) {
+                section.addView(TextView(this).apply {
+                    text = detail
+                    setTextColor(ContextCompat.getColor(this@MainActivity, R.color.sds_muted))
+                    textSize = 11f
+                    setPadding(40.dp, 0, 0, 6.dp)
+                })
+            }
         }
 
         actionBtn.setOnClickListener {
@@ -1281,86 +1363,369 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun renderInspectionMeta(inspection: JSONObject?, gapPolicy: JSONObject?) {
+    private fun renderInspectionMeta(
+        inspection: JSONObject?,
+        gapPolicy: JSONObject?,
+        hints: JSONArray?,
+    ) {
         if (inspection == null && gapPolicy == null) {
             binding.systemInspectionMeta.visibility = View.GONE
             return
         }
-        val bits = mutableListOf<String>()
-        bits.add("Last inspection")
-        inspection?.optString("date")?.takeIf { it.isNotBlank() }?.let { bits.add(it) }
-        if (inspection != null && !inspection.isNull("overall")) {
-            bits.add("${inspection.optInt("overall")}/100")
+        val placeholder = inspection == null || inspection.optBoolean("placeholder", false)
+        val gap = gapPolicy?.optString("uncovered").orEmpty()
+        val body = SpannableStringBuilder()
+        fun appendMuted(line: String) {
+            if (body.isNotEmpty()) body.append('\n')
+            val start = body.length
+            body.append(line)
+            body.setSpan(
+                ForegroundColorSpan(ContextCompat.getColor(this, R.color.sds_muted)),
+                start,
+                body.length,
+                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE,
+            )
         }
-        inspection?.optString("status")?.takeIf { it.isNotBlank() }?.let {
-            bits.add(if (it == "needs-work") "needs work" else it)
+        fun appendBold(line: String) {
+            if (body.isNotEmpty()) body.append('\n')
+            val start = body.length
+            body.append(line)
+            body.setSpan(StyleSpan(Typeface.BOLD), start, body.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         }
-        if (inspection?.optBoolean("due", false) == true) {
-            val overdue = inspection.optInt("daysOverdue", 0)
-            bits.add(if (overdue > 0) "${overdue}d overdue" else "due")
-        }
-        gapPolicy?.optString("uncovered")?.takeIf { it.isNotBlank() }?.let {
-            bits.add("gaps → $it")
+
+        appendBold("Last inspection")
+        if (placeholder) {
+            appendMuted("No deep inspection on pack yet")
+            appendMuted(
+                "Episodic ds-inspection — not live System Health. Fixture/placeholder only until you run a deep pass and sync into the pack."
+            )
+            if (gap.isNotBlank()) appendMuted("Pack gap policy → $gap")
+        } else {
+            val headline = mutableListOf<String>()
+            if (inspection != null && !inspection.isNull("overall")) {
+                headline.add("${inspection.optInt("overall")}/100")
+            }
+            inspection?.optString("status")?.takeIf { it.isNotBlank() }?.let {
+                headline.add(if (it == "needs-work") "Needs work" else it)
+            }
+            if (inspection?.optBoolean("due", false) == true) {
+                val overdue = inspection.optInt("daysOverdue", 0)
+                headline.add(if (overdue > 0) "${overdue}d overdue" else "Due")
+            }
+            appendMuted(headline.joinToString(" · ").ifBlank { "Deep inspection on pack" })
+
+            val meta = mutableListOf<String>()
+            inspection?.optString("date")?.takeIf { it.isNotBlank() }?.let { meta.add(it) }
+            if (inspection?.optBoolean("due", false) != true) {
+                val age = if (inspection != null && !inspection.isNull("ageDays")) inspection.optInt("ageDays") else null
+                val cadence = inspection?.optInt("cadenceDays", 0) ?: 0
+                if (age != null && cadence > 0) meta.add("$age/${cadence}d cadence")
+            }
+            inspection?.optString("source")?.takeIf { it.isNotBlank() }?.let { meta.add(it) }
+            if (gap.isNotBlank()) meta.add("gaps → $gap")
+            appendMuted(
+                "Episodic deep pass — not live System Health" +
+                    if (meta.isNotEmpty()) " · ${meta.joinToString(" · ")}" else ""
+            )
+
+            val stations = mutableListOf<String>()
+            if (hints != null && hints.length() > 0) {
+                for (i in 0 until hints.length()) {
+                    val h = hints.optJSONObject(i) ?: continue
+                    val label = h.optString("label").ifBlank { h.optString("id") }
+                    val bits = listOfNotNull(
+                        h.optString("status").takeIf { it.isNotBlank() },
+                        if (!h.isNull("score")) h.optInt("score").toString() else null,
+                        h.optString("actionLabel").takeIf { it.isNotBlank() },
+                    ).joinToString(" · ")
+                    stations.add(if (bits.isBlank()) label else "$label — $bits")
+                }
+            } else {
+                val arr = inspection?.optJSONArray("stations")
+                if (arr != null) {
+                    for (i in 0 until arr.length()) {
+                        val s = arr.optJSONObject(i) ?: continue
+                        val st = s.optString("status")
+                        if (st != "red" && st != "yellow") continue
+                        val label = s.optString("label").ifBlank { s.optString("id") }
+                        val bits = listOfNotNull(
+                            st.takeIf { it.isNotBlank() },
+                            if (!s.isNull("score")) s.optInt("score").toString() else null,
+                            s.optString("actionLabel").takeIf { it.isNotBlank() },
+                        ).joinToString(" · ")
+                        stations.add(if (bits.isBlank()) label else "$label — $bits")
+                    }
+                }
+            }
+            if (stations.isNotEmpty()) {
+                appendMuted(
+                    "${stations.size} station gap${if (stations.size == 1) "" else "s"}:\n" +
+                        stations.joinToString("\n")
+                )
+            }
         }
         binding.systemInspectionMeta.visibility = View.VISIBLE
-        binding.systemInspectionMeta.text = bits.joinToString(" · ")
+        binding.systemInspectionMeta.setTextColor(ContextCompat.getColor(this, R.color.sds_text))
+        binding.systemInspectionMeta.text = body
+    }
+
+    private data class HealthFindingRow(
+        val severity: String,
+        val label: String,
+        val cat: String,
+        val details: String,
+    )
+
+    private fun partitionHealthFindings(health: JSONObject): Triple<
+        List<HealthFindingRow>,
+        List<HealthFindingRow>,
+        List<HealthFindingRow>,
+    > {
+        fun rowFrom(obj: JSONObject, fallbackCat: String = ""): HealthFindingRow? {
+            if (obj.optBoolean("unavailable", false)) return null
+            val sev = obj.optString("severity")
+            val label = obj.optString("label")
+            if (label.isBlank()) return null
+            return HealthFindingRow(
+                severity = sev,
+                label = label,
+                cat = obj.optString("cat").ifBlank { fallbackCat },
+                details = obj.optString("details"),
+            )
+        }
+
+        val display = health.optJSONObject("display")
+        if (display != null) {
+            fun list(key: String): List<HealthFindingRow> {
+                val arr = display.optJSONArray(key) ?: return emptyList()
+                val out = mutableListOf<HealthFindingRow>()
+                for (i in 0 until arr.length()) {
+                    rowFrom(arr.optJSONObject(i) ?: continue)?.let { out.add(it) }
+                }
+                return out
+            }
+            return Triple(list("priority"), list("other"), list("notes"))
+        }
+
+        val priority = mutableListOf<HealthFindingRow>()
+        val other = mutableListOf<HealthFindingRow>()
+        val notes = mutableListOf<HealthFindingRow>()
+        val categories = health.optJSONArray("categories") ?: return Triple(priority, other, notes)
+        for (i in 0 until categories.length()) {
+            val c = categories.optJSONObject(i) ?: continue
+            val cat = c.optString("shortLabel").ifBlank {
+                c.optString("label").ifBlank { c.optString("id") }
+            }
+            val findings = c.optJSONArray("findings") ?: continue
+            for (j in 0 until findings.length()) {
+                val f = findings.optJSONObject(j) ?: continue
+                if (f.optBoolean("unavailable", false)) continue
+                val sev = f.optString("severity")
+                if (sev == "pass") continue
+                val score = if (f.isNull("score")) 100 else f.optInt("score", 100)
+                if (sev == "info" && score >= 100) {
+                    rowFrom(f, cat)?.let { notes.add(it) }
+                    continue
+                }
+                val row = rowFrom(f, cat) ?: continue
+                if (sev == "fail" || sev == "warning") priority.add(row) else other.add(row)
+            }
+        }
+        return Triple(priority, other, notes)
     }
 
     private fun renderSystemHealth(health: JSONObject?) {
         binding.systemHealth.removeAllViews()
+        binding.systemHealthExtra.removeAllViews()
         if (health == null) {
-            binding.systemHealthMeta.visibility = View.GONE
+            binding.systemHealthMeta.visibility = View.VISIBLE
+            binding.systemHealthMeta.text = "System Health · unavailable"
+            binding.systemHealthExtra.addView(
+                TextView(this).apply {
+                    text = "Waiting on Foundations Bridge inventory."
+                    setTextColor(ContextCompat.getColor(this@MainActivity, R.color.sds_muted))
+                    textSize = 12f
+                }
+            )
             return
         }
         val overall = if (health.isNull("overall")) null else health.optInt("overall", -1).takeIf { it >= 0 }
-        val status = health.optString("status", "unavailable")
-        val label = if (overall != null) "System Health $overall/100 · $status" else "System Health · $status"
+        val statusRaw = health.optString("status", "unavailable")
+        val status = if (statusRaw == "needs-work") "Needs work" else statusRaw
+        val label = if (overall != null) "System Health · $overall/100 · $status" else "System Health · $status"
         binding.systemHealthMeta.visibility = View.VISIBLE
         binding.systemHealthMeta.text = label
 
+        val sourceBits = mutableListOf<String>()
+        health.optString("fileName").ifBlank { health.optString("fileKey") }
+            .takeIf { it.isNotBlank() }?.let { sourceBits.add(it) }
+        val meta = health.optJSONObject("meta")
+        if (meta != null && !meta.isNull("variableCount")) {
+            sourceBits.add("${meta.optInt("variableCount")} vars")
+        }
+        if (sourceBits.isNotEmpty()) {
+            binding.systemHealthExtra.addView(
+                TextView(this).apply {
+                    text = sourceBits.joinToString(" · ")
+                    setTextColor(ContextCompat.getColor(this@MainActivity, R.color.sds_muted))
+                    textSize = 12f
+                    setPadding(0, 0, 0, 4.dp)
+                }
+            )
+        }
+        if (!health.optBoolean("available", true)) {
+            val wait = health.optJSONArray("summary")?.optString(0)
+                ?.takeIf { it.isNotBlank() }
+                ?: "Waiting on Foundations Bridge inventory."
+            binding.systemHealthExtra.addView(
+                TextView(this).apply {
+                    text = wait
+                    setTextColor(ContextCompat.getColor(this@MainActivity, R.color.sds_muted))
+                    textSize = 12f
+                    setPadding(0, 0, 0, 4.dp)
+                }
+            )
+        }
+
         val categories = health.optJSONArray("categories")
-        if (categories == null) return
-        for (i in 0 until categories.length()) {
-            val row = categories.optJSONObject(i) ?: continue
-            val short = row.optString("shortLabel").ifBlank { row.optString("id") }
-            val unavailable = row.optBoolean("unavailable", false)
-            val score = if (unavailable || row.isNull("score")) "n/a" else row.optInt("score").toString()
-            val pass = !unavailable && row.optInt("score", 0) >= 90
-            val fail = !unavailable && row.optInt("score", 0) < 50
-            val chip = TextView(this).apply {
-                text = "$short: $score"
-                textSize = 12f
-                typeface = weightTypeface(500)
-                setTextColor(
-                    ContextCompat.getColor(
+        if (categories != null) {
+            for (i in 0 until categories.length()) {
+                val row = categories.optJSONObject(i) ?: continue
+                val short = row.optString("shortLabel").ifBlank { row.optString("id") }
+                val unavailable = row.optBoolean("unavailable", false)
+                val score = if (unavailable || row.isNull("score")) "n/a" else row.optInt("score").toString()
+                val pass = !unavailable && row.optInt("score", 0) >= 90
+                val fail = !unavailable && row.optInt("score", 0) < 50
+                val chip = TextView(this).apply {
+                    text = "$short: $score"
+                    textSize = 12f
+                    typeface = weightTypeface(500)
+                    setTextColor(
+                        ContextCompat.getColor(
+                            this@MainActivity,
+                            when {
+                                pass -> R.color.chip_agree_fg
+                                fail -> R.color.chip_drift_fg
+                                else -> R.color.sds_muted
+                            }
+                        )
+                    )
+                    background = ContextCompat.getDrawable(
                         this@MainActivity,
                         when {
-                            pass -> R.color.chip_agree_fg
-                            fail -> R.color.chip_drift_fg
-                            else -> R.color.sds_muted
+                            pass -> R.drawable.bg_chip_agree
+                            fail -> R.drawable.bg_chip_drift
+                            else -> R.drawable.bg_area_card
                         }
                     )
+                    setPadding(6.dp, 2.dp, 6.dp, 2.dp)
+                    minHeight = 18.dp
+                    gravity = Gravity.CENTER_VERTICAL
+                    includeFontPadding = false
+                }
+                binding.systemHealth.addView(
+                    chip,
+                    ViewGroup.MarginLayoutParams(
+                        ViewGroup.LayoutParams.WRAP_CONTENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT
+                    )
                 )
-                background = ContextCompat.getDrawable(
-                    this@MainActivity,
-                    when {
-                        pass -> R.drawable.bg_chip_agree
-                        fail -> R.drawable.bg_chip_drift
-                        else -> R.drawable.bg_area_card
+            }
+        }
+
+        val (priority, other, notes) = partitionHealthFindings(health)
+        fun addFinding(f: HealthFindingRow) {
+            binding.systemHealthExtra.addView(
+                TextView(this).apply {
+                    text = SpannableStringBuilder().apply {
+                        val sev = f.severity.ifBlank { "note" }
+                        append(sev)
+                        setSpan(StyleSpan(Typeface.BOLD), 0, sev.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                        append("  ${f.label}")
+                    }
+                    setTextColor(ContextCompat.getColor(this@MainActivity, R.color.sds_text))
+                    textSize = 12f
+                    setPadding(0, 6.dp, 0, 0)
+                }
+            )
+            val detail = buildString {
+                if (f.cat.isNotBlank()) append(f.cat)
+                if (f.details.isNotBlank()) {
+                    if (isNotEmpty()) append(" · ")
+                    append(f.details)
+                }
+            }
+            if (detail.isNotBlank()) {
+                binding.systemHealthExtra.addView(
+                    TextView(this).apply {
+                        text = detail
+                        setTextColor(ContextCompat.getColor(this@MainActivity, R.color.sds_muted))
+                        textSize = 11f
+                        setPadding(0, 2.dp, 0, 0)
                     }
                 )
-                setPadding(6.dp, 2.dp, 6.dp, 2.dp)
-                minHeight = 18.dp
-                gravity = Gravity.CENTER_VERTICAL
-                includeFontPadding = false
             }
-            binding.systemHealth.addView(
-                chip,
-                ViewGroup.MarginLayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT
-                )
+        }
+        for (f in priority) addFinding(f)
+        if (other.isNotEmpty()) {
+            val otherLabel = if (priority.isEmpty()) {
+                "${other.size} note${if (other.size == 1) "" else "s"}"
+            } else {
+                "${other.size} more finding${if (other.size == 1) "" else "s"}"
+            }
+            binding.systemHealthExtra.addView(
+                TextView(this).apply {
+                    text = otherLabel
+                    typeface = weightTypeface(600)
+                    setTextColor(ContextCompat.getColor(this@MainActivity, R.color.sds_muted))
+                    textSize = 12f
+                    setPadding(0, 8.dp, 0, 0)
+                }
             )
+            for (f in other) addFinding(f)
+        }
+
+        binding.systemHealthExtra.addView(
+            TextView(this).apply {
+                text =
+                    "About this score — continuous Bridge score for the publisher / Foundations (tokens) library — not Last inspection, and not the focused file. Observe only; burn fail/warning with Check! / Console MCP in the DS."
+                setTextColor(ContextCompat.getColor(this@MainActivity, R.color.sds_muted))
+                textSize = 11f
+                setPadding(0, 10.dp, 0, 0)
+                setLineSpacing(0f, 1.35f)
+            }
+        )
+        if (notes.isNotEmpty()) {
+            binding.systemHealthExtra.addView(
+                TextView(this).apply {
+                    text = "Profile notes"
+                    typeface = weightTypeface(600)
+                    setTextColor(ContextCompat.getColor(this@MainActivity, R.color.sds_text))
+                    textSize = 12f
+                    setPadding(0, 8.dp, 0, 2.dp)
+                }
+            )
+            for (n in notes) {
+                binding.systemHealthExtra.addView(
+                    TextView(this).apply {
+                        text = n.label
+                        typeface = weightTypeface(500)
+                        setTextColor(ContextCompat.getColor(this@MainActivity, R.color.sds_text))
+                        textSize = 12f
+                        setPadding(0, 4.dp, 0, 0)
+                    }
+                )
+                if (n.details.isNotBlank()) {
+                    binding.systemHealthExtra.addView(
+                        TextView(this).apply {
+                            text = n.details
+                            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.sds_muted))
+                            textSize = 11f
+                            setPadding(0, 2.dp, 0, 0)
+                        }
+                    )
+                }
+            }
         }
     }
 

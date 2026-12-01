@@ -242,11 +242,64 @@
                                 android:textSize="13sp"
                                 android:visibility="gone" />
                         </LinearLayout>
+                        <!-- Health → inspection → attention → catalog (same info as desktop; stacked for phone) -->
+                        <TextView
+                            android:id="@+id/systemHealthMeta"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="14dp"
+                            android:textColor="@color/sds_text"
+                            android:textSize="13sp"
+                            android:textStyle="bold"
+                            android:visibility="gone" />
+                        <local.figma.consolemonitor.FlowLayout
+                            android:id="@+id/systemHealth"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp" />
+                        <LinearLayout
+                            android:id="@+id/systemHealthExtra"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:orientation="vertical" />
+                        <TextView
+                            android:id="@+id/systemInspectionMeta"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:lineSpacingMultiplier="1.4"
+                            android:textColor="@color/sds_muted"
+                            android:textSize="12sp"
+                            android:visibility="gone" />
+                        <TextView
+                            android:id="@+id/systemDriftsMeta"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:textColor="@color/sds_text"
+                            android:textSize="13sp"
+                            android:textStyle="bold" />
+                        <LinearLayout
+                            android:id="@+id/systemDrifts"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:orientation="vertical" />
+                        <TextView
+                            android:id="@+id/systemCatalogLabel"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="14dp"
+                            android:text="Catalog"
+                            android:textColor="@color/sds_text"
+                            android:textSize="13sp"
+                            android:textStyle="bold" />
                         <TextView
                             android:id="@+id/systemSummary"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="10dp"
+                            android:layout_marginTop="6dp"
                             android:lineSpacingMultiplier="1.45"
                             android:text="—"
                             android:textColor="@color/sds_text"
@@ -256,27 +309,6 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="8dp" />
-                        <TextView
-                            android:id="@+id/systemHealthMeta"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="10dp"
-                            android:textColor="@color/sds_muted"
-                            android:textSize="12sp"
-                            android:visibility="gone" />
-                        <local.figma.consolemonitor.FlowLayout
-                            android:id="@+id/systemHealth"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="6dp" />
-                        <TextView
-                            android:id="@+id/systemInspectionMeta"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
-                            android:textColor="@color/sds_muted"
-                            android:textSize="12sp"
-                            android:visibility="gone" />
                         <GridLayout
                             android:id="@+id/systemAreas"
                             android:layout_width="match_parent"
@@ -285,18 +317,11 @@
                             android:alignmentMode="alignMargins"
                             android:columnCount="2"
                             android:useDefaultMargins="false" />
-                        <TextView
-                            android:id="@+id/systemDriftsMeta"
+                        <LinearLayout
+                            android:id="@+id/systemCatalogDrifts"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="8dp"
-                            android:textColor="@color/sds_muted"
-                            android:textSize="12sp" />
-                        <LinearLayout
-                            android:id="@+id/systemDrifts"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="6dp"
                             android:orientation="vertical" />
                     </LinearLayout>
                 </LinearLayout>
