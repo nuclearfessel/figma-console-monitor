@@ -194,6 +194,7 @@ class MainActivity : AppCompatActivity() {
         binding.inputHost.setText(prefs.host)
         binding.inputPort.setText(prefs.port.toString())
         binding.inputToken.setText(prefs.token)
+        binding.aboutVersion.text = getString(R.string.about_version, BuildConfig.VERSION_NAME)
         binding.activeFileName.typeface = weightTypeface(600)
         showEmptyIn(binding.selectionBody, "Nothing selected in Figma")
         showEmptyIn(binding.changesBody, "No edits recorded yet")

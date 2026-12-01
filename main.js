@@ -792,6 +792,22 @@ ipcMain.handle('theme:set', async (_e, theme) => {
   return next;
 });
 
+ipcMain.handle('app:get-about', async () => {
+  const pkg = (() => {
+    try {
+      return require('./package.json');
+    } catch {
+      return {};
+    }
+  })();
+  return {
+    name: pkg.build?.productName || 'Figma Console Monitor',
+    version: app.getVersion() || pkg.version || '—',
+    description:
+      'Live health and drift for any Figma design system against the loaded status pack — desktop, phone, and Bridge.',
+  };
+});
+
 nativeTheme.on('updated', () => {
   if (currentThemePref() === 'sds-system') applyWindowThemeBackground();
 });

@@ -831,6 +831,21 @@
     window.monitorApi.setTheme(pref).catch(() => {});
   }
 
+  async function refreshAboutSettings() {
+    const nameEl = document.getElementById('about-name');
+    const versionEl = document.getElementById('about-version');
+    const blurbEl = document.getElementById('about-blurb');
+    try {
+      const about = await window.monitorApi.getAbout?.();
+      if (!about) return;
+      if (nameEl && about.name) nameEl.textContent = about.name;
+      if (versionEl) versionEl.textContent = `Version ${about.version || '—'}`;
+      if (blurbEl && about.description) blurbEl.textContent = about.description;
+    } catch {
+      // ignore
+    }
+  }
+
   function openSettings() {
     document.body.classList.add('settings-open');
     if (settingsScrim) settingsScrim.hidden = false;
@@ -924,6 +939,7 @@
   document.getElementById('btn-settings')?.addEventListener('click', () => {
     openSettings();
     refreshDesignSystemSettings();
+    refreshAboutSettings();
   });
   document.getElementById('btn-settings-close')?.addEventListener('click', closeSettings);
   settingsScrim?.addEventListener('click', closeSettings);

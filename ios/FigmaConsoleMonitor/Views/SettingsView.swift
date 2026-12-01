@@ -22,15 +22,25 @@ struct SettingsView: View {
 
     private var isDrawer: Bool { presentation == .drawer }
 
+    private let aboutBlurb =
+        "Live health and drift for any Figma design system against the loaded status pack — desktop, phone, and Bridge."
+
     var body: some View {
         ScrollView {
             VStack(spacing: isDrawer ? 20 : 0) {
                 themeBlock
                 if !isDrawer { SectionGap() }
                 connectionBlock
+                if isDrawer {
+                    Spacer(minLength: 20)
+                    aboutBlock
+                } else {
+                    SectionGap()
+                    aboutBlock
+                }
             }
             .padding(isDrawer ? 16 : 0)
-            .padding(.bottom, 24)
+            .padding(.bottom, 32)
         }
         .background(isDrawer ? Sds.surface(scheme) : Sds.bg(scheme))
         .onAppear {
@@ -76,11 +86,45 @@ struct SettingsView: View {
 
                 Button("Scan QR from PC", action: onScan)
                     .buttonStyle(OutlinedButtonStyle())
+            }
+        }
+    }
 
-                Text(appVersionLabel)
-                    .font(.system(size: 12))
-                    .foregroundStyle(Sds.muted(scheme))
-                    .padding(.top, 4)
+    @ViewBuilder
+    private var aboutBlock: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if isDrawer {
+                Rectangle()
+                    .fill(Sds.line(scheme))
+                    .frame(height: 1)
+                    .padding(.bottom, 16)
+            }
+            settingsBlock(title: "About") {
+                VStack(alignment: .leading, spacing: 0) {
+                    HStack(alignment: .center, spacing: 12) {
+                        Image("BrandMark")
+                            .resizable()
+                            .interpolation(.high)
+                            .frame(width: 40, height: 40)
+                            .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
+                            .accessibilityHidden(true)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Figma Console Monitor")
+                                .font(.system(size: 14, weight: .semibold))
+                                .tracking(-0.28)
+                                .foregroundStyle(Sds.text(scheme))
+                            Text(aboutVersionLabel)
+                                .font(.system(size: 12))
+                                .foregroundStyle(Sds.muted(scheme))
+                                .monospacedDigit()
+                        }
+                        Spacer(minLength: 0)
+                    }
+                    Text(aboutBlurb)
+                        .font(.system(size: 12))
+                        .foregroundStyle(Sds.muted(scheme))
+                        .padding(.top, 10)
+                }
             }
         }
     }
@@ -150,10 +194,9 @@ struct SettingsView: View {
         prefs.savePairing(host: host, port: port, token: token)
     }
 
-    private var appVersionLabel: String {
-        let v = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?"
-        let b = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "?"
-        return "Helper \(v) (\(b)) · API \(MonitorContract.expectedApiVersion)"
+    private var aboutVersionLabel: String {
+        let v = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "—"
+        return "Version \(v)"
     }
 }
 
