@@ -365,6 +365,15 @@ class MainActivity : AppCompatActivity() {
     }
 
     private var themeThumbReady = false
+    private var pendingThemeApply: String? = null
+    private val themeThumbDurationMs = 220L
+    private val applyThemeAfterThumb = Runnable {
+        val next = pendingThemeApply ?: return@Runnable
+        pendingThemeApply = null
+        // Night-mode apply may recreate the Activity — run after the thumb slide
+        // so interaction matches desktop/iOS (slide, then theme).
+        ThemeHelper.apply(next)
+    }
 
     private fun setThemePreference(theme: String) {
         val next = ThemeHelper.normalize(theme)
@@ -373,8 +382,12 @@ class MainActivity : AppCompatActivity() {
             return
         }
         prefs.theme = next
-        ThemeHelper.apply(next)
+        // Desktop/iOS: update selection + slide thumb immediately, then resolve colors.
+        // Applying AppCompat night mode first recreates the Activity and skips the slide.
+        binding.themeToggle.removeCallbacks(applyThemeAfterThumb)
+        pendingThemeApply = next
         refreshThemeButtons(animate = true)
+        binding.themeToggle.postDelayed(applyThemeAfterThumb, themeThumbDurationMs + 10L)
     }
 
     private fun refreshThemeButtons(animate: Boolean = false) {
@@ -402,7 +415,8 @@ class MainActivity : AppCompatActivity() {
         val targetX = active.left.toFloat()
         val targetW = active.width
         val lp = thumb.layoutParams
-        if (lp.width != targetW) {
+        val widthChanged = lp.width != targetW
+        if (widthChanged) {
             lp.width = targetW
             thumb.layoutParams = lp
         }
@@ -412,10 +426,11 @@ class MainActivity : AppCompatActivity() {
             themeThumbReady = true
             return
         }
+        val interpolator = android.view.animation.PathInterpolator(0.2f, 0.8f, 0.2f, 1f)
         thumb.animate()
             .translationX(targetX)
-            .setDuration(220L)
-            .setInterpolator(android.view.animation.PathInterpolator(0.2f, 0.8f, 0.2f, 1f))
+            .setDuration(themeThumbDurationMs)
+            .setInterpolator(interpolator)
             .start()
     }
 
@@ -442,6 +457,12 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onStop() {
+        // Flush a pending theme apply if we leave mid-thumb-slide (e.g. process pause).
+        binding.themeToggle.removeCallbacks(applyThemeAfterThumb)
+        pendingThemeApply?.let {
+            ThemeHelper.apply(it)
+            pendingThemeApply = null
+        }
         unregisterReceiver(snapshotReceiver)
         super.onStop()
     }

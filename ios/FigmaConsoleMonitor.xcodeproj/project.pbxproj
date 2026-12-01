@@ -22,6 +22,7 @@
 		A1000000000000000000000D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000000D /* Assets.xcassets */; };
 		A1000000000000000000000E /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1000000000000000000000F /* Theme.swift */; };
 		A10000000000000000000010 /* WideDashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000010 /* WideDashboardView.swift */; };
+		A10000000000000000000011 /* MonitorIcons.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000011 /* MonitorIcons.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -42,6 +43,7 @@
 		B1000000000000000000000E /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		B1000000000000000000000F /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		B10000000000000000000010 /* WideDashboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WideDashboardView.swift; sourceTree = "<group>"; };
+		B10000000000000000000011 /* MonitorIcons.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MonitorIcons.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -74,6 +76,7 @@
 				B10000000000000000000006 /* Models.swift */,
 				B10000000000000000000007 /* MonitorClient.swift */,
 				B1000000000000000000000F /* Theme.swift */,
+				B10000000000000000000011 /* MonitorIcons.swift */,
 				E10000000000000000000004 /* Views */,
 				B1000000000000000000000D /* Assets.xcassets */,
 				B1000000000000000000000E /* Info.plist */,
@@ -185,6 +188,7 @@
 				A1000000000000000000000C /* QRScannerView.swift in Sources */,
 				A1000000000000000000000E /* Theme.swift in Sources */,
 				A10000000000000000000010 /* WideDashboardView.swift in Sources */,
+				A10000000000000000000011 /* MonitorIcons.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

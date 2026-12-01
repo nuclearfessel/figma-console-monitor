@@ -134,10 +134,10 @@ struct MonitorChrome: View {
                     .lineLimit(1)
                 Spacer(minLength: 0)
                 if let onSettings {
-                    chromeIconButton(systemImage: "gearshape", action: onSettings)
+                    chromeIconButton(icon: .settings, action: onSettings)
                 }
                 if let onRefresh {
-                    chromeIconButton(systemImage: "arrow.clockwise", action: onRefresh)
+                    chromeIconButton(icon: .refresh, action: onRefresh)
                 }
             }
             .padding(.horizontal, 16)
@@ -162,10 +162,9 @@ struct MonitorChrome: View {
         }
     }
 
-    private func chromeIconButton(systemImage: String, action: @escaping () -> Void) -> some View {
+    private func chromeIconButton(icon: MonitorIcon, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: systemImage)
-                .font(.system(size: 13, weight: .semibold))
+            MonitorIconView(icon: icon, size: 18)
                 .foregroundStyle(Sds.text(scheme))
                 .frame(width: 28, height: 28)
                 .background(Sds.gray100(scheme), in: RoundedRectangle(cornerRadius: 6))
@@ -402,7 +401,7 @@ struct ClearHeaderButtonStyle: ButtonStyle {
 struct MonitorBottomNav<Tab: Hashable>: View {
     @Environment(\.colorScheme) private var scheme
     @Binding var selection: Tab
-    let items: [(tab: Tab, title: String, systemImage: String)]
+    let items: [(tab: Tab, title: String, icon: MonitorIcon)]
 
     var body: some View {
         VStack(spacing: 0) {
@@ -416,9 +415,7 @@ struct MonitorBottomNav<Tab: Hashable>: View {
                         selection = item.tab
                     } label: {
                         VStack(spacing: 4) {
-                            Image(systemName: item.systemImage)
-                                .font(.system(size: 22, weight: .regular))
-                                .symbolRenderingMode(.monochrome)
+                            MonitorIconView(icon: item.icon, size: 24)
                                 .frame(height: 24)
                             Text(item.title)
                                 .font(.system(size: 12, weight: selected ? .medium : .regular))

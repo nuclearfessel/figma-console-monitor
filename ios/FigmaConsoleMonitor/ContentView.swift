@@ -12,12 +12,12 @@ struct ContentView: View {
         case status, activity, messages, settings
     }
 
-    private var navItems: [(tab: Tab, title: String, systemImage: String)] {
+    private var navItems: [(tab: Tab, title: String, icon: MonitorIcon)] {
         [
-            (.status, "Status", "checkmark"),
-            (.activity, "Activity", "clock.arrow.circlepath"),
-            (.messages, "Messages", "message"),
-            (.settings, "Settings", "gearshape"),
+            (.status, "Status", .status),
+            (.activity, "Activity", .activity),
+            (.messages, "Messages", .messages),
+            (.settings, "Settings", .settings),
         ]
     }
 

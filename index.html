@@ -168,6 +168,22 @@
       height: 28px; min-width: 28px; padding: 0 8px; border: 1px solid var(--btn-border); border-radius: 6px;
       background: var(--btn-bg); color: var(--text); cursor: pointer; font: 500 12px/1 var(--font);
     }
+    #titlebar button.icon-btn {
+      width: 28px;
+      min-width: 28px;
+      padding: 5px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #titlebar button.icon-btn .icon {
+      width: 18px;
+      height: 18px;
+      display: block;
+      background: currentColor;
+      -webkit-mask: var(--icon-mask) center / contain no-repeat;
+      mask: var(--icon-mask) center / contain no-repeat;
+    }
     #titlebar button:hover { filter: brightness(0.96); }
     html[data-theme="sds-dark"] #titlebar button:hover { filter: brightness(1.12); }
     #status-row {
@@ -691,7 +707,9 @@
       </div>
       <div class="btns">
         <button id="btn-settings" type="button" title="Settings">Settings</button>
-        <button id="btn-refresh" title="Check connection again">↻</button>
+        <button id="btn-refresh" class="icon-btn" type="button" title="Check connection again" aria-label="Refresh connection">
+          <span class="icon" style="--icon-mask: url('assets/icons/refresh.svg')"></span>
+        </button>
         <button id="btn-hide" title="Hide to tray">–</button>
         <button id="btn-quit" title="Quit">✕</button>
       </div>
