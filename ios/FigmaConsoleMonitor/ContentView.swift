@@ -52,14 +52,17 @@ struct ContentView: View {
         .fullScreenCover(isPresented: $showScanner) {
             QRScannerView(
                 onCode: { raw in
+                    // Dismiss first; connect on the next turn so the camera VC can tear down cleanly.
                     showScanner = false
-                    if let pairing = Pairing.parse(raw) {
-                        prefs.savePairing(host: pairing.host, port: pairing.port, token: pairing.token)
-                        client.restart()
-                        tab = .status
-                        client.toast = "Linked to \(pairing.host). Watching now."
-                    } else {
-                        client.toast = "That QR code is not a Figma Console Monitor link"
+                    DispatchQueue.main.async {
+                        if let pairing = Pairing.parse(raw) {
+                            prefs.savePairing(host: pairing.host, port: pairing.port, token: pairing.token)
+                            client.restart()
+                            tab = .status
+                            client.toast = "Linked to \(pairing.host). Watching now."
+                        } else {
+                            client.toast = "That QR code is not a Figma Console Monitor link"
+                        }
                     }
                 },
                 onCancel: { showScanner = false }

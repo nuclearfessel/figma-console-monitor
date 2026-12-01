@@ -94,7 +94,7 @@ class ScanActivity : AppCompatActivity() {
                 }
                 val image = InputImage.fromMediaImage(mediaImage, imageProxy.imageInfo.rotationDegrees)
                 scanner.process(image)
-                    .addOnSuccessListener { barcodes ->
+                    .addOnSuccessListener(ContextCompat.getMainExecutor(this)) { barcodes ->
                         for (barcode in barcodes) {
                             if (barcode.format != Barcode.FORMAT_QR_CODE &&
                                 barcode.format != Barcode.FORMAT_UNKNOWN

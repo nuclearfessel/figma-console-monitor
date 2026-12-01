@@ -21,6 +21,7 @@ final class QRScannerViewController: UIViewController, AVCaptureMetadataOutputOb
     var onCancel: (() -> Void)?
 
     private let session = AVCaptureSession()
+    private let sessionQueue = DispatchQueue(label: "local.figma.consolemonitor.qr.session")
     private var handled = false
 
     override func viewDidLoad() {
@@ -69,6 +70,7 @@ final class QRScannerViewController: UIViewController, AVCaptureMetadataOutputOb
             return
         }
         session.addOutput(output)
+        // Keep metadata callbacks off the session queue so stopRunning cannot deadlock.
         output.setMetadataObjectsDelegate(self, queue: DispatchQueue.main)
         output.metadataObjectTypes = [.qr]
 
@@ -77,7 +79,7 @@ final class QRScannerViewController: UIViewController, AVCaptureMetadataOutputOb
         preview.videoGravity = .resizeAspectFill
         view.layer.insertSublayer(preview, at: 0)
 
-        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+        sessionQueue.async { [weak self] in
             self?.session.startRunning()
         }
     }
@@ -97,12 +99,23 @@ final class QRScannerViewController: UIViewController, AVCaptureMetadataOutputOb
               let value = obj.stringValue
         else { return }
         handled = true
-        session.stopRunning()
-        onCode?(value)
+
+        // stopRunning must not run on the capture/delegate path — it can deadlock and
+        // the system then kills the app (looks like “closes after scanning”).
+        sessionQueue.async { [weak self] in
+            self?.session.stopRunning()
+            DispatchQueue.main.async {
+                self?.onCode?(value)
+            }
+        }
     }
 
     @objc private func cancelTapped() {
-        session.stopRunning()
-        onCancel?()
+        sessionQueue.async { [weak self] in
+            self?.session.stopRunning()
+            DispatchQueue.main.async {
+                self?.onCancel?()
+            }
+        }
     }
 }

@@ -1,7 +1,7 @@
 ﻿# Figma Console Monitor
 
 <p align="center">
-  <img src="assets/app.png" alt="Figma Console Monitor mark" width="128" height="128" />
+  <img src="assets/app-mark.svg" alt="Figma Console Monitor mark" width="128" height="128" />
 </p>
 
 A realtime companion for **any design system** you’re working in Figma — not tied to one library or repo.
@@ -105,7 +105,7 @@ More detail for builders lives in [`release/README.md`](release/README.md) and [
 
 The UI uses a Storybook-style light/dark chrome so the monitor feels like part of a design-system workflow, not a random utility window.
 
-**Brand mark** (desktop / Android / iOS app icons + README): deep sky tile `#0369A1`, white diamond cluster + telemetry arc, healthy status `#4ADE80`. Source of truth lives in the Figma logo file (`Update` frame → `Logo / Mark` Size variants).
+**Brand mark** (desktop / Android / iOS app icons + README): deep sky tile `#0369A1`, white diamond cluster + telemetry arc, healthy status `#4ADE80`. UI chrome and README use the vector `assets/app-mark.svg`; raster icons are LANCZOS-downscaled from a 4× Figma export of the `Update` frame. Source of truth: Figma logo file (`Update` → `Logo / Mark` Size variants).
 
 ---
 

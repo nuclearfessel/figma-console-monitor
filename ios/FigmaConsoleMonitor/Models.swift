@@ -96,6 +96,32 @@ enum SnapshotParser {
         return 0
     }
 
+    /// Drop Bridge inventory blobs the phone UI never renders (avoids jetsam on file switch).
+    static func slimMonitorJson(_ json: [String: Any]) -> [String: Any] {
+        var out = json
+        for key in [
+            "libraryInventories",
+            "componentsInventory",
+            "variablesInventory",
+            "stylesInventory",
+            "designInventory",
+            "codeConnectInventory",
+        ] {
+            out.removeValue(forKey: key)
+        }
+        if let connected = out["connectedFiles"] as? [[String: Any]] {
+            out["connectedFiles"] = connected.map { item -> [String: Any] in
+                [
+                    "fileKey": item["fileKey"] as? String ?? "",
+                    "fileName": item["fileName"] as? String ?? "",
+                    "isActive": item["isActive"] as? Bool ?? false,
+                    "currentPage": item["currentPage"] as? String ?? "",
+                ]
+            }
+        }
+        return out
+    }
+
     static func parseSnapshot(_ json: [String: Any], activityClearedAtMs: Int64, messagesClearedAtMs: Int64) -> MonitorSnapshot {
         var snap = MonitorSnapshot()
         snap.apiVersion = json["monitorApiVersion"] as? Int ?? -1

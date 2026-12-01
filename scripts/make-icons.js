@@ -1,6 +1,7 @@
 /**
  * Generate simple PNG tray status icons with no native deps (pure zlib CRC).
- * App brand mark (assets/app.png) is exported from the Figma logo file — do not overwrite it here.
+ * App brand mark: keep assets/app-mark.svg (vector UI) and the supersampled PNGs
+ * (app.png / app-*.png) — do not overwrite them here.
  */
 const fs = require('fs');
 const path = require('path');

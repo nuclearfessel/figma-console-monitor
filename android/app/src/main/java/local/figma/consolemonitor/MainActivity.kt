@@ -120,7 +120,7 @@ class MainActivity : AppCompatActivity() {
         override fun onReceive(context: Context?, intent: Intent?) {
             when (intent?.action) {
                 MonitorService.ACTION_SNAPSHOT -> {
-                    val raw = intent.getStringExtra(MonitorService.EXTRA_JSON) ?: return
+                    val raw = MonitorUiBus.lastSnapshotJson ?: return
                     renderSnapshot(JSONObject(raw))
                 }
                 MonitorService.ACTION_STATUS -> {
@@ -161,7 +161,7 @@ class MainActivity : AppCompatActivity() {
                     }
                 }
                 MonitorService.ACTION_SYSTEM_STATUS -> {
-                    val raw = intent.getStringExtra(MonitorService.EXTRA_JSON) ?: return
+                    val raw = MonitorUiBus.lastSystemStatusJson ?: return
                     renderSystemStatus(JSONObject(raw))
                 }
             }

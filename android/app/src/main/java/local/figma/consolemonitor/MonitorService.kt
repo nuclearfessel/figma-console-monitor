@@ -38,17 +38,17 @@ class MonitorService : Service() {
     private var lastBridge: Boolean? = null
     private var apiMismatch = false
     private var lastSystemStatusFetch = 0L
+    /** Last Bridge file/page seen on the SSE stream — used to bust System Status throttle. */
+    private var lastActiveFileKey: String? = null
+    private var lastActivePage: String? = null
     private var wifiNetwork: Network? = null
-    /** Last UI payloads — replayed when the Activity recreates (e.g. theme change). */
-    @Volatile private var lastSnapshotJson: String? = null
-    @Volatile private var lastSystemStatusJson: String? = null
     @Volatile private var lastStatusTitle: String? = null
     @Volatile private var lastStatusDetail: String? = null
     private val statusHandler = android.os.Handler(android.os.Looper.getMainLooper())
     private val statusTick = object : Runnable {
         override fun run() {
             if (!running.get()) return
-            fetchSystemStatus()
+            fetchSystemStatus(force = false)
             statusHandler.postDelayed(this, 12_000)
         }
     }
@@ -311,15 +311,9 @@ class MonitorService : Service() {
     }
 
     private fun rebroadcastCachedUi() {
-        val snapshot = lastSnapshotJson
-        if (snapshot != null) {
+        if (MonitorUiBus.lastSnapshotJson != null) {
             // Snapshot owns Connected chrome — don't replay a stale "Connecting…" status first.
-            sendBroadcast(
-                Intent(ACTION_SNAPSHOT).apply {
-                    setPackage(packageName)
-                    putExtra(EXTRA_JSON, snapshot)
-                }
-            )
+            poke(ACTION_SNAPSHOT)
         } else {
             lastStatusTitle?.let { title ->
                 sendBroadcast(
@@ -331,21 +325,22 @@ class MonitorService : Service() {
                 )
             }
         }
-        lastSystemStatusJson?.let { raw ->
-            sendBroadcast(
-                Intent(ACTION_SYSTEM_STATUS).apply {
-                    setPackage(packageName)
-                    putExtra(EXTRA_JSON, raw)
-                }
-            )
+        if (MonitorUiBus.lastSystemStatusJson != null) {
+            poke(ACTION_SYSTEM_STATUS)
         }
     }
 
     private fun clearUiCache() {
-        lastSnapshotJson = null
-        lastSystemStatusJson = null
+        MonitorUiBus.clear()
         lastStatusTitle = null
         lastStatusDetail = null
+        lastActiveFileKey = null
+        lastActivePage = null
+    }
+
+    /** Light poke — payloads live on [MonitorUiBus], not in Intent extras. */
+    private fun poke(action: String) {
+        sendBroadcast(Intent(action).setPackage(packageName))
     }
 
     private fun readSse(source: BufferedSource) {
@@ -381,7 +376,14 @@ class MonitorService : Service() {
         )
 
         broadcastUi(json)
-        maybeFetchSystemStatus()
+
+        val fileKey = active?.optString("fileKey").orEmpty()
+        val fileChanged =
+            (fileKey.isNotBlank() && fileKey != lastActiveFileKey) ||
+                (lastActivePage != null && page != lastActivePage)
+        if (fileKey.isNotBlank()) lastActiveFileKey = fileKey
+        lastActivePage = page
+        maybeFetchSystemStatus(force = fileChanged)
 
         if (lastBridge == null) {
             lastBridge = bridge
@@ -402,24 +404,22 @@ class MonitorService : Service() {
     }
 
     private fun broadcastUi(json: JSONObject) {
-        val raw = json.toString()
-        lastSnapshotJson = raw
-        val i = Intent(ACTION_SNAPSHOT).apply {
-            setPackage(packageName)
-            putExtra(EXTRA_JSON, raw)
-        }
-        sendBroadcast(i)
+        // Slim in-place then store off-Intent — full inventory snapshots crash
+        // via TransactionTooLargeException when stuffed into broadcast extras.
+        MonitorUiBus.publishSnapshot(json)
+        poke(ACTION_SNAPSHOT)
     }
 
-    private fun maybeFetchSystemStatus() {
+    private fun maybeFetchSystemStatus(force: Boolean = false) {
         val now = System.currentTimeMillis()
-        if (now - lastSystemStatusFetch < 8_000) return
-        fetchSystemStatus()
+        if (!force && now - lastSystemStatusFetch < 8_000) return
+        fetchSystemStatus(force = force)
     }
 
-    private fun fetchSystemStatus() {
+    private fun fetchSystemStatus(force: Boolean = false) {
         val prefs = Prefs(this)
         val base = prefs.baseHttp() ?: return
+        if (!force && System.currentTimeMillis() - lastSystemStatusFetch < 8_000) return
         lastSystemStatusFetch = System.currentTimeMillis()
         statusCall?.cancel()
         val req = Request.Builder()
@@ -437,12 +437,8 @@ class MonitorService : Service() {
                 response.use { res ->
                     if (!res.isSuccessful) return
                     val body = res.body?.string() ?: return
-                    lastSystemStatusJson = body
-                    val i = Intent(ACTION_SYSTEM_STATUS).apply {
-                        setPackage(packageName)
-                        putExtra(EXTRA_JSON, body)
-                    }
-                    sendBroadcast(i)
+                    MonitorUiBus.publishSystemStatus(body)
+                    poke(ACTION_SYSTEM_STATUS)
                 }
             }
         })
@@ -489,7 +485,7 @@ class MonitorService : Service() {
         return NotificationCompat.Builder(this, CHANNEL_ONGOING)
             .setContentTitle(getString(R.string.app_name))
             .setContentText(text)
-            .setSmallIcon(R.drawable.ic_launcher_foreground)
+            .setSmallIcon(R.drawable.ic_stat_monitor)
             .setContentIntent(open)
             .addAction(0, "Stop", stop)
             .setOngoing(true)
@@ -506,7 +502,7 @@ class MonitorService : Service() {
             .setContentTitle(title)
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
-            .setSmallIcon(R.drawable.ic_launcher_foreground)
+            .setSmallIcon(R.drawable.ic_stat_monitor)
             .setAutoCancel(true)
             .build()
         NotificationManagerCompat.from(this).notify((System.currentTimeMillis() % 100000).toInt(), n)

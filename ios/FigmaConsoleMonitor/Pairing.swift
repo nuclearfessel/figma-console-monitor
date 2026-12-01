@@ -18,25 +18,22 @@ enum Pairing {
             return nil
         }
 
-        if let url = URL(string: text), url.scheme?.lowercased() == "fcm" {
-            return target(from: url)
-        }
-
-        if let url = URL(string: text),
-           let scheme = url.scheme?.lowercased(),
-           scheme == "http" || scheme == "https" {
-            return target(from: url)
+        // URLComponents handles fcm://host:port?token= more reliably than URL(string:)
+        // for custom schemes + IPv4 hosts.
+        if let components = URLComponents(string: text),
+           let scheme = components.scheme?.lowercased(),
+           scheme == "fcm" || scheme == "http" || scheme == "https" {
+            return target(from: components)
         }
 
         return nil
     }
 
-    private static func target(from url: URL) -> PairingTarget? {
-        let host = url.host ?? ""
-        let port = url.port ?? 9323
+    private static func target(from components: URLComponents) -> PairingTarget? {
+        let host = (components.host ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        let port = components.port ?? 9323
         let token = (
-            URLComponents(url: url, resolvingAgainstBaseURL: false)?
-                .queryItems?
+            components.queryItems?
                 .first(where: { $0.name == "token" })?
                 .value ?? ""
         ).trimmingCharacters(in: .whitespacesAndNewlines)

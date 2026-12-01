@@ -20,6 +20,8 @@ final class MonitorClient: ObservableObject {
     private var generation = 0
     private var lastSystemStatusFetch: TimeInterval = 0
     private var lastBridge: Bool?
+    private var lastActiveFileKey: String?
+    private var lastActivePage: String?
 
     init(prefs: Prefs) {
         self.prefs = prefs
@@ -42,6 +44,8 @@ final class MonitorClient: ObservableObject {
         let gen = generation
         apiMismatch = false
         lastBridge = nil
+        lastActiveFileKey = nil
+        lastActivePage = nil
         liveConnected = false
         statusTitle = "Connecting to your PC…"
         statusDetail = "Reaching \(prefs.host):\(prefs.port) on Wi‑Fi. Keep the desktop monitor open."
@@ -201,8 +205,11 @@ final class MonitorClient: ObservableObject {
         }
 
         liveConnected = true
+        // Drop inventory blobs before parse — file switches push huge MCP payloads
+        // that can jetsam the phone app.
+        let slim = SnapshotParser.slimMonitorJson(json)
         let parsed = SnapshotParser.parseSnapshot(
-            json,
+            slim,
             activityClearedAtMs: activityClearedAtMs,
             messagesClearedAtMs: messagesClearedAtMs
         )
@@ -223,15 +230,26 @@ final class MonitorClient: ObservableObject {
         }
         lastBridge = bridge
 
+        let active = slim["activeFile"] as? [String: Any]
+        let fileKey = active?["fileKey"] as? String ?? ""
+        let page = active?["currentPage"] as? String ?? ""
+        let fileChanged =
+            (!fileKey.isEmpty && fileKey != lastActiveFileKey)
+            || (!page.isEmpty && lastActivePage != nil && page != lastActivePage)
+        if !fileKey.isEmpty { lastActiveFileKey = fileKey }
+        if !page.isEmpty { lastActivePage = page }
+
         let now = Date().timeIntervalSince1970
-        if now - lastSystemStatusFetch >= 8 {
-            Task { await fetchSystemStatus() }
+        if fileChanged || now - lastSystemStatusFetch >= 8 {
+            Task { await fetchSystemStatus(force: true) }
         }
     }
 
-    private func fetchSystemStatus() async {
+    private func fetchSystemStatus(force: Bool = false) async {
         guard let base = prefs.baseHttp() else { return }
-        lastSystemStatusFetch = Date().timeIntervalSince1970
+        let now = Date().timeIntervalSince1970
+        if !force && now - lastSystemStatusFetch < 8 { return }
+        lastSystemStatusFetch = now
         guard let url = URL(string: "\(base)/system-status") else { return }
         var request = URLRequest(url: url)
         request.setValue("Bearer \(prefs.token)", forHTTPHeaderField: "Authorization")

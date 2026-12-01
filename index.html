@@ -159,6 +159,9 @@
       width: 22px; height: 22px; border-radius: 5px;
       flex: 0 0 auto; display: block;
       -webkit-app-region: no-drag;
+      /* Vector mark — stay crisp on HiDPI; never nearest-neighbor */
+      image-rendering: auto;
+      shape-rendering: geometricPrecision;
     }
     #titlebar .btns { display: flex; gap: 6px; -webkit-app-region: no-drag; }
     #titlebar button {
@@ -549,7 +552,7 @@
   <div id="app">
     <div id="titlebar">
       <div class="left">
-        <img class="brand-mark" src="assets/app-32.png" width="22" height="22" alt="" />
+        <img class="brand-mark" src="assets/app-mark.svg" width="22" height="22" alt="" />
         <span class="dot" id="title-dot"></span>
         <span>Figma Console Monitor</span>
       </div>
