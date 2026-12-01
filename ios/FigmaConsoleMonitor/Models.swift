@@ -28,6 +28,9 @@ struct DriftItem: Identifiable, Equatable {
     let name: String
     let area: String
     let page: String
+    var fixable: Bool = true
+    var figmaOnly: Bool = false
+    var repairHint: String = ""
     var isUntracked: Bool { ruleId == "untracked-component" }
 }
 
@@ -69,6 +72,7 @@ struct SystemStatusModel {
     var driftsMeta: String = ""
     var drifts: [DriftItem] = []
     var liveFixable: [DriftItem] = []
+    var liveManual: [DriftItem] = []
     var untracked: [DriftItem] = []
     var snapshotDrifts: [DriftItem] = []
     var canClearUntracked: Bool = true
@@ -369,6 +373,9 @@ enum SnapshotParser {
             }
             let summaryText = d["summary"] as? String ?? ""
             let detail = legs.isEmpty ? summaryText : "[\(legs)] — \(summaryText)"
+            let fixable = (d["fixable"] as? Bool) ?? (ruleId != "untracked-component")
+            let figmaOnly = (d["figmaOnly"] as? Bool) ?? false
+            let repairHint = d["repairHint"] as? String ?? ""
             return DriftItem(
                 id: "\(ruleId)-\(fileKey)-\(nodeId)-\(name)-\(idx)",
                 label: label,
@@ -378,12 +385,17 @@ enum SnapshotParser {
                 nodeId: nodeId,
                 name: name,
                 area: area,
-                page: page
+                page: page,
+                fixable: fixable,
+                figmaOnly: figmaOnly,
+                repairHint: repairHint
             )
         }
 
         let parsedLive = liveDrifts.enumerated().map { liveItem($0.offset, $0.element) }
-        model.liveFixable = parsedLive.filter { !$0.isUntracked }
+        let nonUntracked = parsedLive.filter { !$0.isUntracked }
+        model.liveFixable = nonUntracked.filter(\.fixable)
+        model.liveManual = nonUntracked.filter { !$0.fixable }
         model.untracked = parsedLive.filter(\.isUntracked)
         model.drifts = parsedLive
 

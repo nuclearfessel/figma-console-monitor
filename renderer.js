@@ -360,10 +360,12 @@
     // Keep full lists for Select all / Clear / Fix — do not silently drop rows.
     const untrackedItems = allLive.filter((d) => d.ruleId === 'untracked-component');
     const otherLive = allLive.filter((d) => d.ruleId !== 'untracked-component');
+    const fixableLive = otherLive.filter((d) => d.fixable !== false);
+    const manualLive = otherLive.filter((d) => d.fixable === false);
     const liveItems = [...otherLive, ...untrackedItems];
     systemStatusEl._untrackedDrifts = untrackedItems;
-    systemStatusEl._liveDrifts = otherLive;
-    const otherLiveHtml = otherLive
+    systemStatusEl._liveDrifts = fixableLive;
+    const fixableLiveHtml = fixableLive
       .map((d, i) => {
         const legs = (d.legs || [])
           .map((leg) => `<span class="chip drift">${escapeHtml(leg)}</span>`)
@@ -382,6 +384,27 @@
               `<div class="chips" style="margin:4px 0">${legs}</div>` +
               `<div>${escapeHtml(d.summary || '')}</div>` +
             `</label>` +
+          `</li>`
+        );
+      })
+      .join('');
+    const manualLiveHtml = manualLive
+      .map((d) => {
+        const legs = (d.legs || [])
+          .map((leg) => `<span class="chip drift">${escapeHtml(leg)}</span>`)
+          .join('');
+        const badge = d.figmaOnly
+          ? '<span class="chip warn">Figma</span>'
+          : '<span class="chip warn">Manual</span>';
+        return (
+          `<li class="drift-row manual-drift">` +
+            `<div>` +
+              `<strong>${escapeHtml(liveDriftLabel(d))}</strong> ` +
+              `<span class="meta">${escapeHtml(d.ruleId || '')}</span> ${badge}` +
+              `<div class="chips" style="margin:4px 0">${legs}</div>` +
+              `<div>${escapeHtml(d.summary || '')}</div>` +
+              `<div class="meta">${escapeHtml(d.repairHint || 'Not auto-repairable from this PC')}</div>` +
+            `</div>` +
           `</li>`
         );
       })
@@ -419,17 +442,25 @@
           `<ul class="drift-list untracked-list">${untrackedHtml}</ul>` +
         `</div>`
       : '';
-    const otherBlock = otherLiveHtml
+    const fixableBlock = fixableLiveHtml
       ? `<div class="status-section" data-section="live">` +
-          `<div class="section-title">Live drift${otherLive.length ? ` (${otherLive.length})` : ''}</div>` +
-          `<div class="section-hint">Libraries · design · code · Storybook · docs — Fix repairs contracts/stubs in the DS repo. Figma-only issues stay until fixed in Figma.</div>` +
+          `<div class="section-title">Fixable live drift${fixableLive.length ? ` (${fixableLive.length})` : ''}</div>` +
+          `<div class="section-hint">Contracts / stubs in the DS repo — Fix repairs those on this PC.</div>` +
           `<div class="row untracked-actions">` +
             `<label class="toggle"><input type="checkbox" id="live-select-all"> Select all</label>` +
             `<button type="button" class="btn primary" id="btn-fix-live">Fix selected</button>` +
           `</div>` +
-          `<ul class="drift-list untracked-list">${otherLiveHtml}</ul>` +
+          `<ul class="drift-list untracked-list">${fixableLiveHtml}</ul>` +
         `</div>`
       : '';
+    const manualBlock = manualLiveHtml
+      ? `<div class="status-section" data-section="manual">` +
+          `<div class="section-title">Needs Figma or token sync${manualLive.length ? ` (${manualLive.length})` : ''}</div>` +
+          `<div class="section-hint">Library publish/subscribe, Foundations variables, or token export — Fix cannot repair these. Resolve in Figma or the DS repo Check! gate.</div>` +
+          `<ul class="drift-list untracked-list">${manualLiveHtml}</ul>` +
+        `</div>`
+      : '';
+    const otherBlock = fixableBlock + manualBlock;
     const liveBits = [];
     if (status.liveAudit) {
       liveBits.push(`live ${status.liveAudit.count || 0}`);

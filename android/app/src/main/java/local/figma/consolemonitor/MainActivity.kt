@@ -946,17 +946,23 @@ class MainActivity : AppCompatActivity() {
             }
         }
         val untracked = allLive.filter { it.optString("ruleId") == "untracked-component" }
-        val fixable = allLive.filter { it.optString("ruleId") != "untracked-component" }
+        val candidates = allLive.filter { it.optString("ruleId") != "untracked-component" }
+        val fixable = candidates.filter {
+            if (it.has("fixable")) it.optBoolean("fixable", true) else true
+        }
+        val manual = candidates.filter {
+            if (it.has("fixable")) !it.optBoolean("fixable", true) else false
+        }
         lastUntracked = untracked
         lastLiveFixable = fixable
 
-        if (fixable.isNotEmpty() || untracked.isNotEmpty()) {
+        if (fixable.isNotEmpty() || manual.isNotEmpty() || untracked.isNotEmpty()) {
             binding.systemDriftsMeta.text = "Live drift (libraries · design · code · Storybook · docs)"
             if (fixable.isNotEmpty()) {
                 binding.systemDrifts.addView(
                     buildActionSection(
-                        title = "Live drift (${fixable.size})",
-                        hint = "Fix repairs contracts/stubs on the PC. Figma-only issues stay until fixed in Figma.",
+                        title = "Fixable live drift (${fixable.size})",
+                        hint = "Fix repairs contracts/stubs on the PC.",
                         items = fixable,
                         selectAllId = "live",
                         actionLabel = "Fix selected",
@@ -964,6 +970,47 @@ class MainActivity : AppCompatActivity() {
                         onAction = { selected -> runFixSelected(selected) },
                     )
                 )
+            }
+            if (manual.isNotEmpty()) {
+                binding.systemDrifts.addView(
+                    TextView(this).apply {
+                        text = "Needs Figma or token sync (${manual.size})"
+                        typeface = weightTypeface(600)
+                        setTextColor(ContextCompat.getColor(this@MainActivity, R.color.sds_text))
+                        textSize = 12f
+                        setPadding(0, 10.dp, 0, 2.dp)
+                    }
+                )
+                binding.systemDrifts.addView(
+                    TextView(this).apply {
+                        text = "Library publish/subscribe or token export — Fix cannot repair these."
+                        setTextColor(ContextCompat.getColor(this@MainActivity, R.color.sds_muted))
+                        textSize = 11f
+                        setPadding(0, 0, 0, 6.dp)
+                    }
+                )
+                for (d in manual) {
+                    val hint = d.optString("repairHint").ifBlank {
+                        if (d.optBoolean("figmaOnly", false)) {
+                            "Fix in Figma (publish / update library)"
+                        } else {
+                            "Manual sync — not auto-repairable"
+                        }
+                    }
+                    binding.systemDrifts.addView(
+                        TextView(this).apply {
+                            text = SpannableStringBuilder().apply {
+                                val label = liveDriftLabel(d)
+                                append(label)
+                                setSpan(StyleSpan(Typeface.BOLD), 0, label.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                                append(" — ${d.optString("summary").ifBlank { hint }}")
+                            }
+                            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.sds_text))
+                            textSize = 12f
+                            setPadding(0, 4.dp, 0, 4.dp)
+                        }
+                    )
+                }
             }
             if (untracked.isNotEmpty()) {
                 binding.systemDrifts.addView(

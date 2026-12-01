@@ -363,6 +363,7 @@ final class MonitorClient: ObservableObject {
             && a.drifts == b.drifts
             && a.snapshotDrifts == b.snapshotDrifts
             && a.liveFixable == b.liveFixable
+            && a.liveManual == b.liveManual
             && a.untracked == b.untracked
             && a.canFixLiveDrifts == b.canFixLiveDrifts
             && a.canClearUntracked == b.canClearUntracked

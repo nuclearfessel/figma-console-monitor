@@ -129,8 +129,8 @@ struct SystemStatusContent: View {
 
             if !client.systemStatus.liveFixable.isEmpty {
                 DriftActionSection(
-                    title: "Live drift (\(client.systemStatus.liveFixable.count))",
-                    hint: "Fix repairs contracts/stubs on the PC. Figma-only issues stay until fixed in Figma.",
+                    title: "Fixable live drift (\(client.systemStatus.liveFixable.count))",
+                    hint: "Fix repairs contracts/stubs on the PC.",
                     items: client.systemStatus.liveFixable,
                     selected: $selectedLive,
                     selectAll: $liveSelectAll,
@@ -141,6 +141,20 @@ struct SystemStatusContent: View {
                         Task { await client.fixLiveDrifts(items) }
                     }
                 )
+            }
+
+            if !client.systemStatus.liveManual.isEmpty {
+                Text("Needs Figma or token sync (\(client.systemStatus.liveManual.count))")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(Sds.text(scheme))
+                Text("Library publish/subscribe or token export — Fix cannot repair these.")
+                    .font(.system(size: 11))
+                    .foregroundStyle(Sds.muted(scheme))
+                ForEach(client.systemStatus.liveManual) { d in
+                    (Text(d.label).fontWeight(.semibold) + Text(" — \(d.detail.isEmpty ? d.repairHint : d.detail)"))
+                        .font(.system(size: 12))
+                        .foregroundStyle(Sds.text(scheme))
+                }
             }
 
             if !client.systemStatus.untracked.isEmpty {
