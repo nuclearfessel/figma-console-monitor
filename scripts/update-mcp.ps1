@@ -69,6 +69,9 @@ Pop-Location
 Write-Host "Re-applying desktop /monitor API patch (includes monitorApiVersion)..."
 node (Join-Path $MonitorRoot "scripts\apply-monitor-api.mjs") --mcp $McpRoot --build
 
+Write-Host "Installing figma_ds_inspection_snapshot MCP tool..."
+node (Join-Path $MonitorRoot "scripts\apply-inspection-mcp-tool.mjs") --mcp $McpRoot --build
+
 Write-Host "Syncing Simple DS System Status (Check! drift pack) into monitors..."
 node (Join-Path $MonitorRoot "scripts\sync-simple-ds-status.mjs")
 

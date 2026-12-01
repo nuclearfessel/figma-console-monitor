@@ -70,4 +70,4 @@ npx skills add bradfrost/skills -g -a cursor
 
 Use Console MCP for live Figma evidence; write `ds-inspection/monitor-summary.json` (or run `npm run sync-inspection`) so the Monitor can show the last inspection without running the skill itself.
 
-See also [`console-mcp-inspection.md`](console-mcp-inspection.md) for shared `ruleId`s and `GET /inspection-snapshot` / `npm run export-inspection-snapshot`.
+See also [`console-mcp-inspection.md`](console-mcp-inspection.md) for shared `ruleId`s, Console MCP `figma_ds_inspection_snapshot`, Bridge `GET /inspection-snapshot`, and `npm run export-inspection-snapshot`.

@@ -21,16 +21,33 @@ Console MCP `generate-with-design-system` / `design-code-parity` gap ledgers sho
 
 1. Confirm Desktop Bridge + Console MCP tools (`figma_get_status`, inventories, execute).
 2. Prefer whole-library Bridge crawls (Foundations + Components) over single-node native MCP reads when claiming library-wide facts.
-3. Pull Monitor’s deterministic snapshot before grading stations:
+3. Pull a deterministic snapshot before grading stations:
+
+**Console MCP tool (Bridge inventories):**
+
+```
+figma_ds_inspection_snapshot
+```
+
+Enable the `parity` toolset first if the tool is not listed (`figma_enable_toolsets`). Install/refresh local MCP with:
+
+```bash
+npm run apply-monitor-api
+npm run apply-inspection-mcp-tool
+```
+
+Also available as Bridge HTTP: `GET http://127.0.0.1:<bridgePort>/inspection-snapshot`.
+
+**Desktop Monitor (Health + live-audit gap ledger):**
 
 ```bash
 npm run export-inspection-snapshot
 # → .tmp/inspection-snapshot.json
 ```
 
-Or, with phone relay on: `GET /inspection-snapshot` (Bearer token).
+Or Monitor UI **Copy preflight**, or phone relay `GET /inspection-snapshot` (Bearer token).
 
-Snapshot schema: `figma-console-monitor/inspection-snapshot/v1` — Health slim, gap ledger, inventories, `inspection` / `gapPolicy` pack fields. **Not** a Brad /100 grade.
+Snapshot schema: `figma-console-monitor/inspection-snapshot/v1`. Bridge MCP dump fills **inventories**; Monitor export fills **health** + **liveAudit.gapLedger**. **Not** a Brad /100 grade.
 
 4. After a full `ds-inspection`, write `ds-inspection/monitor-summary.json` (or run `npm run sync-inspection`) so Monitor’s **Last inspection** strip updates.
 

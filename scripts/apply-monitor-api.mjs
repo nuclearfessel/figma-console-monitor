@@ -105,7 +105,7 @@ const methodsBlock = `
 
     return {
       status: 'ok',
-      monitorApiVersion: 3,
+      monitorApiVersion: 4,
       version: SERVER_VERSION,
       bundledPluginVersion: this.options.bundledPluginVersion ?? BUNDLED_PLUGIN_VERSION,
       port,
@@ -154,6 +154,83 @@ const methodsBlock = `
         ? this._libraryUsage[active.fileKey] ?? null
         : null,
       timestamp: now,
+    };
+  }
+
+  /**
+   * Deterministic inspection preflight for Brad / Console MCP skills.
+   * Inventories + connection evidence only — not a graded station report.
+   * Schema aligns with figma-console-monitor inspection-snapshot/v1.
+   */
+  getInspectionSnapshot(): Record<string, unknown> {
+    const mon = this.getMonitorSnapshot() as Record<string, any>;
+    const inventories = mon.componentInventories || {};
+    const componentKeys = Object.keys(inventories);
+    let rootCount = 0;
+    for (const key of componentKeys) {
+      const inv = inventories[key] || {};
+      rootCount += (inv.sets || inv.componentSets || []).length + (inv.components || []).length;
+    }
+    const varInv = mon.variablesInventory || null;
+    return {
+      schema: 'figma-console-monitor/inspection-snapshot/v1',
+      purpose:
+        'Deterministic Bridge inventory dump for Brad ds-inspection / Console MCP. Not a graded station report.',
+      generatedAt: new Date().toISOString(),
+      source: 'figma-console-mcp/bridge',
+      ruleIds: {
+        UNTRACKED_COMPONENT: 'untracked-component',
+        UNTRACKED_VARIABLE: 'untracked-variable',
+        VARIANT_NOT_IN_CONTRACT: 'variant-not-in-contract',
+        TOKEN_MISSING_IN_FIGMA: 'token-missing-in-figma',
+        COLLECTION_GAP: 'collection-gap',
+        TOKENS_NOT_FOUND: 'tokens-not-found',
+        FOUNDATIONS_STORYBOOK_GAP: 'foundations-storybook-gap',
+        DOCS_PAGE_GAP: 'docs-page-gap',
+        PATTERN_STORYBOOK_GAP: 'pattern-storybook-gap',
+        MACHINE_READABLE_DOCS: 'machine-readable-docs',
+        AGENT_ACCESS_GAP: 'agent-access-gap',
+      },
+      designSystem: {
+        source: null,
+        checkProfile: null,
+        contractCount: null,
+        ok: null,
+        note: 'DS contracts/live drifts live on the desktop Monitor snapshot (GET /inspection-snapshot on the phone relay, or npm run export-inspection-snapshot).',
+      },
+      inspection: null,
+      gapPolicy: null,
+      health: null,
+      liveAudit: {
+        count: 0,
+        fixableCount: 0,
+        byRule: {},
+        gapLedger: [],
+        note: 'Gap ledger is produced by Monitor live-audit against the status pack; Bridge dump supplies inventories only.',
+      },
+      lanes: {},
+      inventories: {
+        bridgeConnected: !!mon.bridgeConnected,
+        monitorApiVersion:
+          typeof mon.monitorApiVersion === 'number' ? mon.monitorApiVersion : null,
+        activeFile: mon.activeFile || null,
+        components: {
+          inventoryKeys: componentKeys,
+          rootCount,
+        },
+        variables: varInv
+          ? {
+              fileKey: varInv.fileKey || null,
+              variableCount: (varInv.variables || []).length,
+              collectionCount: (varInv.collections || []).length,
+              source: varInv.source || null,
+            }
+          : null,
+        libraryInventories: mon.libraryInventories || {},
+        componentInventories: inventories,
+        variablesInventory: varInv,
+      },
+      implication: null,
     };
   }
 
@@ -485,6 +562,13 @@ const routesBlock = `
     if (pathname === '/monitor') {
       res.writeHead(200, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify(this.getMonitorSnapshot()));
+      return;
+    }
+
+    // Brad / Console MCP inspection preflight (Bridge inventories)
+    if (pathname === '/inspection-snapshot') {
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify(this.getInspectionSnapshot()));
       return;
     }
 

@@ -13,6 +13,7 @@
     "pack:android": "powershell -ExecutionPolicy Bypass -File scripts/pack-android.ps1",
     "update-local": "powershell -ExecutionPolicy Bypass -File scripts/update-local-clients.ps1",
     "apply-monitor-api": "node scripts/apply-monitor-api.mjs --build",
+    "apply-inspection-mcp-tool": "node scripts/apply-inspection-mcp-tool.mjs --build",
     "check": "node scripts/check.mjs",
     "sync-system-status": "node scripts/sync-simple-ds-status.mjs",
     "sync-inspection": "node scripts/sync-inspection-to-pack.mjs",

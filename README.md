@@ -87,7 +87,7 @@ Pushing app changes to `main` builds **all platforms on GitHub Actions** and pub
 3. Install the Android build from `release/android/`, scan the QR, same Wi‑Fi as the PC.
 
 **After tooling updates**
-Run `npm run update-mcp` on the PC — refreshes local Figma Console MCP to **2.5.1** and re-applies `/monitor` (override with `-Version latest` if needed). See `shared/monitor-api-version.json`. Platform apps build on GitHub; after a Release, `npm run update-local` pulls Windows + Android onto this machine.
+Run `npm run update-mcp` on the PC — refreshes local Figma Console MCP to **2.5.1**, re-applies `/monitor` + `figma_ds_inspection_snapshot` (override with `-Version latest` if needed). See `shared/monitor-api-version.json`. Platform apps build on GitHub; after a Release, `npm run update-local` pulls Windows + Android onto this machine.
 
 **Status pack + Check! + System Health**
 The monitor runs a **generalized Check!** against whichever design system it’s hooked into via a profile (`shared/active-check-profile.json`, or `CHECK_PROFILE` / `DS_ROOT`):
