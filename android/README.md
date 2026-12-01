@@ -10,6 +10,6 @@ npm run pack:android
 adb install -r .\release\android\FigmaConsoleMonitor-debug.apk
 ```
 
-Expected `monitorApiVersion`: **1** (`MonitorContract.EXPECTED_API_VERSION`).
+Expected `monitorApiVersion`: **4** (`MonitorContract.EXPECTED_API_VERSION` / `shared/monitor-api-version.json`).
 
 See the [root README](../README.md) for pairing and `update-mcp`.

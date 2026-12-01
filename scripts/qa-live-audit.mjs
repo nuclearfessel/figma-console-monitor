@@ -517,7 +517,7 @@ else ok('empty inventory does not false-positive node-missing');
 // --- apply-monitor-api patch markers ---
 const patch = fs.readFileSync(path.join(ROOT, 'scripts', 'apply-monitor-api.mjs'), 'utf8');
 for (const needle of [
-  'monitorApiVersion: 3',
+  'monitorApiVersion: 4',
   'libraryInventories',
   'refreshAllConnectedInventories',
   'refreshLibrarySyncInventory',
@@ -883,9 +883,11 @@ try {
 
   let dismissCalls = 0;
   let fixCalls = 0;
+  // LanRelay requires tokens ≥ 16 chars (same rule as production pairing).
+  const qaToken = 'qa-live-audit-token';
   const relay = new LanRelay({
     port: 19323,
-    token: 'qa-token',
+    token: qaToken,
     getUpstream: () => null,
     getSystemStatus: (snapshot) =>
       publicStatus(loadPack(), snapshot, {
@@ -919,7 +921,7 @@ try {
           path: urlPath,
           method,
           headers: {
-            Authorization: 'Bearer qa-token',
+            Authorization: `Bearer ${qaToken}`,
             ...(data
               ? { 'Content-Type': 'application/json', 'Content-Length': data.length }
               : {}),

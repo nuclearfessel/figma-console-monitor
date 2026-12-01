@@ -3,7 +3,7 @@
 LAN health client for the desktop monitor relay (same role as the Android app). Visual chrome matches Android/desktop (SDS Storybook-style tokens, title bar + status pills, section headers). Ships via **TestFlight** — same CI pattern as Shopped / TimeIt.
 
 Bundle ID: `com.nuclearfessel.figmaconsolemonitor`  
-Expected `monitorApiVersion`: **3** (see `shared/monitor-api-version.json`)
+Expected `monitorApiVersion`: **4** (see `shared/monitor-api-version.json`)
 
 ## Secrets (already on this repo)
 
