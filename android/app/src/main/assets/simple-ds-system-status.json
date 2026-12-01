@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-11-30T22:38:46.532Z",
-  "checkedAt": "2026-11-30T20:20:50.982Z",
+  "generatedAt": "2026-12-01T01:00:52.825Z",
+  "checkedAt": "2026-11-30T22:53:12.815Z",
   "source": "D:\\ClaudeLocalExperiments\\simple-ds",
   "checkProfile": "simple-ds",
   "foundationsFileKey": "tb6xrgqtemqZobLxnZw1Dd",
@@ -93,13 +93,13 @@
           "id": "generated-tokens",
           "label": "Generated tokens",
           "status": "Agree",
-          "detail": "check:lint-tokens passed · 2026-11-30T20:20:50.978Z"
+          "detail": "check:lint-tokens passed · 2026-11-30T22:53:12.810Z"
         },
         {
           "id": "live-parity",
           "label": "Live Figma parity",
           "status": "Agree",
-          "detail": "Live audit 100/100 (Naming/Metadata/A11y/Coverage 100; Token Architecture 99 alias-usage pass; Consistency 99 casing pass). Icons/ category paths applied live (287 sets). Published library still exposes bare names (e.g. ZoomOut) — Foundations republish required."
+          "detail": "Live audit 100/100 (Naming/Metadata/A11y/Coverage 100; Token Architecture 99 alias-usage pass; Consistency 99 casing pass). Published Icons/ZoomOut confirmed. Components republish recheck this Check!."
         }
       ]
     },
@@ -116,13 +116,13 @@
           "id": "generated-tokens",
           "label": "Generated tokens",
           "status": "Agree",
-          "detail": "check:lint-tokens passed · 2026-11-30T20:20:50.978Z"
+          "detail": "check:lint-tokens passed · 2026-11-30T22:53:12.810Z"
         },
         {
           "id": "live-parity",
           "label": "Live Figma parity",
           "status": "Agree",
-          "detail": "Live audit 100/100 (Naming/Metadata/A11y/Coverage 100; Token Architecture 99 alias-usage pass; Consistency 99 casing pass). Icons/ category paths applied live (287 sets). Published library still exposes bare names (e.g. ZoomOut) — Foundations republish required."
+          "detail": "Live audit 100/100 (Naming/Metadata/A11y/Coverage 100; Token Architecture 99 alias-usage pass; Consistency 99 casing pass). Published Icons/ZoomOut confirmed. Components republish recheck this Check!."
         }
       ]
     },
@@ -139,13 +139,13 @@
           "id": "generated-tokens",
           "label": "Generated tokens",
           "status": "Agree",
-          "detail": "check:lint-tokens passed · 2026-11-30T20:20:50.978Z"
+          "detail": "check:lint-tokens passed · 2026-11-30T22:53:12.810Z"
         },
         {
           "id": "live-parity",
           "label": "Live Figma parity",
           "status": "Agree",
-          "detail": "Live audit 100/100 (Naming/Metadata/A11y/Coverage 100; Token Architecture 99 alias-usage pass; Consistency 99 casing pass). Icons/ category paths applied live (287 sets). Published library still exposes bare names (e.g. ZoomOut) — Foundations republish required."
+          "detail": "Live audit 100/100 (Naming/Metadata/A11y/Coverage 100; Token Architecture 99 alias-usage pass; Consistency 99 casing pass). Published Icons/ZoomOut confirmed. Components republish recheck this Check!."
         }
       ]
     },
@@ -162,13 +162,13 @@
           "id": "generated-tokens",
           "label": "Generated tokens",
           "status": "Agree",
-          "detail": "check:lint-tokens passed · 2026-11-30T20:20:50.978Z"
+          "detail": "check:lint-tokens passed · 2026-11-30T22:53:12.810Z"
         },
         {
           "id": "live-parity",
           "label": "Live Figma parity",
           "status": "Agree",
-          "detail": "Live audit 100/100 (Naming/Metadata/A11y/Coverage 100; Token Architecture 99 alias-usage pass; Consistency 99 casing pass). Icons/ category paths applied live (287 sets). Published library still exposes bare names (e.g. ZoomOut) — Foundations republish required."
+          "detail": "Live audit 100/100 (Naming/Metadata/A11y/Coverage 100; Token Architecture 99 alias-usage pass; Consistency 99 casing pass). Published Icons/ZoomOut confirmed. Components republish recheck this Check!."
         }
       ]
     },
@@ -185,13 +185,13 @@
           "id": "generated-tokens",
           "label": "Generated tokens",
           "status": "Agree",
-          "detail": "check:lint-tokens passed · 2026-11-30T20:20:50.978Z"
+          "detail": "check:lint-tokens passed · 2026-11-30T22:53:12.810Z"
         },
         {
           "id": "live-parity",
           "label": "Live Figma parity",
           "status": "Agree",
-          "detail": "Live audit 100/100 (Naming/Metadata/A11y/Coverage 100; Token Architecture 99 alias-usage pass; Consistency 99 casing pass). Icons/ category paths applied live (287 sets). Published library still exposes bare names (e.g. ZoomOut) — Foundations republish required."
+          "detail": "Live audit 100/100 (Naming/Metadata/A11y/Coverage 100; Token Architecture 99 alias-usage pass; Consistency 99 casing pass). Published Icons/ZoomOut confirmed. Components republish recheck this Check!."
         }
       ]
     },
@@ -208,13 +208,13 @@
           "id": "generated-tokens",
           "label": "Generated tokens",
           "status": "Agree",
-          "detail": "check:lint-tokens passed · 2026-11-30T20:20:50.978Z"
+          "detail": "check:lint-tokens passed · 2026-11-30T22:53:12.810Z"
         },
         {
           "id": "live-parity",
           "label": "Live Figma parity",
           "status": "Agree",
-          "detail": "Live audit 100/100 (Naming/Metadata/A11y/Coverage 100; Token Architecture 99 alias-usage pass; Consistency 99 casing pass). Icons/ category paths applied live (287 sets). Published library still exposes bare names (e.g. ZoomOut) — Foundations republish required."
+          "detail": "Live audit 100/100 (Naming/Metadata/A11y/Coverage 100; Token Architecture 99 alias-usage pass; Consistency 99 casing pass). Published Icons/ZoomOut confirmed. Components republish recheck this Check!."
         }
       ]
     },
@@ -231,13 +231,13 @@
           "id": "generated-tokens",
           "label": "Generated tokens",
           "status": "Agree",
-          "detail": "check:lint-tokens passed · 2026-11-30T20:20:50.978Z"
+          "detail": "check:lint-tokens passed · 2026-11-30T22:53:12.810Z"
         },
         {
           "id": "live-parity",
           "label": "Live Figma parity",
           "status": "Agree",
-          "detail": "Live audit 100/100 (Naming/Metadata/A11y/Coverage 100; Token Architecture 99 alias-usage pass; Consistency 99 casing pass). Icons/ category paths applied live (287 sets). Published library still exposes bare names (e.g. ZoomOut) — Foundations republish required."
+          "detail": "Live audit 100/100 (Naming/Metadata/A11y/Coverage 100; Token Architecture 99 alias-usage pass; Consistency 99 casing pass). Published Icons/ZoomOut confirmed. Components republish recheck this Check!."
         }
       ]
     },
@@ -254,7 +254,7 @@
           "id": "figma-node",
           "label": "Figma node",
           "status": "Agree",
-          "detail": "Parity in sync"
+          "detail": "Parity in sync · published library"
         },
         {
           "id": "property-names",
@@ -283,7 +283,7 @@
           "id": "figma-node",
           "label": "Figma node",
           "status": "Agree",
-          "detail": "Lint 0/0/0 · axes OK"
+          "detail": "Lint 0/0/0 · axes variant/State/size · published"
         },
         {
           "id": "property-names",
@@ -312,7 +312,7 @@
           "id": "figma-node",
           "label": "Figma node",
           "status": "Agree",
-          "detail": "Parity in sync"
+          "detail": "Parity in sync · published"
         },
         {
           "id": "property-names",
@@ -341,7 +341,7 @@
           "id": "figma-node",
           "label": "Figma node",
           "status": "Agree",
-          "detail": "Parity in sync"
+          "detail": "Parity in sync · published"
         },
         {
           "id": "property-names",
@@ -370,7 +370,7 @@
           "id": "figma-node",
           "label": "Figma node",
           "status": "Agree",
-          "detail": "Parity in sync"
+          "detail": "Parity in sync · published"
         },
         {
           "id": "property-names",
@@ -399,7 +399,7 @@
           "id": "figma-node",
           "label": "Figma node",
           "status": "Agree",
-          "detail": "Parity in sync"
+          "detail": "Lint 0/0/0 · published"
         },
         {
           "id": "property-names",
@@ -428,7 +428,7 @@
           "id": "figma-node",
           "label": "Figma node",
           "status": "Agree",
-          "detail": "Parity in sync"
+          "detail": "Parity in sync · published"
         },
         {
           "id": "property-names",
@@ -457,7 +457,7 @@
           "id": "figma-node",
           "label": "Figma node",
           "status": "Agree",
-          "detail": "Parity in sync"
+          "detail": "Parity in sync · published"
         },
         {
           "id": "property-names",
@@ -486,7 +486,7 @@
           "id": "figma-node",
           "label": "Figma node",
           "status": "Agree",
-          "detail": "Parity in sync"
+          "detail": "Parity in sync · published"
         },
         {
           "id": "property-names",
@@ -515,7 +515,7 @@
           "id": "figma-node",
           "label": "Figma node",
           "status": "Agree",
-          "detail": "Parity in sync"
+          "detail": "Parity in sync · published"
         },
         {
           "id": "property-names",
@@ -544,7 +544,7 @@
           "id": "figma-node",
           "label": "Figma node",
           "status": "Agree",
-          "detail": "Parity in sync"
+          "detail": "Parity in sync · published"
         },
         {
           "id": "property-names",
@@ -573,7 +573,7 @@
           "id": "figma-node",
           "label": "Figma node",
           "status": "Agree",
-          "detail": "Parity in sync"
+          "detail": "Parity in sync · published"
         },
         {
           "id": "property-names",
@@ -602,7 +602,7 @@
           "id": "figma-node",
           "label": "Figma node",
           "status": "Agree",
-          "detail": "Parity in sync"
+          "detail": "Parity in sync · published"
         },
         {
           "id": "property-names",
@@ -631,7 +631,7 @@
           "id": "figma-node",
           "label": "Figma node",
           "status": "Agree",
-          "detail": "Parity in sync"
+          "detail": "Parity in sync · published"
         },
         {
           "id": "property-names",
@@ -660,7 +660,7 @@
           "id": "figma-node",
           "label": "Figma node",
           "status": "Agree",
-          "detail": "Parity in sync · Foundations glyphs live as Icons/*"
+          "detail": "Parity in sync · Foundations Icons/* published"
         },
         {
           "id": "property-names",
@@ -689,7 +689,7 @@
           "id": "figma-node",
           "label": "Figma node",
           "status": "Agree",
-          "detail": "Lint 0/0/0"
+          "detail": "Lint checked · published"
         },
         {
           "id": "property-names",
@@ -718,7 +718,7 @@
           "id": "figma-node",
           "label": "Figma node",
           "status": "Agree",
-          "detail": "Lint 0/0/0"
+          "detail": "Lint 0/0/0 · published"
         },
         {
           "id": "property-names",
@@ -747,7 +747,7 @@
           "id": "figma-node",
           "label": "Figma node",
           "status": "Agree",
-          "detail": "Parity in sync"
+          "detail": "Parity in sync · published"
         },
         {
           "id": "property-names",
@@ -776,7 +776,7 @@
           "id": "figma-node",
           "label": "Figma node",
           "status": "Agree",
-          "detail": "Parity in sync"
+          "detail": "Parity in sync · published"
         },
         {
           "id": "property-names",
@@ -805,7 +805,7 @@
           "id": "figma-node",
           "label": "Figma node",
           "status": "Agree",
-          "detail": "Parity in sync"
+          "detail": "Parity in sync · published"
         },
         {
           "id": "property-names",
@@ -834,7 +834,7 @@
           "id": "figma-node",
           "label": "Figma node",
           "status": "Agree",
-          "detail": "Parity in sync"
+          "detail": "Parity in sync · published"
         },
         {
           "id": "property-names",
@@ -863,7 +863,7 @@
           "id": "figma-node",
           "label": "Figma node",
           "status": "Agree",
-          "detail": "Parity in sync"
+          "detail": "Parity in sync · published"
         },
         {
           "id": "property-names",
@@ -892,7 +892,7 @@
           "id": "figma-node",
           "label": "Figma node",
           "status": "Agree",
-          "detail": "Parity in sync"
+          "detail": "Parity in sync · published"
         },
         {
           "id": "property-names",
@@ -921,7 +921,7 @@
           "id": "figma-node",
           "label": "Figma node",
           "status": "Agree",
-          "detail": "Parity in sync"
+          "detail": "Parity in sync · published"
         },
         {
           "id": "property-names",
@@ -950,7 +950,7 @@
           "id": "figma-node",
           "label": "Figma node",
           "status": "Agree",
-          "detail": "Parity in sync"
+          "detail": "Parity in sync · published"
         },
         {
           "id": "property-names",
@@ -979,7 +979,7 @@
           "id": "figma-node",
           "label": "Figma node",
           "status": "Agree",
-          "detail": "Parity in sync"
+          "detail": "Parity in sync · published"
         },
         {
           "id": "property-names",
@@ -1008,7 +1008,7 @@
           "id": "figma-node",
           "label": "Figma node",
           "status": "Agree",
-          "detail": "Parity in sync"
+          "detail": "Parity in sync · published"
         },
         {
           "id": "property-names",
@@ -1037,7 +1037,7 @@
           "id": "figma-node",
           "label": "Figma node",
           "status": "Agree",
-          "detail": "Parity in sync"
+          "detail": "Parity in sync · published"
         },
         {
           "id": "property-names",
@@ -1066,7 +1066,7 @@
           "id": "figma-node",
           "label": "Figma node",
           "status": "Agree",
-          "detail": "Parity in sync"
+          "detail": "Parity in sync · published"
         },
         {
           "id": "property-names",
@@ -1095,7 +1095,7 @@
           "id": "figma-node",
           "label": "Figma node",
           "status": "Agree",
-          "detail": "Parity in sync"
+          "detail": "Parity in sync · published"
         },
         {
           "id": "property-names",
@@ -1124,7 +1124,7 @@
           "id": "figma-node",
           "label": "Figma node",
           "status": "Agree",
-          "detail": "Parity in sync"
+          "detail": "Parity in sync · published"
         },
         {
           "id": "property-names",
@@ -1153,7 +1153,7 @@
           "id": "figma-node",
           "label": "Figma node",
           "status": "Agree",
-          "detail": "Parity in sync"
+          "detail": "Parity in sync · published"
         },
         {
           "id": "property-names",
@@ -1199,7 +1199,7 @@
           "id": "composition-parity",
           "label": "Composition parity",
           "status": "Agree",
-          "detail": "Lint Patterns 3069:4685: 0 critical / 0 warning / 0 info (2566 nodes). Library parity 32/32 contracts in sync; 25 figmaOnly Patterns/Recipes masters expected. Section #ffffff fills cleared earlier this session."
+          "detail": "Lint Patterns 3069:4685: 0 critical / 0 warning / 0 info (2566 nodes). Library parity 32/32; 25 figmaOnly Patterns/Recipes masters expected."
         }
       ]
     },
@@ -1233,7 +1233,7 @@
           "id": "composition-parity",
           "label": "Composition parity",
           "status": "Agree",
-          "detail": "Lint Patterns 3069:4685: 0 critical / 0 warning / 0 info (2566 nodes). Library parity 32/32 contracts in sync; 25 figmaOnly Patterns/Recipes masters expected. Section #ffffff fills cleared earlier this session."
+          "detail": "Lint Patterns 3069:4685: 0 critical / 0 warning / 0 info (2566 nodes). Library parity 32/32; 25 figmaOnly Patterns/Recipes masters expected."
         }
       ]
     },
@@ -1267,7 +1267,7 @@
           "id": "composition-parity",
           "label": "Composition parity",
           "status": "Agree",
-          "detail": "Lint Patterns 3069:4685: 0 critical / 0 warning / 0 info (2566 nodes). Library parity 32/32 contracts in sync; 25 figmaOnly Patterns/Recipes masters expected. Section #ffffff fills cleared earlier this session."
+          "detail": "Lint Patterns 3069:4685: 0 critical / 0 warning / 0 info (2566 nodes). Library parity 32/32; 25 figmaOnly Patterns/Recipes masters expected."
         }
       ]
     },
@@ -1301,7 +1301,7 @@
           "id": "composition-parity",
           "label": "Composition parity",
           "status": "Agree",
-          "detail": "Lint Patterns 3069:4685: 0 critical / 0 warning / 0 info (2566 nodes). Library parity 32/32 contracts in sync; 25 figmaOnly Patterns/Recipes masters expected. Section #ffffff fills cleared earlier this session."
+          "detail": "Lint Patterns 3069:4685: 0 critical / 0 warning / 0 info (2566 nodes). Library parity 32/32; 25 figmaOnly Patterns/Recipes masters expected."
         }
       ]
     },
@@ -1335,7 +1335,7 @@
           "id": "composition-parity",
           "label": "Composition parity",
           "status": "Agree",
-          "detail": "Lint Patterns 3069:4685: 0 critical / 0 warning / 0 info (2566 nodes). Library parity 32/32 contracts in sync; 25 figmaOnly Patterns/Recipes masters expected. Section #ffffff fills cleared earlier this session."
+          "detail": "Lint Patterns 3069:4685: 0 critical / 0 warning / 0 info (2566 nodes). Library parity 32/32; 25 figmaOnly Patterns/Recipes masters expected."
         }
       ]
     },
@@ -1369,7 +1369,7 @@
           "id": "composition-parity",
           "label": "Composition parity",
           "status": "Agree",
-          "detail": "Lint Patterns 3069:4685: 0 critical / 0 warning / 0 info (2566 nodes). Library parity 32/32 contracts in sync; 25 figmaOnly Patterns/Recipes masters expected. Section #ffffff fills cleared earlier this session."
+          "detail": "Lint Patterns 3069:4685: 0 critical / 0 warning / 0 info (2566 nodes). Library parity 32/32; 25 figmaOnly Patterns/Recipes masters expected."
         }
       ]
     },
@@ -1403,7 +1403,7 @@
           "id": "composition-parity",
           "label": "Composition parity",
           "status": "Agree",
-          "detail": "Lint Patterns 3069:4685: 0 critical / 0 warning / 0 info (2566 nodes). Library parity 32/32 contracts in sync; 25 figmaOnly Patterns/Recipes masters expected. Section #ffffff fills cleared earlier this session."
+          "detail": "Lint Patterns 3069:4685: 0 critical / 0 warning / 0 info (2566 nodes). Library parity 32/32; 25 figmaOnly Patterns/Recipes masters expected."
         }
       ]
     },
@@ -1437,7 +1437,7 @@
           "id": "composition-parity",
           "label": "Composition parity",
           "status": "Agree",
-          "detail": "Lint Patterns 3069:4685: 0 critical / 0 warning / 0 info (2566 nodes). Library parity 32/32 contracts in sync; 25 figmaOnly Patterns/Recipes masters expected. Section #ffffff fills cleared earlier this session."
+          "detail": "Lint Patterns 3069:4685: 0 critical / 0 warning / 0 info (2566 nodes). Library parity 32/32; 25 figmaOnly Patterns/Recipes masters expected."
         }
       ]
     },
@@ -1471,7 +1471,7 @@
           "id": "composition-parity",
           "label": "Composition parity",
           "status": "Agree",
-          "detail": "Lint Patterns 3069:4685: 0 critical / 0 warning / 0 info (2566 nodes). Library parity 32/32 contracts in sync; 25 figmaOnly Patterns/Recipes masters expected. Section #ffffff fills cleared earlier this session."
+          "detail": "Lint Patterns 3069:4685: 0 critical / 0 warning / 0 info (2566 nodes). Library parity 32/32; 25 figmaOnly Patterns/Recipes masters expected."
         }
       ]
     },
@@ -1505,7 +1505,7 @@
           "id": "composition-parity",
           "label": "Composition parity",
           "status": "Agree",
-          "detail": "Lint Patterns 3069:4685: 0 critical / 0 warning / 0 info (2566 nodes). Library parity 32/32 contracts in sync; 25 figmaOnly Patterns/Recipes masters expected. Section #ffffff fills cleared earlier this session."
+          "detail": "Lint Patterns 3069:4685: 0 critical / 0 warning / 0 info (2566 nodes). Library parity 32/32; 25 figmaOnly Patterns/Recipes masters expected."
         }
       ]
     },
@@ -1539,7 +1539,7 @@
           "id": "composition-parity",
           "label": "Composition parity",
           "status": "Agree",
-          "detail": "Lint Patterns 3069:4685: 0 critical / 0 warning / 0 info (2566 nodes). Library parity 32/32 contracts in sync; 25 figmaOnly Patterns/Recipes masters expected. Section #ffffff fills cleared earlier this session."
+          "detail": "Lint Patterns 3069:4685: 0 critical / 0 warning / 0 info (2566 nodes). Library parity 32/32; 25 figmaOnly Patterns/Recipes masters expected."
         }
       ]
     },
@@ -1573,7 +1573,7 @@
           "id": "composition-parity",
           "label": "Composition parity",
           "status": "Agree",
-          "detail": "Lint Patterns 3069:4685: 0 critical / 0 warning / 0 info (2566 nodes). Library parity 32/32 contracts in sync; 25 figmaOnly Patterns/Recipes masters expected. Section #ffffff fills cleared earlier this session."
+          "detail": "Lint Patterns 3069:4685: 0 critical / 0 warning / 0 info (2566 nodes). Library parity 32/32; 25 figmaOnly Patterns/Recipes masters expected."
         }
       ]
     },
@@ -1607,7 +1607,7 @@
           "id": "composition-parity",
           "label": "Composition parity",
           "status": "Agree",
-          "detail": "Lint Patterns 3069:4685: 0 critical / 0 warning / 0 info (2566 nodes). Library parity 32/32 contracts in sync; 25 figmaOnly Patterns/Recipes masters expected. Section #ffffff fills cleared earlier this session."
+          "detail": "Lint Patterns 3069:4685: 0 critical / 0 warning / 0 info (2566 nodes). Library parity 32/32; 25 figmaOnly Patterns/Recipes masters expected."
         }
       ]
     },
@@ -1641,7 +1641,7 @@
           "id": "composition-parity",
           "label": "Composition parity",
           "status": "Agree",
-          "detail": "Lint Patterns 3069:4685: 0 critical / 0 warning / 0 info (2566 nodes). Library parity 32/32 contracts in sync; 25 figmaOnly Patterns/Recipes masters expected. Section #ffffff fills cleared earlier this session."
+          "detail": "Lint Patterns 3069:4685: 0 critical / 0 warning / 0 info (2566 nodes). Library parity 32/32; 25 figmaOnly Patterns/Recipes masters expected."
         }
       ]
     },
@@ -1675,7 +1675,7 @@
           "id": "composition-parity",
           "label": "Composition parity",
           "status": "Agree",
-          "detail": "Lint Patterns 3069:4685: 0 critical / 0 warning / 0 info (2566 nodes). Library parity 32/32 contracts in sync; 25 figmaOnly Patterns/Recipes masters expected. Section #ffffff fills cleared earlier this session."
+          "detail": "Lint Patterns 3069:4685: 0 critical / 0 warning / 0 info (2566 nodes). Library parity 32/32; 25 figmaOnly Patterns/Recipes masters expected."
         }
       ]
     },
@@ -1709,7 +1709,7 @@
           "id": "composition-parity",
           "label": "Composition parity",
           "status": "Agree",
-          "detail": "Lint Patterns 3069:4685: 0 critical / 0 warning / 0 info (2566 nodes). Library parity 32/32 contracts in sync; 25 figmaOnly Patterns/Recipes masters expected. Section #ffffff fills cleared earlier this session."
+          "detail": "Lint Patterns 3069:4685: 0 critical / 0 warning / 0 info (2566 nodes). Library parity 32/32; 25 figmaOnly Patterns/Recipes masters expected."
         }
       ]
     },
@@ -1743,7 +1743,7 @@
           "id": "composition-parity",
           "label": "Composition parity",
           "status": "Agree",
-          "detail": "Lint Patterns 3069:4685: 0 critical / 0 warning / 0 info (2566 nodes). Library parity 32/32 contracts in sync; 25 figmaOnly Patterns/Recipes masters expected. Section #ffffff fills cleared earlier this session."
+          "detail": "Lint Patterns 3069:4685: 0 critical / 0 warning / 0 info (2566 nodes). Library parity 32/32; 25 figmaOnly Patterns/Recipes masters expected."
         }
       ]
     },
@@ -1777,7 +1777,7 @@
           "id": "composition-parity",
           "label": "Composition parity",
           "status": "Agree",
-          "detail": "Lint Patterns 3069:4685: 0 critical / 0 warning / 0 info (2566 nodes). Library parity 32/32 contracts in sync; 25 figmaOnly Patterns/Recipes masters expected. Section #ffffff fills cleared earlier this session."
+          "detail": "Lint Patterns 3069:4685: 0 critical / 0 warning / 0 info (2566 nodes). Library parity 32/32; 25 figmaOnly Patterns/Recipes masters expected."
         }
       ]
     },
@@ -1811,7 +1811,7 @@
           "id": "composition-parity",
           "label": "Composition parity",
           "status": "Agree",
-          "detail": "Lint Recipes 370:5433: 0/0/0 (1377 nodes). Adherence score 100 (0 errors/warnings/info)."
+          "detail": "Lint Recipes 370:5433: 0/0/0 (1377 nodes). Adherence 100 (0 errors/warnings/info)."
         }
       ]
     },
@@ -1845,7 +1845,7 @@
           "id": "composition-parity",
           "label": "Composition parity",
           "status": "Agree",
-          "detail": "Lint Recipes 370:5433: 0/0/0 (1377 nodes). Adherence score 100 (0 errors/warnings/info)."
+          "detail": "Lint Recipes 370:5433: 0/0/0 (1377 nodes). Adherence 100 (0 errors/warnings/info)."
         }
       ]
     },
@@ -1879,7 +1879,7 @@
           "id": "composition-parity",
           "label": "Composition parity",
           "status": "Agree",
-          "detail": "Lint Recipes 370:5433: 0/0/0 (1377 nodes). Adherence score 100 (0 errors/warnings/info)."
+          "detail": "Lint Recipes 370:5433: 0/0/0 (1377 nodes). Adherence 100 (0 errors/warnings/info)."
         }
       ]
     },
@@ -1913,7 +1913,7 @@
           "id": "composition-parity",
           "label": "Composition parity",
           "status": "Agree",
-          "detail": "Lint Recipes 370:5433: 0/0/0 (1377 nodes). Adherence score 100 (0 errors/warnings/info)."
+          "detail": "Lint Recipes 370:5433: 0/0/0 (1377 nodes). Adherence 100 (0 errors/warnings/info)."
         }
       ]
     },
@@ -1947,7 +1947,7 @@
           "id": "composition-parity",
           "label": "Composition parity",
           "status": "Agree",
-          "detail": "Lint Recipes 370:5433: 0/0/0 (1377 nodes). Adherence score 100 (0 errors/warnings/info)."
+          "detail": "Lint Recipes 370:5433: 0/0/0 (1377 nodes). Adherence 100 (0 errors/warnings/info)."
         }
       ]
     },
@@ -1981,7 +1981,7 @@
           "id": "composition-parity",
           "label": "Composition parity",
           "status": "Agree",
-          "detail": "Lint Recipes 370:5433: 0/0/0 (1377 nodes). Adherence score 100 (0 errors/warnings/info)."
+          "detail": "Lint Recipes 370:5433: 0/0/0 (1377 nodes). Adherence 100 (0 errors/warnings/info)."
         }
       ]
     },
@@ -2015,7 +2015,7 @@
           "id": "composition-parity",
           "label": "Composition parity",
           "status": "Agree",
-          "detail": "Lint Recipes 370:5433: 0/0/0 (1377 nodes). Adherence score 100 (0 errors/warnings/info)."
+          "detail": "Lint Recipes 370:5433: 0/0/0 (1377 nodes). Adherence 100 (0 errors/warnings/info)."
         }
       ]
     },
@@ -2049,7 +2049,7 @@
           "id": "composition-parity",
           "label": "Composition parity",
           "status": "Agree",
-          "detail": "Lint Recipes 370:5433: 0/0/0 (1377 nodes). Adherence score 100 (0 errors/warnings/info)."
+          "detail": "Lint Recipes 370:5433: 0/0/0 (1377 nodes). Adherence 100 (0 errors/warnings/info)."
         }
       ]
     },
@@ -2083,7 +2083,7 @@
           "id": "composition-parity",
           "label": "Composition parity",
           "status": "Agree",
-          "detail": "Lint Recipes 370:5433: 0/0/0 (1377 nodes). Adherence score 100 (0 errors/warnings/info)."
+          "detail": "Lint Recipes 370:5433: 0/0/0 (1377 nodes). Adherence 100 (0 errors/warnings/info)."
         }
       ]
     },
@@ -2117,7 +2117,7 @@
           "id": "composition-parity",
           "label": "Composition parity",
           "status": "Agree",
-          "detail": "Lint Recipes 370:5433: 0/0/0 (1377 nodes). Adherence score 100 (0 errors/warnings/info)."
+          "detail": "Lint Recipes 370:5433: 0/0/0 (1377 nodes). Adherence 100 (0 errors/warnings/info)."
         }
       ]
     },
@@ -2151,7 +2151,7 @@
           "id": "composition-parity",
           "label": "Composition parity",
           "status": "Agree",
-          "detail": "Lint Recipes 370:5433: 0/0/0 (1377 nodes). Adherence score 100 (0 errors/warnings/info)."
+          "detail": "Lint Recipes 370:5433: 0/0/0 (1377 nodes). Adherence 100 (0 errors/warnings/info)."
         }
       ]
     },
@@ -2185,7 +2185,7 @@
           "id": "composition-parity",
           "label": "Composition parity",
           "status": "Agree",
-          "detail": "Lint Recipes 370:5433: 0/0/0 (1377 nodes). Adherence score 100 (0 errors/warnings/info)."
+          "detail": "Lint Recipes 370:5433: 0/0/0 (1377 nodes). Adherence 100 (0 errors/warnings/info)."
         }
       ]
     },
@@ -2219,7 +2219,7 @@
           "id": "composition-parity",
           "label": "Composition parity",
           "status": "Agree",
-          "detail": "Lint Recipes 370:5433: 0/0/0 (1377 nodes). Adherence score 100 (0 errors/warnings/info)."
+          "detail": "Lint Recipes 370:5433: 0/0/0 (1377 nodes). Adherence 100 (0 errors/warnings/info)."
         }
       ]
     },
@@ -2253,7 +2253,7 @@
           "id": "composition-parity",
           "label": "Composition parity",
           "status": "Agree",
-          "detail": "Lint Recipes 370:5433: 0/0/0 (1377 nodes). Adherence score 100 (0 errors/warnings/info)."
+          "detail": "Lint Recipes 370:5433: 0/0/0 (1377 nodes). Adherence 100 (0 errors/warnings/info)."
         }
       ]
     },
@@ -2287,7 +2287,7 @@
           "id": "composition-parity",
           "label": "Composition parity",
           "status": "Agree",
-          "detail": "Lint Recipes 370:5433: 0/0/0 (1377 nodes). Adherence score 100 (0 errors/warnings/info)."
+          "detail": "Lint Recipes 370:5433: 0/0/0 (1377 nodes). Adherence 100 (0 errors/warnings/info)."
         }
       ]
     },
@@ -2321,7 +2321,7 @@
           "id": "composition-parity",
           "label": "Composition parity",
           "status": "Agree",
-          "detail": "Lint Recipes 370:5433: 0/0/0 (1377 nodes). Adherence score 100 (0 errors/warnings/info)."
+          "detail": "Lint Recipes 370:5433: 0/0/0 (1377 nodes). Adherence 100 (0 errors/warnings/info)."
         }
       ]
     },
@@ -2355,7 +2355,7 @@
           "id": "composition-parity",
           "label": "Composition parity",
           "status": "Agree",
-          "detail": "Lint Recipes 370:5433: 0/0/0 (1377 nodes). Adherence score 100 (0 errors/warnings/info)."
+          "detail": "Lint Recipes 370:5433: 0/0/0 (1377 nodes). Adherence 100 (0 errors/warnings/info)."
         }
       ]
     },
@@ -2389,7 +2389,7 @@
           "id": "composition-parity",
           "label": "Composition parity",
           "status": "Agree",
-          "detail": "Lint Recipes 370:5433: 0/0/0 (1377 nodes). Adherence score 100 (0 errors/warnings/info)."
+          "detail": "Lint Recipes 370:5433: 0/0/0 (1377 nodes). Adherence 100 (0 errors/warnings/info)."
         }
       ]
     },
@@ -2406,7 +2406,7 @@
           "id": "design-code-intent",
           "label": "Design ↔ code intent",
           "status": "Agree",
-          "detail": "Guidelines docs · docs pass · storybook-links pass · 2026-11-30T20:20:50.978Z"
+          "detail": "Guidelines docs · docs pass · storybook-links pass · 2026-11-30T22:53:12.810Z"
         }
       ]
     },
@@ -2423,7 +2423,7 @@
           "id": "design-code-intent",
           "label": "Design ↔ code intent",
           "status": "Agree",
-          "detail": "Guidelines docs · docs pass · storybook-links pass · 2026-11-30T20:20:50.978Z"
+          "detail": "Guidelines docs · docs pass · storybook-links pass · 2026-11-30T22:53:12.810Z"
         }
       ]
     },
@@ -2440,7 +2440,7 @@
           "id": "design-code-intent",
           "label": "Design ↔ code intent",
           "status": "Agree",
-          "detail": "Guidelines docs · docs pass · storybook-links pass · 2026-11-30T20:20:50.978Z"
+          "detail": "Guidelines docs · docs pass · storybook-links pass · 2026-11-30T22:53:12.810Z"
         }
       ]
     },
@@ -2457,7 +2457,7 @@
           "id": "design-code-intent",
           "label": "Design ↔ code intent",
           "status": "Agree",
-          "detail": "Guidelines docs · docs pass · storybook-links pass · 2026-11-30T20:20:50.978Z"
+          "detail": "Guidelines docs · docs pass · storybook-links pass · 2026-11-30T22:53:12.810Z"
         }
       ]
     }

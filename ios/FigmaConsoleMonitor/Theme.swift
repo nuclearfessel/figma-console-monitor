@@ -39,6 +39,11 @@ enum Sds {
         scheme == .dark ? Color(hex: 0x111111) : .white
     }
 
+    /// Desktop `#settings-scrim` — light `rgba(12,12,13,0.4)` / dark `rgba(0,0,0,0.55)`.
+    static func scrim(_ scheme: ColorScheme) -> Color {
+        scheme == .dark ? Color.black.opacity(0.55) : Color(hex: 0x0C0C0D, opacity: 0.4)
+    }
+
     /// Status-pill fill — desktop `--chip` / Android night `sds_gray_800`.
     static func chip(_ scheme: ColorScheme) -> Color {
         scheme == .dark ? Color(hex: 0x2C2C2C) : .white

@@ -22,6 +22,8 @@ final class MonitorClient: ObservableObject {
     private var lastBridge: Bool?
     private var lastActiveFileKey: String?
     private var lastActivePage: String?
+    /// When true, soft reconnect skips chrome / Get-started flashes (toolbar refresh).
+    private var suppressChromeUpdates = false
 
     init(prefs: Prefs) {
         self.prefs = prefs
@@ -38,7 +40,35 @@ final class MonitorClient: ObservableObject {
         restart()
     }
 
+    /// Toolbar refresh — keep pills/status/content on screen; soft-resync in the background.
+    func refreshQuietly() {
+        guard prefs.isPaired, let base = prefs.baseHttp() else {
+            startIfPaired()
+            return
+        }
+        suppressChromeUpdates = liveConnected
+        apiMismatch = false
+        generation += 1
+        let gen = generation
+        streamTask?.cancel()
+        statusTask?.cancel()
+        streamTask = nil
+        statusTask = nil
+
+        Task { await fetchSystemStatus(force: true) }
+        streamTask = Task { [weak self] in
+            await self?.probeThenStream(gen: gen, base: base)
+        }
+        statusTask = Task { [weak self] in
+            while let self, !Task.isCancelled {
+                try? await Task.sleep(nanoseconds: 12_000_000_000)
+                await self.fetchSystemStatus()
+            }
+        }
+    }
+
     func restart() {
+        suppressChromeUpdates = false
         stopStreaming(clearUi: false)
         generation += 1
         let gen = generation
@@ -112,26 +142,30 @@ final class MonitorClient: ObservableObject {
                 guard generation == gen else { return }
                 let http = response as? HTTPURLResponse
                 guard let http, (200..<300).contains(http.statusCode) else {
-                    statusTitle = "PC refused the probe"
-                    statusDetail = "What changed: HTTP \(http?.statusCode ?? 0) from the relay. Where: desktop monitor. Retrying…"
-                    liveConnected = false
-                    dot = .yellow
+                    applyTransientStatus(
+                        title: "PC refused the probe",
+                        detail: "What changed: HTTP \(http?.statusCode ?? 0) from the relay. Where: desktop monitor. Retrying…",
+                        dot: .yellow
+                    )
                     try? await Task.sleep(nanoseconds: 1_500_000_000)
                     continue
                 }
             } catch {
                 guard generation == gen else { return }
-                statusTitle = "Can't reach your PC yet"
-                statusDetail = "What changed: no answer from \(prefs.host):\(prefs.port) (\(error.localizedDescription)). Where: Wi‑Fi / firewall. Do this: same network as the PC, desktop monitor open, firewall allows 9323. Retrying…"
-                liveConnected = false
-                dot = .yellow
+                applyTransientStatus(
+                    title: "Can't reach your PC yet",
+                    detail: "What changed: no answer from \(prefs.host):\(prefs.port) (\(error.localizedDescription)). Where: Wi‑Fi / firewall. Do this: same network as the PC, desktop monitor open, firewall allows 9323. Retrying…",
+                    dot: .yellow
+                )
                 try? await Task.sleep(nanoseconds: 1_200_000_000)
                 continue
             }
 
-            statusTitle = "Connected to relay — waiting for live data…"
-            statusDetail = "PC link \(prefs.host):\(prefs.port). Opening live stream…"
-            dot = .yellow
+            if !suppressChromeUpdates {
+                statusTitle = "Connected to relay — waiting for live data…"
+                statusDetail = "PC link \(prefs.host):\(prefs.port). Opening live stream…"
+                dot = .yellow
+            }
             await openSse(gen: gen, base: base)
             guard generation == gen, !apiMismatch else { return }
             try? await Task.sleep(nanoseconds: 1_200_000_000)
@@ -152,12 +186,18 @@ final class MonitorClient: ObservableObject {
             guard let http else { return }
             if !(200..<300).contains(http.statusCode) {
                 if http.statusCode == 401 {
+                    suppressChromeUpdates = false
                     statusTitle = "Access code doesn't match"
                     statusDetail = "What changed: the PC rejected the code. Where: the access code field. Do this: copy the code again from the desktop monitor — watch for 0 vs O and 1 vs l."
+                    liveConnected = false
+                    dot = .red
                     try? await Task.sleep(nanoseconds: 5_000_000_000)
                 } else {
-                    statusTitle = "PC refused the connection"
-                    statusDetail = "What changed: the phone request failed (code \(http.statusCode)). Where: desktop monitor. Do this: check phone sharing is on."
+                    applyTransientStatus(
+                        title: "PC refused the connection",
+                        detail: "What changed: the phone request failed (code \(http.statusCode)). Where: desktop monitor. Do this: check phone sharing is on.",
+                        dot: .yellow
+                    )
                     try? await Task.sleep(nanoseconds: 1_500_000_000)
                 }
                 return
@@ -176,18 +216,28 @@ final class MonitorClient: ObservableObject {
                 }
             }
             if generation == gen && !apiMismatch {
-                statusTitle = "Live updates paused"
-                statusDetail = "What changed: the live link stopped. Where: Wi‑Fi to your PC. Do this: wait a moment or tap refresh."
-                liveConnected = false
-                dot = .yellow
+                applyTransientStatus(
+                    title: "Live updates paused",
+                    detail: "What changed: the live link stopped. Where: Wi‑Fi to your PC. Do this: wait a moment or tap refresh.",
+                    dot: .yellow
+                )
             }
         } catch {
             guard generation == gen, !apiMismatch else { return }
-            statusTitle = "Can't reach your PC"
-            statusDetail = "What changed: the phone lost contact. Where: your Wi‑Fi. Do this: keep the desktop monitor open and stay on the same network. (\(error.localizedDescription))"
-            liveConnected = false
-            dot = .red
+            applyTransientStatus(
+                title: "Can't reach your PC",
+                detail: "What changed: the phone lost contact. Where: your Wi‑Fi. Do this: keep the desktop monitor open and stay on the same network. (\(error.localizedDescription))",
+                dot: .red
+            )
         }
+    }
+
+    private func applyTransientStatus(title: String, detail: String, dot next: DotState) {
+        if suppressChromeUpdates { return }
+        statusTitle = title
+        statusDetail = detail
+        liveConnected = false
+        dot = next
     }
 
     private func handleSnapshot(_ json: [String: Any]) {
@@ -205,6 +255,7 @@ final class MonitorClient: ObservableObject {
         }
 
         liveConnected = true
+        suppressChromeUpdates = false
         // Drop inventory blobs before parse — file switches push huge MCP payloads
         // that can jetsam the phone app.
         let slim = SnapshotParser.slimMonitorJson(json)
@@ -258,10 +309,33 @@ final class MonitorClient: ObservableObject {
             let (data, response) = try await URLSession.shared.data(for: request)
             guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else { return }
             guard let json = try JSONSerialization.jsonObject(with: data) as? [String: Any] else { return }
-            systemStatus = SnapshotParser.parseSystemStatus(json)
+            let parsed = SnapshotParser.parseSystemStatus(json)
+            // Avoid republishing identical status (chip / impact flicker on quiet refresh).
+            if !Self.systemStatusEqual(systemStatus, parsed) {
+                systemStatus = parsed
+            }
         } catch {
             // keep last known
         }
+    }
+
+    private static func systemStatusEqual(_ a: SystemStatusModel, _ b: SystemStatusModel) -> Bool {
+        a.ok == b.ok
+            && a.impactTitle == b.impactTitle
+            && a.impactWhere == b.impactWhere
+            && a.impactBody == b.impactBody
+            && a.impactNext == b.impactNext
+            && a.impactLevel == b.impactLevel
+            && a.summaryLine == b.summaryLine
+            && a.driftsMeta == b.driftsMeta
+            && a.lanes == b.lanes
+            && a.areas == b.areas
+            && a.drifts == b.drifts
+            && a.snapshotDrifts == b.snapshotDrifts
+            && a.liveFixable == b.liveFixable
+            && a.untracked == b.untracked
+            && a.canFixLiveDrifts == b.canFixLiveDrifts
+            && a.canClearUntracked == b.canClearUntracked
     }
 
     func clearUntracked(_ items: [DriftItem]) async {

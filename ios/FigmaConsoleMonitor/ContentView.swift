@@ -25,27 +25,53 @@ struct ContentView: View {
         GeometryReader { geo in
             let wide = MonitorLayout.prefersWideDashboard(width: geo.size.width)
 
-            VStack(spacing: 0) {
-                MonitorChrome(
-                    title: "Figma Console Monitor",
-                    bridgeLabel: client.statusTitle,
-                    bridgeDot: client.dot,
-                    portLabel: chromePortLabel,
-                    versionLabel: chromeVersionLabel,
-                    onRefresh: { client.startIfPaired() },
-                    onSettings: wide ? { showWideSettings = true } : nil
-                )
+            ZStack {
+                VStack(spacing: 0) {
+                    MonitorChrome(
+                        title: "Figma Console Monitor",
+                        bridgeLabel: client.statusTitle,
+                        bridgeDot: client.dot,
+                        portLabel: chromePortLabel,
+                        versionLabel: chromeVersionLabel,
+                        onRefresh: { client.refreshQuietly() },
+                        onSettings: wide ? { openWideSettings() } : nil
+                    )
+
+                    if wide {
+                        WideDashboardView(client: client, onScan: { showScanner = true })
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    } else {
+                        phoneBody
+                    }
+                }
+                .frame(width: geo.size.width, height: geo.size.height)
+                .overlay(alignment: .bottom) {
+                    toastOverlay(wide: wide)
+                }
 
                 if wide {
-                    WideDashboardView(client: client, onScan: { showScanner = true })
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                } else {
-                    phoneBody
+                    SettingsDrawer(
+                        isPresented: $showWideSettings,
+                        prefs: prefs,
+                        client: client,
+                        onScan: {
+                            closeWideSettings()
+                            showScanner = true
+                        },
+                        onSave: {
+                            client.restart()
+                            closeWideSettings()
+                            client.toast = "Linked to \(prefs.host). Watching now."
+                        },
+                        onStop: { client.stop() }
+                    )
+                    .allowsHitTesting(showWideSettings)
                 }
             }
-            .frame(width: geo.size.width, height: geo.size.height)
-            .overlay(alignment: .bottom) {
-                toastOverlay(wide: wide)
+            .onChange(of: wide) { isWide in
+                if !isWide, showWideSettings {
+                    showWideSettings = false
+                }
             }
         }
         .background(Sds.bg(scheme).ignoresSafeArea())
@@ -69,31 +95,6 @@ struct ContentView: View {
             )
             .ignoresSafeArea()
         }
-        .sheet(isPresented: $showWideSettings) {
-            NavigationStack {
-                SettingsView(
-                    prefs: prefs,
-                    client: client,
-                    onScan: {
-                        showWideSettings = false
-                        showScanner = true
-                    },
-                    onSave: {
-                        client.restart()
-                        showWideSettings = false
-                        client.toast = "Linked to \(prefs.host). Watching now."
-                    },
-                    onStop: { client.stop() }
-                )
-                .navigationTitle("Settings")
-                .navigationBarTitleDisplayMode(.inline)
-                .toolbar {
-                    ToolbarItem(placement: .cancellationAction) {
-                        Button("Close") { showWideSettings = false }
-                    }
-                }
-            }
-        }
         .preferredColorScheme(colorScheme)
         .onAppear { client.startIfPaired() }
         .onOpenURL { url in
@@ -103,6 +104,18 @@ struct ContentView: View {
                 tab = .status
                 client.toast = "Linked to \(pairing.host). Watching now."
             }
+        }
+    }
+
+    private func openWideSettings() {
+        withAnimation(.easeInOut(duration: 0.22)) {
+            showWideSettings = true
+        }
+    }
+
+    private func closeWideSettings() {
+        withAnimation(.easeInOut(duration: 0.22)) {
+            showWideSettings = false
         }
     }
 

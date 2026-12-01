@@ -1,64 +1,105 @@
 import SwiftUI
 
+enum SettingsPresentation {
+    /// Phone tab — full-bleed sections with gray headers.
+    case page
+    /// Desktop `#settings-drawer` twin — padded blocks, uppercase titles.
+    case drawer
+}
+
 struct SettingsView: View {
     @ObservedObject var prefs: Prefs
     @ObservedObject var client: MonitorClient
     var onScan: () -> Void
     var onSave: () -> Void
     var onStop: () -> Void
+    var presentation: SettingsPresentation = .page
     @Environment(\.colorScheme) private var scheme
 
     @State private var hostField = ""
     @State private var portField = "9323"
     @State private var tokenField = ""
 
+    private var isDrawer: Bool { presentation == .drawer }
+
     var body: some View {
         ScrollView {
-            VStack(spacing: 0) {
-                MonitorSection(title: "Theme") {
-                    ThemeSegment(selection: $prefs.theme)
-                    Text("Storybook-style chrome. System follows your phone appearance.")
-                        .font(.system(size: 12))
-                        .foregroundStyle(Sds.muted(scheme))
-                        .padding(.top, 8)
-                }
-
-                SectionGap()
-
-                MonitorSection(title: "Connection") {
-                    VStack(alignment: .leading, spacing: 10) {
-                        labeledField("PC address on Wi‑Fi", text: $hostField)
-                        labeledField("Port", text: $portField)
-                            .keyboardType(.numberPad)
-                        labeledField("Access code from PC", text: $tokenField)
-
-                        Button("Save and watch") {
-                            applyFields()
-                            onSave()
-                        }
-                        .buttonStyle(PrimaryButtonStyle())
-                        .padding(.top, 6)
-
-                        Button("Stop", action: onStop)
-                            .buttonStyle(OutlinedButtonStyle())
-
-                        Button("Scan QR from PC", action: onScan)
-                            .buttonStyle(OutlinedButtonStyle())
-
-                        Text(appVersionLabel)
-                            .font(.system(size: 12))
-                            .foregroundStyle(Sds.muted(scheme))
-                            .padding(.top, 4)
-                    }
-                }
+            VStack(spacing: isDrawer ? 20 : 0) {
+                themeBlock
+                if !isDrawer { SectionGap() }
+                connectionBlock
             }
+            .padding(isDrawer ? 16 : 0)
             .padding(.bottom, 24)
         }
-        .background(Sds.bg(scheme))
+        .background(isDrawer ? Sds.surface(scheme) : Sds.bg(scheme))
         .onAppear {
             hostField = prefs.host
             portField = String(prefs.port)
             tokenField = prefs.token
+        }
+    }
+
+    @ViewBuilder
+    private var themeBlock: some View {
+        settingsBlock(title: "Theme") {
+            ThemeSegment(selection: $prefs.theme)
+            Text(
+                isDrawer
+                    ? "Storybook-style chrome. System follows your OS appearance."
+                    : "Storybook-style chrome. System follows your phone appearance."
+            )
+            .font(.system(size: 12))
+            .foregroundStyle(Sds.muted(scheme))
+            .padding(.top, 8)
+        }
+    }
+
+    @ViewBuilder
+    private var connectionBlock: some View {
+        settingsBlock(title: "Connection") {
+            VStack(alignment: .leading, spacing: 10) {
+                labeledField("PC address on Wi‑Fi", text: $hostField)
+                labeledField("Port", text: $portField)
+                    .keyboardType(.numberPad)
+                labeledField("Access code from PC", text: $tokenField)
+
+                Button("Save and watch") {
+                    applyFields()
+                    onSave()
+                }
+                .buttonStyle(PrimaryButtonStyle())
+                .padding(.top, 6)
+
+                Button("Stop", action: onStop)
+                    .buttonStyle(OutlinedButtonStyle())
+
+                Button("Scan QR from PC", action: onScan)
+                    .buttonStyle(OutlinedButtonStyle())
+
+                Text(appVersionLabel)
+                    .font(.system(size: 12))
+                    .foregroundStyle(Sds.muted(scheme))
+                    .padding(.top, 4)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func settingsBlock<Content: View>(title: String, @ViewBuilder content: () -> Content) -> some View {
+        if isDrawer {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(title.uppercased())
+                    .font(.system(size: 11, weight: .semibold))
+                    .tracking(0.66)
+                    .foregroundStyle(Sds.muted(scheme))
+                    .padding(.bottom, 10)
+                content()
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        } else {
+            MonitorSection(title: title, content: content)
         }
     }
 
@@ -111,6 +152,96 @@ struct SettingsView: View {
         let v = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?"
         let b = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "?"
         return "Helper \(v) (\(b)) · API \(MonitorContract.expectedApiVersion)"
+    }
+}
+
+/// Desktop `#settings-drawer`: right panel + scrim, slide 0.22s, tap-scrim / Close to dismiss.
+struct SettingsDrawer: View {
+    @Binding var isPresented: Bool
+    @ObservedObject var prefs: Prefs
+    @ObservedObject var client: MonitorClient
+    var onScan: () -> Void
+    var onSave: () -> Void
+    var onStop: () -> Void
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private let drawerAnim = Animation.easeInOut(duration: 0.22)
+    private let maxDrawerWidth: CGFloat = 380
+
+    var body: some View {
+        GeometryReader { geo in
+            let width = min(maxDrawerWidth, geo.size.width * 0.92)
+
+            ZStack(alignment: .trailing) {
+                Sds.scrim(scheme)
+                    .opacity(isPresented ? 1 : 0)
+                    .ignoresSafeArea()
+                    .allowsHitTesting(isPresented)
+                    .onTapGesture { close() }
+
+                HStack(spacing: 0) {
+                    Spacer(minLength: 0)
+                    drawerPanel(width: width)
+                        .offset(x: isPresented ? 0 : width + 24)
+                        .allowsHitTesting(isPresented)
+                }
+            }
+            .frame(width: geo.size.width, height: geo.size.height)
+            .animation(reduceMotion ? nil : drawerAnim, value: isPresented)
+        }
+        .ignoresSafeArea()
+        .accessibilityAddTraits(.isModal)
+    }
+
+    private func drawerPanel(width: CGFloat) -> some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 12) {
+                Text("Settings")
+                    .font(.system(size: 15, weight: .semibold))
+                    .tracking(-0.3)
+                    .foregroundStyle(Sds.text(scheme))
+                Spacer(minLength: 0)
+                Button("Close", action: close)
+                    .buttonStyle(ClearHeaderButtonStyle())
+                    .accessibilityLabel("Close settings")
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 14)
+            .background(Sds.surface(scheme))
+            .overlay(alignment: .bottom) {
+                Rectangle()
+                    .fill(Sds.line(scheme))
+                    .frame(height: 1)
+            }
+
+            SettingsView(
+                prefs: prefs,
+                client: client,
+                onScan: onScan,
+                onSave: onSave,
+                onStop: onStop,
+                presentation: .drawer
+            )
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        }
+        .frame(width: width)
+        .frame(maxHeight: .infinity)
+        .background(Sds.surface(scheme))
+        .overlay(alignment: .leading) {
+            Rectangle()
+                .fill(Sds.line(scheme))
+                .frame(width: 1)
+        }
+        .shadow(color: Color(hex: 0x0C0C0D, opacity: 0.12), radius: 12, x: -8, y: 0)
+    }
+
+    private func close() {
+        if reduceMotion {
+            isPresented = false
+        } else {
+            withAnimation(drawerAnim) { isPresented = false }
+        }
     }
 }
 
