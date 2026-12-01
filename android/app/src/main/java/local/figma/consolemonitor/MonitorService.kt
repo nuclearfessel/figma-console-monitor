@@ -38,15 +38,18 @@ class MonitorService : Service() {
     private var lastBridge: Boolean? = null
     private var apiMismatch = false
     private var lastSystemStatusFetch = 0L
-    /** Last Bridge file/page seen on the SSE stream — used to bust System Status throttle. */
+    /** Last Bridge file/page/selection seen on the SSE stream — used to prioritize System Status. */
     private var lastActiveFileKey: String? = null
     private var lastActivePage: String? = null
+    private var lastSelectionSig: String? = null
     private var wifiNetwork: Network? = null
     @Volatile private var lastStatusTitle: String? = null
     @Volatile private var lastStatusDetail: String? = null
     /** When true, skip “Connecting…” / retry chrome broadcasts so refresh doesn’t flash the UI. */
     private val quietUi = AtomicBoolean(false)
     private val statusHandler = android.os.Handler(android.os.Looper.getMainLooper())
+    /** Coalesce rapid SSE ticks — desktop recomputes Check! on every snapshot; phones debounce. */
+    private val statusDebounce = Runnable { fetchSystemStatus(force = true) }
     private val statusTick = object : Runnable {
         override fun run() {
             if (!running.get()) return
@@ -384,6 +387,8 @@ class MonitorService : Service() {
         lastStatusDetail = null
         lastActiveFileKey = null
         lastActivePage = null
+        lastSelectionSig = null
+        statusHandler.removeCallbacks(statusDebounce)
     }
 
     /** Light poke — payloads live on [MonitorUiBus], not in Intent extras. */
@@ -427,12 +432,17 @@ class MonitorService : Service() {
         quietUi.set(false)
 
         val fileKey = active?.optString("fileKey").orEmpty()
-        val fileChanged =
+        val selectionSig = selectionSignature(json)
+        val contextChanged =
             (fileKey.isNotBlank() && fileKey != lastActiveFileKey) ||
-                (lastActivePage != null && page != lastActivePage)
+                (lastActivePage != null && page != lastActivePage) ||
+                (lastSelectionSig != null && selectionSig != lastSelectionSig)
         if (fileKey.isNotBlank()) lastActiveFileKey = fileKey
         lastActivePage = page
-        maybeFetchSystemStatus(force = fileChanged)
+        lastSelectionSig = selectionSig
+        // Match desktop: refresh Check! when the live snapshot context moves.
+        // Immediate on file/page/selection; otherwise short debounce for other SSE ticks.
+        scheduleSystemStatusRefresh(immediate = contextChanged)
 
         if (lastBridge == null) {
             lastBridge = bridge
@@ -459,15 +469,29 @@ class MonitorService : Service() {
         poke(ACTION_SNAPSHOT)
     }
 
-    private fun maybeFetchSystemStatus(force: Boolean = false) {
-        val now = System.currentTimeMillis()
-        if (!force && now - lastSystemStatusFetch < 8_000) return
-        fetchSystemStatus(force = force)
+    private fun selectionSignature(json: JSONObject): String {
+        val nodes = json.optJSONObject("selection")?.optJSONArray("nodes") ?: return ""
+        val out = StringBuilder()
+        for (i in 0 until nodes.length()) {
+            val n = nodes.optJSONObject(i) ?: continue
+            out.append(n.optString("id")).append(':').append(n.optString("name")).append('|')
+        }
+        return out.toString()
+    }
+
+    private fun scheduleSystemStatusRefresh(immediate: Boolean) {
+        statusHandler.removeCallbacks(statusDebounce)
+        if (immediate) {
+            fetchSystemStatus(force = true)
+        } else {
+            statusHandler.postDelayed(statusDebounce, 280L)
+        }
     }
 
     private fun fetchSystemStatus(force: Boolean = false) {
         val prefs = Prefs(this)
         val base = prefs.baseHttp() ?: return
+        // Backup poll stays gentle; snapshot-driven refreshes always run.
         if (!force && System.currentTimeMillis() - lastSystemStatusFetch < 8_000) return
         lastSystemStatusFetch = System.currentTimeMillis()
         statusCall?.cancel()

@@ -22,6 +22,8 @@ final class MonitorClient: ObservableObject {
     private var lastBridge: Bool?
     private var lastActiveFileKey: String?
     private var lastActivePage: String?
+    private var lastSelectionSig: String?
+    private var statusDebounceTask: Task<Void, Never>?
     /// When true, soft reconnect skips chrome / Get-started flashes (toolbar refresh).
     private var suppressChromeUpdates = false
 
@@ -76,6 +78,9 @@ final class MonitorClient: ObservableObject {
         lastBridge = nil
         lastActiveFileKey = nil
         lastActivePage = nil
+        lastSelectionSig = nil
+        statusDebounceTask?.cancel()
+        statusDebounceTask = nil
         liveConnected = false
         statusTitle = "Connecting to your PC…"
         statusDetail = "Reaching \(prefs.host):\(prefs.port) on Wi‑Fi. Keep the desktop monitor open."
@@ -284,21 +289,44 @@ final class MonitorClient: ObservableObject {
         let active = slim["activeFile"] as? [String: Any]
         let fileKey = active?["fileKey"] as? String ?? ""
         let page = active?["currentPage"] as? String ?? ""
-        let fileChanged =
+        let selectionSig = Self.selectionSignature(slim)
+        let contextChanged =
             (!fileKey.isEmpty && fileKey != lastActiveFileKey)
             || (!page.isEmpty && lastActivePage != nil && page != lastActivePage)
+            || (lastSelectionSig != nil && selectionSig != lastSelectionSig)
         if !fileKey.isEmpty { lastActiveFileKey = fileKey }
         if !page.isEmpty { lastActivePage = page }
+        lastSelectionSig = selectionSig
 
-        let now = Date().timeIntervalSince1970
-        if fileChanged || now - lastSystemStatusFetch >= 8 {
+        // Match desktop: recompute Check! when the live snapshot context moves.
+        scheduleSystemStatusRefresh(immediate: contextChanged)
+    }
+
+    private func scheduleSystemStatusRefresh(immediate: Bool) {
+        statusDebounceTask?.cancel()
+        if immediate {
             Task { await fetchSystemStatus(force: true) }
+            return
         }
+        statusDebounceTask = Task { [weak self] in
+            try? await Task.sleep(nanoseconds: 280_000_000)
+            guard !Task.isCancelled else { return }
+            await self?.fetchSystemStatus(force: true)
+        }
+    }
+
+    private static func selectionSignature(_ json: [String: Any]) -> String {
+        guard let sel = json["selection"] as? [String: Any],
+              let nodes = sel["nodes"] as? [[String: Any]]
+        else { return "" }
+        return nodes.map { "\($0["id"] as? String ?? ""):\($0["name"] as? String ?? "")" }
+            .joined(separator: "|")
     }
 
     private func fetchSystemStatus(force: Bool = false) async {
         guard let base = prefs.baseHttp() else { return }
         let now = Date().timeIntervalSince1970
+        // Backup poll stays gentle; snapshot-driven refreshes always run.
         if !force && now - lastSystemStatusFetch < 8 { return }
         lastSystemStatusFetch = now
         guard let url = URL(string: "\(base)/system-status") else { return }
