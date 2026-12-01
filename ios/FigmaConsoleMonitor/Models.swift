@@ -342,7 +342,13 @@ enum SnapshotParser {
                 inspectionBits.append(status == "needs-work" ? "needs work" : status)
             }
             if let due = inspection["due"] as? Bool, due {
-                inspectionBits.append("due")
+                if let overdue = inspection["daysOverdue"] as? Int, overdue > 0 {
+                    inspectionBits.append("\(overdue)d overdue")
+                } else if let overdue = inspection["daysOverdue"] as? Double, overdue > 0 {
+                    inspectionBits.append("\(Int(overdue))d overdue")
+                } else {
+                    inspectionBits.append("due")
+                }
             }
         }
         if let gap = json["gapPolicy"] as? [String: Any],

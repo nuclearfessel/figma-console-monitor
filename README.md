@@ -97,11 +97,12 @@ npm run check                 # lanes + System Health + rewrite shared/system-st
 npm run sync-system-status    # pack sync only (fixture helper)
 npm run sync-inspection       # merge Brad-style ds-inspection → pack inspection/gapPolicy
 npm run sync-inspection -- --fixture-only   # Simple DS fixture summary only
+npm run export-inspection-snapshot          # agent preflight JSON (.tmp/inspection-snapshot.json)
 node scripts/qa-health.mjs    # synthetic Bridge → health scorer regression
 ```
 
 - **Monitor Check!** = observe: profile lanes + live catalog drifts + **System Health** gauges from Desktop Bridge inventories (detect only).
-- **Last inspection** = optional episodic deep pass (Brad `ds-inspection` / Console MCP). Not blended into live Health — see [`docs/inspection-station-matrix.md`](docs/inspection-station-matrix.md).
+- **Last inspection** = optional episodic deep pass (Brad `ds-inspection` / Console MCP). Cadence/due on the pack; **Copy preflight** for agents. Not blended into live Health — see [`docs/inspection-station-matrix.md`](docs/inspection-station-matrix.md) and [`docs/console-mcp-inspection.md`](docs/console-mcp-inspection.md).
 - **DS-repo agent Check!** (e.g. Simple DS) = full gate that can burn/fix findings. Same vocabulary; different job.
 
 Profile knobs under `health` (e.g. `tokensOnly`, `foundationsLibraryId`) keep scoring stack-agnostic. Missing Bridge variables mark categories **unavailable** — never fake zeros. Phones get slim health chips on `/system-status`.

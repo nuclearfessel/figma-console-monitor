@@ -1295,7 +1295,10 @@ class MainActivity : AppCompatActivity() {
         inspection?.optString("status")?.takeIf { it.isNotBlank() }?.let {
             bits.add(if (it == "needs-work") "needs work" else it)
         }
-        if (inspection?.optBoolean("due", false) == true) bits.add("due")
+        if (inspection?.optBoolean("due", false) == true) {
+            val overdue = inspection.optInt("daysOverdue", 0)
+            bits.add(if (overdue > 0) "${overdue}d overdue" else "due")
+        }
         gapPolicy?.optString("uncovered")?.takeIf { it.isNotBlank() }?.let {
             bits.add("gaps → $it")
         }

@@ -56,7 +56,9 @@ Optional on any status pack / live catalog:
 |---|---|
 | Monitor Health + live drifts | Continuous while Bridge is up |
 | Check! / `sync-system-status` | After meaningful DS changes |
-| Brad `ds-inspection` | Quarterly deep pass (or when the pack `due` hint lights) |
+| Brad `ds-inspection` | Quarterly deep pass (or when the pack `due` / `daysOverdue` hint lights) |
+
+Pack `inspection.cadenceDays` (default 90) drives `due` + `daysOverdue`. Desktop **Copy preflight** (or `npm run export-inspection-snapshot`) hands agents a Mode-3 re-inspection attachment without re-crawling blindly.
 
 ## Install skills (agents only)
 

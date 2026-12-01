@@ -235,7 +235,15 @@
     if (inspection?.status) {
       bits.push(inspection.status === 'needs-work' ? 'needs work' : inspection.status);
     }
-    if (inspection?.due) bits.push('inspection due');
+    if (inspection?.due) {
+      const overdue =
+        inspection.daysOverdue != null && inspection.daysOverdue > 0
+          ? `${inspection.daysOverdue}d overdue`
+          : 'inspection due';
+      bits.push(overdue);
+    } else if (inspection?.cadenceDays && inspection?.ageDays != null) {
+      bits.push(`${inspection.ageDays}d / ${inspection.cadenceDays}d cadence`);
+    }
     if (gapPolicy?.uncovered) bits.push(`gaps → ${gapPolicy.uncovered}`);
     const stationBits = (inspection?.stations || [])
       .filter((s) => s.status === 'red' || s.status === 'yellow')
@@ -249,7 +257,7 @@
         (stationBits
           ? `<div class="inspection-stations">Watch: ${escapeHtml(stationBits)}</div>`
           : '') +
-        `<div class="health-hint">Episodic Brad / Console MCP inspection — separate from live System Health. Run <span class="mono">npm run sync-inspection</span> after a ds-inspection report.</div>` +
+        `<div class="health-hint">Continuous: Monitor Health. Burn: Check!. Deep pass: Brad ds-inspection (~quarterly) — then <span class="mono">npm run sync-inspection</span>.</div>` +
       `</div>`
     );
   }
@@ -331,9 +339,36 @@
         renderInspectionStrip(inspection, gapPolicy) +
         `<div class="row" style="margin-top:10px">` +
           `<button type="button" class="btn" id="btn-refresh-health">Refresh health</button>` +
+          `<button type="button" class="btn" id="btn-copy-preflight">Copy preflight</button>` +
         `</div>` +
       `</div>`
     );
+  }
+
+  async function bindHealthActions() {
+    document.getElementById('btn-refresh-health')?.addEventListener('click', async () => {
+      const merged = await window.monitorApi.getSystemStatus(lastSnapshot || null);
+      renderSystemStatus(merged);
+      showToast(
+        merged?.health?.available
+          ? `Health ${merged.health.overall}/100`
+          : 'Health unavailable — open Foundations + Bridge',
+        2200
+      );
+    });
+    document.getElementById('btn-copy-preflight')?.addEventListener('click', async () => {
+      try {
+        const snap = await window.monitorApi.getInspectionSnapshot(lastSnapshot || null);
+        const text = JSON.stringify(snap, null, 2);
+        await navigator.clipboard.writeText(text);
+        showToast(
+          `Preflight copied · ${snap.liveAudit?.count ?? 0} gaps · health ${snap.health?.overall ?? '—'}`,
+          2400
+        );
+      } catch (err) {
+        showToast(String(err && err.message ? err.message : err).slice(0, 120), 2800);
+      }
+    });
   }
 
   function renderSystemStatus(status) {
@@ -349,10 +384,7 @@
         const next = await window.monitorApi.resyncSystemStatus();
         renderSystemStatus(next);
       });
-      document.getElementById('btn-refresh-health')?.addEventListener('click', async () => {
-        const merged = await window.monitorApi.getSystemStatus(lastSnapshot || null);
-        renderSystemStatus(merged);
-      });
+      bindHealthActions();
       return;
     }
     const s = status.summary || {};
@@ -550,16 +582,7 @@
         renderSystemStatus(next);
       }
     });
-    document.getElementById('btn-refresh-health')?.addEventListener('click', async () => {
-      const merged = await window.monitorApi.getSystemStatus(lastSnapshot || null);
-      renderSystemStatus(merged);
-      showToast(
-        merged?.health?.available
-          ? `Health ${merged.health.overall}/100`
-          : 'Health unavailable — open Foundations + Bridge',
-        2200
-      );
-    });
+    bindHealthActions();
     function wireSelectAll(masterEl, itemSelector) {
       if (!masterEl) return;
       const syncMaster = () => {
