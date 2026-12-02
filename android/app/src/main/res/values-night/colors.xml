@@ -14,4 +14,7 @@
     <color name="sds_yellow_100">#522504</color>
     <color name="sds_red_100">#4D0B0A</color>
     <color name="sds_blue_100">#183057</color>
+    <!-- Desktop btn-action tokens (warm muted Clear / Close) -->
+    <color name="btn_action_bg">#42362C</color>
+    <color name="btn_action_border">#5E4E3E</color>
 </resources>

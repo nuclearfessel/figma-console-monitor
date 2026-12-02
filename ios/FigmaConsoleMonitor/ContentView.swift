@@ -69,7 +69,9 @@ struct ContentView: View {
                             closeWideSettings()
                             client.toast = "Linked to \(prefs.host). Watching now."
                         },
-                        onStop: { client.stop() }
+                        onStop: { client.stop() },
+                        safeTopInset: topInset,
+                        safeBottomInset: bottomInset
                     )
                     .allowsHitTesting(showWideSettings)
                 }

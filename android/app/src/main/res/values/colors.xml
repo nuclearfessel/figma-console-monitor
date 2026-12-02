@@ -30,4 +30,7 @@
     <color name="chip_agree_fg">#024023</color>
     <color name="chip_drift_bg">#FCB3AD</color>
     <color name="chip_drift_fg">#690807</color>
+    <!-- Desktop btn-action tokens (warm muted Clear / Close) -->
+    <color name="btn_action_bg">#F0E4D4</color>
+    <color name="btn_action_border">#D0B898</color>
 </resources>

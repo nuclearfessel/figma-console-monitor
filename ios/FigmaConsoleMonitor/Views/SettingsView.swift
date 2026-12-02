@@ -208,19 +208,23 @@ struct SettingsDrawer: View {
     var onScan: () -> Void
     var onSave: () -> Void
     var onStop: () -> Void
+    /// From the parent layout GeometryReader — more reliable than insets inside
+    /// an `ignoresSafeArea` drawer (iPad landscape often reports 0 there).
+    var safeTopInset: CGFloat = 0
+    var safeBottomInset: CGFloat = 0
     @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private let drawerAnim = Animation.easeInOut(duration: 0.22)
     private let maxDrawerWidth: CGFloat = 380
+    /// Status bar still draws over content in iPad landscape when safe-area top is 0.
+    private let minStatusClearance: CGFloat = 24
 
     var body: some View {
         GeometryReader { geo in
             let width = min(maxDrawerWidth, geo.size.width * 0.92)
-            // Drawer is full-bleed for the scrim, but the panel must clear the status bar
-            // (iPad landscape otherwise puts Close under the battery / clock).
-            let topInset = geo.safeAreaInsets.top
-            let bottomInset = geo.safeAreaInsets.bottom
+            let topInset = max(geo.safeAreaInsets.top, safeTopInset, minStatusClearance)
+            let bottomInset = max(geo.safeAreaInsets.bottom, safeBottomInset)
 
             ZStack(alignment: .trailing) {
                 Sds.scrim(scheme)

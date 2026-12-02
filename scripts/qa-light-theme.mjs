@@ -89,7 +89,7 @@ assert(
   'layout-wide system column is half width (2fr vs 1fr+1fr)'
 );
 assert(
-  html.includes('"system file edits"') && html.includes('"system selection console"'),
+  html.includes('"system file selection"') && html.includes('"system edits console"'),
   'layout-wide stacks file→selection and edits→console'
 );
 assert(

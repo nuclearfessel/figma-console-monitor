@@ -54,6 +54,24 @@ enum Sds {
         scheme == .dark ? Color(hex: 0x383838) : Color(hex: 0xD9D9D9)
     }
 
+    /// Desktop `--btn-action-bg` / `--btn-action-border` (warm muted Clear / Close).
+    static func btnActionBg(_ scheme: ColorScheme) -> Color {
+        scheme == .dark ? Color(hex: 0x42362C) : Color(hex: 0xF0E4D4)
+    }
+
+    static func btnActionBorder(_ scheme: ColorScheme) -> Color {
+        scheme == .dark ? Color(hex: 0x5E4E3E) : Color(hex: 0xD0B898)
+    }
+
+    /// Pressed fill (no hover on iOS) — desktop `--btn-action-hover-*`.
+    static func btnActionPressedBg(_ scheme: ColorScheme) -> Color {
+        scheme == .dark ? Color(hex: 0x524538) : Color(hex: 0xD7B992)
+    }
+
+    static func btnActionPressedBorder(_ scheme: ColorScheme) -> Color {
+        scheme == .dark ? Color(hex: 0x6E5C4A) : Color(hex: 0xB89268)
+    }
+
     static let green500 = Color(hex: 0x0F8044)
     static let yellow500 = Color(hex: 0xE5A000)
     static let red500 = Color(hex: 0xDE201D)
@@ -379,21 +397,28 @@ struct OutlinedButtonStyle: ButtonStyle {
     }
 }
 
+/// Desktop `.btn.tone-action` — warm muted Clear / Settings Close (no hover; pressed fill only).
 struct ClearHeaderButtonStyle: ButtonStyle {
     @Environment(\.colorScheme) private var scheme
 
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
+        let pressed = configuration.isPressed
+        return configuration.label
             .font(.system(size: 11, weight: .medium))
             .foregroundStyle(Sds.text(scheme))
             .padding(.horizontal, 8)
             .frame(height: 24)
-            .background(Sds.gray100(scheme), in: RoundedRectangle(cornerRadius: 6))
+            .background(
+                (pressed ? Sds.btnActionPressedBg(scheme) : Sds.btnActionBg(scheme)),
+                in: RoundedRectangle(cornerRadius: 6)
+            )
             .overlay(
                 RoundedRectangle(cornerRadius: 6)
-                    .stroke(Sds.gray300(scheme), lineWidth: 1)
+                    .stroke(
+                        pressed ? Sds.btnActionPressedBorder(scheme) : Sds.btnActionBorder(scheme),
+                        lineWidth: 1
+                    )
             )
-            .opacity(configuration.isPressed ? 0.7 : 1)
     }
 }
 

@@ -30,7 +30,7 @@
         <item name="android:textColor">@color/sds_text</item>
     </style>
 
-    <!-- Compact header action (Clear) — desktop .btn: 500 / 11–12px, 6px radius -->
+    <!-- Compact header action (Clear) — desktop `.btn.tone-action` warm fill -->
     <style name="Widget.Fcm.Button.Clear" parent="@android:style/Widget.TextView">
         <item name="android:minWidth">0dp</item>
         <item name="android:minHeight">24dp</item>
@@ -38,7 +38,7 @@
         <item name="android:paddingRight">8dp</item>
         <item name="android:paddingTop">0dp</item>
         <item name="android:paddingBottom">0dp</item>
-        <item name="android:background">@drawable/bg_title_icon_btn</item>
+        <item name="android:background">@drawable/bg_btn_action</item>
         <item name="android:fontFamily">sans-serif-medium</item>
         <item name="android:textAllCaps">false</item>
         <item name="android:textColor">@color/sds_text</item>
