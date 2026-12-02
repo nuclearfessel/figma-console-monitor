@@ -1,6 +1,6 @@
 {
   "generatedAt": "2026-12-02T03:01:35.982Z",
-  "checkedAt": "2026-12-02T02:36:00.000Z",
+  "checkedAt": "2026-12-02T03:23:39.382Z",
   "source": "D:\\ClaudeLocalExperiments\\carbon-ds",
   "checkProfile": "carbon-ds",
   "foundationsFileKey": null,
@@ -27,7 +27,7 @@
       "consistency-delimiter",
       "a11y-semantic-colors"
     ],
-    "muteFindingNotes": "Muted as Go!-gated Carbon conventions under privateDuplicate (path/delimiter naming; A11y semantic family list expects danger/positive — Carbon uses support-*/success). Not ownership mute.",
+    "muteFindingNotes": "Accepted Carbon conventions after Go! (2026-12-02): keep Size/Color/State/Style axes and / delimiters; A11y semantic family list expects danger/positive — Carbon uses support-*/success. Boolean is* prefixes + Title Case component masters applied. Not ownership mute.",
     "privateDuplicate": true,
     "licenseNotes": "Private CC BY 4.0 duplicate of Carbon Community Figma + Apache-2.0 code consumption. Check! may fix kit hygiene in this duplicate; keep Carbon attribution; do not present as official IBM Carbon."
   },
@@ -35,7 +35,7 @@
     "omitUntracked": true
   },
   "lanes": {
-    "accessibility": "fail"
+    "accessibility": "pass"
   },
   "summary": {
     "total": 45,
@@ -1366,7 +1366,7 @@
   "purpose": "Private Carbon playground: monitor contracted surfaces and burn fixable kit+code findings on the owned duplicate.",
   "inspection": {
     "date": "2026-12-02",
-    "overall": 78,
+    "overall": 84,
     "status": "yellow",
     "stations": [
       {
@@ -1378,20 +1378,20 @@
       {
         "id": "02-best-practices",
         "label": "Best practices",
-        "score": 7,
-        "status": "yellow"
+        "score": 8,
+        "status": "green"
       },
       {
         "id": "03-accessibility",
         "label": "Accessibility",
-        "score": 5,
+        "score": 7,
         "status": "yellow"
       },
       {
         "id": "04-shared-language",
         "label": "Shared language",
-        "score": 7,
-        "status": "yellow"
+        "score": 8,
+        "status": "green"
       },
       {
         "id": "05-testing",
@@ -1420,7 +1420,7 @@
       {
         "id": "09-machine-docs",
         "label": "Machine-readable docs",
-        "score": 8,
+        "score": 9,
         "status": "green"
       },
       {
@@ -1441,8 +1441,8 @@
   },
   "gapPolicy": {
     "uncovered": "exception",
-    "notes": "Private kit ownership: Foundations/kit hygiene in-scope for Check!; untracked masters omitted until contracted. Mass Carbon-axis renames need Go!.",
-    "updatedAt": "2026-12-02T03:00:00.000Z",
+    "notes": "Private kit ownership: Foundations/kit hygiene in-scope for Check!; untracked masters omitted until contracted. Go! burn applied descriptions, value sync, boolean/Title Case renames; Carbon axes preserved.",
+    "updatedAt": "2026-12-02T03:25:00.000Z",
     "omitUntracked": true
   }
 }

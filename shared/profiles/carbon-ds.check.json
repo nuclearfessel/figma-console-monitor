@@ -53,7 +53,7 @@
       "consistency-delimiter",
       "a11y-semantic-colors"
     ],
-    "muteFindingNotes": "Muted as Go!-gated Carbon conventions under privateDuplicate (path/delimiter naming; A11y semantic family list expects danger/positive — Carbon uses support-*/success). Not ownership mute.",
+    "muteFindingNotes": "Accepted Carbon conventions after Go! (2026-12-02): keep Size/Color/State/Style axes and / delimiters; A11y semantic family list expects danger/positive — Carbon uses support-*/success. Boolean is* prefixes + Title Case component masters applied. Not ownership mute.",
     "privateDuplicate": true,
     "licenseNotes": "Private CC BY 4.0 duplicate of Carbon Community Figma + Apache-2.0 code consumption. Check! may fix kit hygiene in this duplicate; keep Carbon attribution; do not present as official IBM Carbon."
   },
@@ -71,8 +71,8 @@
   "gapPolicy": {
     "uncovered": "exception",
     "omitUntracked": true,
-    "notes": "Private kit ownership: Foundations/kit hygiene (descriptions, safe renames, structure lint on contracted surfaces) is in-scope for Check!. Untracked masters stay omitted until contracted. Prefer additive fixes; defer mass semantic renames that break Carbon axes without an explicit Go!. Attribution: Carbon Design System (IBM).",
-    "updatedAt": "2026-12-02T02:47:00.000Z"
+    "notes": "Private kit ownership: Foundations/kit hygiene in-scope. Untracked masters omitted until contracted. Go! 2026-12-02: Theme descriptions filled; Theme hex synced to @carbon/themes where drifted; boolean is* + Title Case masters applied; Carbon Size/Color/State axes preserved. WCAG sample triaged (hidden-layer FPs + intentional Carbon AA gaps) — see design-system/a11y-triage.md. Attribution: Carbon Design System (IBM).",
+    "updatedAt": "2026-12-02T03:20:00.000Z"
   },
   "purpose": "Private Carbon playground: monitor contracted surfaces and burn fixable kit+code findings on the owned duplicate."
 }
