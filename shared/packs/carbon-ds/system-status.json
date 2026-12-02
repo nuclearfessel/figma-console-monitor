@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-02T03:01:35.982Z",
-  "checkedAt": "2026-12-02T03:23:39.382Z",
+  "generatedAt": "2026-12-02T03:28:39.732Z",
+  "checkedAt": "2026-12-02T03:30:00.000Z",
   "source": "D:\\ClaudeLocalExperiments\\carbon-ds",
   "checkProfile": "carbon-ds",
-  "foundationsFileKey": null,
-  "componentsFileKey": null,
+  "foundationsFileKey": "bVNLdbxEcwIfUdWWHHNzUs",
+  "componentsFileKey": "bVNLdbxEcwIfUdWWHHNzUs",
   "componentStorybookPrefix": "Carbon/",
   "libraries": [
     {
@@ -35,7 +35,13 @@
     "omitUntracked": true
   },
   "lanes": {
-    "accessibility": "pass"
+    "contracts": "pass",
+    "docs": "pass",
+    "storybookLinks": "pass",
+    "interactions": "pass",
+    "consumer": "pass",
+    "accessibility": "pass",
+    "figma": "pass"
   },
   "summary": {
     "total": 45,
@@ -1366,8 +1372,8 @@
   "purpose": "Private Carbon playground: monitor contracted surfaces and burn fixable kit+code findings on the owned duplicate.",
   "inspection": {
     "date": "2026-12-02",
-    "overall": 84,
-    "status": "yellow",
+    "overall": 88,
+    "status": "green",
     "stations": [
       {
         "id": "01-coverage",
@@ -1384,8 +1390,8 @@
       {
         "id": "03-accessibility",
         "label": "Accessibility",
-        "score": 7,
-        "status": "yellow"
+        "score": 8,
+        "status": "green"
       },
       {
         "id": "04-shared-language",
@@ -1402,20 +1408,20 @@
       {
         "id": "06-orchestration",
         "label": "Orchestration",
-        "score": 7,
+        "score": 8,
         "status": "green"
       },
       {
         "id": "07-governance",
         "label": "Governance / VCS",
-        "score": 7,
+        "score": 8,
         "status": "green"
       },
       {
         "id": "08-feedback",
         "label": "Feedback / adoption",
-        "score": 6,
-        "status": "yellow"
+        "score": 8,
+        "status": "green"
       },
       {
         "id": "09-machine-docs",
@@ -1441,8 +1447,8 @@
   },
   "gapPolicy": {
     "uncovered": "exception",
-    "notes": "Private kit ownership: Foundations/kit hygiene in-scope for Check!; untracked masters omitted until contracted. Go! burn applied descriptions, value sync, boolean/Title Case renames; Carbon axes preserved.",
-    "updatedAt": "2026-12-02T03:25:00.000Z",
+    "notes": "Private kit ownership: Foundations/kit hygiene in-scope for Check!; untracked masters omitted until contracted. A11y triaged (pass-with-exceptions); playground feedback loop is Monitor Check! + inspection. Carbon axes preserved.",
+    "updatedAt": "2026-12-02T03:35:00.000Z",
     "omitUntracked": true
   }
 }
