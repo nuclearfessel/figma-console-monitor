@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
   Build the Android debug APK into release/android/
 #>
@@ -27,6 +27,9 @@ if (-not $apk) {
 }
 
 New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
+# Keep only the current local APK — drop prior release copies.
+Get-ChildItem $OutDir -Filter "*.apk" -File -ErrorAction SilentlyContinue |
+  Remove-Item -Force -ErrorAction SilentlyContinue
 $dest = Join-Path $OutDir "FigmaConsoleMonitor-debug.apk"
 Copy-Item $apk.FullName $dest -Force
 Write-Host "Android APK: $dest"

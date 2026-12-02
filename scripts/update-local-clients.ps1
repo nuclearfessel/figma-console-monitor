@@ -87,6 +87,9 @@ if (-not $SkipDownload) {
     # Prefer versioned APK (shared release version); keep debug name as install copy.
     $apkSrc = if ($apkNamed) { $apkNamed } else { $apkDebug }
     if ($apkSrc) {
+      # Local android folder keeps only the current release — wipe older APKs first.
+      Get-ChildItem $androidDir -Filter "*.apk" -File -ErrorAction SilentlyContinue |
+        Remove-Item -Force -ErrorAction SilentlyContinue
       $destApk = Join-Path $androidDir "FigmaConsoleMonitor-debug.apk"
       Copy-Item $apkSrc.FullName $destApk -Force
       if ($apkNamed) {

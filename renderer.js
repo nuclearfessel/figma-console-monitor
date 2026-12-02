@@ -24,6 +24,8 @@
   let lastSnapshot = null;
   let changesClearedAt = 0;
   let consoleClearedAt = 0;
+  /** Open/closed only changes on user toggle — never from selection/page re-renders. */
+  const accordionOpenById = new Map();
 
   function toMillis(ts) {
     if (!ts) return 0;
@@ -238,8 +240,10 @@
   }
 
   /** System Status collapsible — SDS-style accordion (inset stroke + rotating chevron). */
-  function statusAccordion(titleHtml, bodyHtml, { open = false } = {}) {
-    if (!bodyHtml) return '';
+  function statusAccordion(id, titleHtml, bodyHtml) {
+    if (!bodyHtml || !id) return '';
+    // Restore prior user choice only — never auto-open/collapse on re-render.
+    const open = accordionOpenById.get(id) === true;
     const chevron =
       `<span class="status-accordion-chevron" aria-hidden="true">` +
         `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">` +
@@ -247,7 +251,7 @@
         `</svg>` +
       `</span>`;
     return (
-      `<details class="status-accordion"${open ? ' open' : ''}>` +
+      `<details class="status-accordion" data-accordion-id="${escapeAttr(id)}"${open ? ' open' : ''}>` +
         `<summary class="status-accordion-trigger">` +
           `<span class="status-accordion-label">${titleHtml}</span>` +
           chevron +
@@ -255,6 +259,21 @@
         `<div class="status-accordion-panel">${bodyHtml}</div>` +
       `</details>`
     );
+  }
+
+  function bindStatusAccordions(root = systemStatusEl) {
+    if (!root) return;
+    root.querySelectorAll('details.status-accordion[data-accordion-id]').forEach((el) => {
+      if (el.dataset.accordionBound === '1') return;
+      el.dataset.accordionBound = '1';
+      el.addEventListener('toggle', (ev) => {
+        // Open and close both stick — only user gestures, never re-render side effects.
+        if (!ev.isTrusted) return;
+        const id = el.getAttribute('data-accordion-id');
+        if (!id) return;
+        accordionOpenById.set(id, el.open);
+      });
+    });
   }
 
   function partitionHealthFindings(health) {
@@ -343,6 +362,7 @@
         `<div class="meta">Episodic deep pass — not live System Health${meta.length ? ` · ${escapeHtml(meta.join(' · '))}` : ''}</div>` +
         (stationRows
           ? statusAccordion(
+              'inspection-stations',
               `${stations.length} station gap${stations.length === 1 ? '' : 's'}`,
               `<ul class="inspection-stations-list">${stationRows}</ul>`
             )
@@ -439,11 +459,13 @@
         (priorityHtml ? `<ul class="health-findings">${priorityHtml}</ul>` : '') +
         (otherHtml
           ? statusAccordion(
+              'health-other',
               escapeHtml(otherSummary),
               `<ul class="health-findings">${otherHtml}</ul>`
             )
           : '') +
         statusAccordion(
+          'about-score',
           'About this score',
           `<p class="health-hint">Continuous Bridge score for the publisher / Foundations (tokens) library — not Last inspection, and not the focused file. Observe only; burn fail/warning with Check! / Console MCP in the DS.</p>` +
             (notesHtml
@@ -498,6 +520,7 @@
       `</div>` +
       (detailBits.length
         ? statusAccordion(
+            `details:${d.ruleId || ''}:${d.fileKey || ''}:${d.nodeId || d.name || ''}`,
             'Details',
             `<div class="finding-detail">${escapeHtml(detailBits.join(' · '))}</div>`
           )
@@ -524,6 +547,7 @@
         renderSystemStatus(next);
       });
       bindHealthActions();
+      bindStatusAccordions();
       return;
     }
     const s = status.summary || {};
@@ -546,6 +570,7 @@
       (laneAttention ? `<div class="chips">${laneAttention}</div>` : '') +
       (laneOk
         ? statusAccordion(
+            'lanes-passing',
             `${laneEntries.filter((l) => l.ok).length} lanes passing`,
             `<div class="chips">${laneOk}</div>`
           )
@@ -674,10 +699,15 @@
         `</div>` +
         lanes +
         (areas
-          ? statusAccordion(`Areas · ${areaCards.length}`, `<ul class="area-grid">${areas}</ul>`)
+          ? statusAccordion(
+              'areas',
+              `Areas · ${areaCards.length}`,
+              `<ul class="area-grid">${areas}</ul>`
+            )
           : '') +
         (drifts
           ? statusAccordion(
+              'check-drifts',
               `Check! lane drift (${Math.min(8, (s.drifts || status.drifts || []).length)})`,
               `<ul class="drift-list">${drifts}</ul>`
             )
@@ -690,7 +720,7 @@
           `<div class="title">${escapeHtml(impl.title || 'System Status')}</div>` +
           (impl.where ? `<div class="where">${escapeHtml(impl.where)}</div>` : '') +
           (impactDetail
-            ? statusAccordion('Context', impactDetail)
+            ? statusAccordion('context', 'Context', impactDetail)
             : '') +
         `</div>` +
         healthHtml(status) +
@@ -707,6 +737,7 @@
       }
     });
     bindHealthActions();
+    bindStatusAccordions();
     function wireSelectAll(masterEl, itemSelector) {
       if (!masterEl) return;
       const syncMaster = () => {
