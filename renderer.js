@@ -61,6 +61,18 @@
     }
   }
 
+  function isBridgeLive(snapshot) {
+    return !!(snapshot && snapshot.bridgeConnected);
+  }
+
+  function bridgeOfflineHeroHtml() {
+    return (
+      '<div class="empty empty-hero">Nothing connected via Desktop Bridge.' +
+      '<span class="meta">Open a Figma file, run Desktop Bridge, then press refresh. There is nothing to monitor until Bridge is sharing.</span>' +
+      '</div>'
+    );
+  }
+
   function setConnectionUI(snapshot, ep) {
     if (!ep) {
       bridgeDot.className = 'dot red';
@@ -95,25 +107,25 @@
   }
 
   function renderActiveFile(snapshot) {
+    if (!isBridgeLive(snapshot)) {
+      activeFileEl.innerHTML = bridgeOfflineHeroHtml();
+      return;
+    }
     const f = snapshot && snapshot.activeFile;
     if (!f) {
-      activeFileEl.innerHTML = '<div class="empty">No Figma file is sharing yet.<br/><span class="meta">Open a file in Figma and run Desktop Bridge, then press refresh.</span></div>';
+      activeFileEl.innerHTML = bridgeOfflineHeroHtml();
       return;
     }
     const extras = (snapshot.connectedFiles || [])
       .filter((x) => !x.isActive)
       .map((x) => escapeHtml(x.fileName))
       .join(', ');
-    const waiting = snapshot.bridgeConnected
-      ? ''
-      : '<div class="meta">Change: Figma stopped sharing. Where: this PC. Do this: in Figma, run Plugins → Development → Figma Desktop Bridge.</div>';
     const pinned = snapshot.targetLocked
       ? '<div class="meta">An agent pinned this file for its tools. Click the Figma window you want — the Monitor follows you and clears the pin.</div>'
       : '';
     activeFileEl.innerHTML =
       '<div class="file-name">' + escapeHtml(f.fileName) + '</div>' +
       '<div class="meta">Page: ' + escapeHtml(f.currentPage || '—') + '</div>' +
-      waiting +
       pinned +
       (extras ? '<div class="meta">Also open with Bridge: ' + extras + '</div>' : '');
   }
@@ -638,6 +650,12 @@
     return `<li class="drift-row manual-drift"><div>${body}</div></li>`;
   }
 
+  function renderSystemStatusOffline() {
+    if (!systemStatusEl) return;
+    sectionCopyPayloads.clear();
+    systemStatusEl.innerHTML = bridgeOfflineHeroHtml();
+  }
+
   function renderSystemStatus(status) {
     if (!systemStatusEl) return;
     sectionCopyPayloads.clear();
@@ -956,6 +974,10 @@
   }
 
   async function refreshSystemStatus(snapshot) {
+    if (!isBridgeLive(snapshot)) {
+      renderSystemStatusOffline();
+      return;
+    }
     try {
       const status = await window.monitorApi.getSystemStatus(snapshot || null);
       renderSystemStatus(status);
@@ -971,6 +993,7 @@
     renderSelection(snapshot);
     renderChanges(snapshot);
     renderConsole(snapshot);
+    syncDesignSystemBridgeGate(snapshot);
     refreshSystemStatus(snapshot);
   }
 
@@ -1151,6 +1174,7 @@
         if (!res.ok) throw new Error('bad status');
         applySnapshot(await res.json());
       } catch {
+        applySnapshot(null);
         setConnectionUI(null, endpoint);
       }
     };
@@ -1346,12 +1370,35 @@
   }
 
   function syncDsProfileMetaLine() {
-    if (!dsMetaEl || !lastDesignSystemInfo) return;
+    if (!dsMetaEl) return;
+    if (!isBridgeLive(lastSnapshot)) {
+      dsMetaEl.textContent = 'Nothing connected';
+      dsMetaEl.title = 'Run Desktop Bridge in Figma before choosing a system.';
+      return;
+    }
+    if (!lastDesignSystemInfo) return;
     const wide = dsMetaLayoutMq.matches;
     dsMetaEl.textContent = formatDsProfileMeta(lastDesignSystemInfo, wide);
     dsMetaEl.title = lastDesignSystemInfo.mode !== 'locked'
       ? 'Auto follows the open library. Pick a system to lock.'
       : 'Locked until you turn Auto back on.';
+  }
+
+  function syncDesignSystemBridgeGate(snapshot) {
+    const live = isBridgeLive(snapshot);
+    const profiles = lastDesignSystemInfo?.profiles || [];
+    if (dsAutoEl) dsAutoEl.disabled = !live;
+    if (dsSelectEl) {
+      dsSelectEl.disabled = !live || profiles.length === 0;
+      const wrap = ensureStatusBarCombo(dsSelectEl);
+      const trigger = wrap?.querySelector('.sb-combo-trigger');
+      if (trigger) {
+        trigger.disabled = dsSelectEl.disabled;
+        if (!live) closeAllStatusBarCombos();
+      }
+      pinStatusBarSelectWidth(dsSelectEl);
+    }
+    syncDsProfileMetaLine();
   }
 
   dsMetaLayoutMq.addEventListener('change', syncDsProfileMetaLine);
@@ -1368,10 +1415,7 @@
       .join('');
     const auto = info.mode !== 'locked';
     if (dsAutoEl) dsAutoEl.checked = auto;
-    // Always selectable — picking a system locks Auto so the switcher is usable.
-    dsSelectEl.disabled = profiles.length === 0;
-    syncDsProfileMetaLine();
-    pinStatusBarSelectWidth(dsSelectEl);
+    syncDesignSystemBridgeGate(lastSnapshot);
   }
 
   async function refreshDesignSystemSettings() {

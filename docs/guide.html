@@ -225,9 +225,16 @@ powershell -ExecutionPolicy Bypass -File scripts/update-local-clients.ps1</code>
             </li>
             <li>Confirm the board shows the open file name and page. If not, press the refresh (↻) control in the title bar.</li>
           </ol>
+          <p>
+            When Desktop Bridge is not sharing, <strong>System Status</strong> and
+            <strong>File you're in</strong> show a large
+            <strong>Nothing connected via Desktop Bridge</strong> state — there is nothing to
+            monitor. The footer <strong>System</strong> control is disabled and its meta line
+            reads <strong>Nothing connected</strong> until Bridge is up.
+          </p>
           <div class="callout warning">
             <strong>Stuck on Waiting / Searching?</strong>
-            Re-run Desktop Bridge on the file, press refresh in the Monitor, then fully quit and reopen Figma Desktop if the helper never appears. The empty file panel also says: open a file and run Desktop Bridge, then refresh.
+            Re-run Desktop Bridge on the file, press refresh in the Monitor, then fully quit and reopen Figma Desktop if the helper never appears. Until Bridge shares, Status and File stay on the Nothing connected state.
           </div>
 
           <h3 id="setup-agent">3. Connect the agent (Figma Console MCP)</h3>
@@ -624,11 +631,11 @@ npm run apply-inspection-mcp-tool</code></pre>
             Once Bridge is connected, the desktop board is your live view of the open file:
           </p>
           <ul>
-            <li><strong>System Status</strong> — Agree / Drift / Not checked from the pack + live drifts.</li>
+            <li><strong>System Status</strong> — Agree / Drift / Not checked from the pack + live drifts. Offline (no Bridge): large <em>Nothing connected via Desktop Bridge</em> — no Status/Health to show.</li>
             <li><strong>System Health</strong> — Naming, Tokens, Components, A11y, Consistency, Coverage from Bridge inventories. Missing data is unavailable, never fake zeros.</li>
             <li><strong>Last inspection</strong> — optional episodic deep pass; not blended into live Health. Use <em>Copy preflight</em> to hand the agent a snapshot.</li>
-            <li><strong>Context</strong> — file, page, selection, edits, and messages from Figma.</li>
-            <li><strong>System</strong> — status-pack switcher (Auto / lock) in the footer.</li>
+            <li><strong>Context</strong> — file, page, selection, edits, and messages from Figma. <strong>File you're in</strong> uses the same Nothing connected hero when Bridge is down.</li>
+            <li><strong>System</strong> — status-pack switcher (Auto / lock) in the footer. Disabled with meta <em>Nothing connected</em> until Desktop Bridge is sharing.</li>
           </ul>
           <figure class="shot shot-guide">
             <img
