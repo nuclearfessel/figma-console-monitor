@@ -553,32 +553,7 @@ html[data-theme="dark"] .hero-visual.app-board {
   border-radius: var(--radius);
 }
 
-.guide-toc > h2 {
-  margin: 0 0 0.85rem;
-  font-size: 0.72rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--muted);
-  font-family: var(--mono);
-}
-
-.guide-toc-group + .guide-toc-group {
-  margin-top: 0.95rem;
-  padding-top: 0.85rem;
-  border-top: 1px solid var(--line);
-}
-
-.guide-toc-group h3 {
-  margin: 0 0 0.45rem;
-  font-size: 0.68rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--muted);
-  font-family: var(--mono);
-  font-weight: 600;
-}
-
-.guide-toc-group ul {
+.guide-toc > ul {
   margin: 0;
   padding: 0;
   list-style: none;
