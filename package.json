@@ -1,6 +1,6 @@
 {
   "name": "figma-console-monitor",
-  "version": "0.4.5",
+  "version": "0.4.6",
   "description": "Realtime Figma Console Monitor (desktop + mobile companions)",
   "main": "main.js",
   "scripts": {
