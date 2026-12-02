@@ -670,10 +670,20 @@
       filter: none;
       opacity: 1;
     }
-    .btn:hover,
-    .btn:focus-visible {
-      background: var(--btn-action-hover-bg);
-      border-color: var(--btn-action-hover-border);
+    /* Warm hover is only for tone-action. Plain .btn (incl. Active system <select>)
+       keep chrome fill — do not inherit the action-button hover. */
+    .btn:hover:not(.primary):not(.tone-action),
+    .btn:focus-visible:not(.primary):not(.tone-action) {
+      background: var(--btn-bg);
+      border-color: var(--btn-border);
+    }
+    select.btn:hover,
+    select.btn:focus-visible,
+    select.btn:active {
+      background: var(--btn-bg);
+      border-color: var(--btn-border);
+      color: var(--text);
+      font-weight: 500;
     }
     .btn.primary {
       background: var(--primary);
