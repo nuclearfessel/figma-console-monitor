@@ -1,9 +1,3 @@
----
-title: Remediation map
-parent: Reference
-nav_order: 4
----
-
 # Remediation map (C → A → B)
 
 DS-agnostic policy for any status pack hooked into the Monitor. Machine source: `lib/inspection/remediation.js`.

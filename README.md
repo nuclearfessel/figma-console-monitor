@@ -10,7 +10,7 @@ It sits next to your design file and shows whether the system is healthy — **w
 
 **Simple DS** is only a local **test fixture** (sample status pack / sync script) used to develop and QA the monitor — not the product model.
 
-This is **private team tooling** — not an App Store product. Desktop builds are **portable single-launch apps** (download and run — no installer). Phone apps are sideloaded / TestFlight.
+This is **team tooling** — not an App Store product. Desktop builds are **portable single-launch apps** (download and run — no installer). Phone apps are sideloaded / TestFlight.
 
 ---
 
@@ -76,10 +76,11 @@ Pushing app changes to `main` builds **all platforms on GitHub Actions** and pub
 
 ## Docs site
 
-Full walkthrough (install → setup → your design system → day-to-day use → agents → updates):
+Brand site (landing + guide), same pattern as Shopped / TimeIt:
 
-- **GitHub Pages** (after [enabling Actions Pages](docs/enabling-github-pages.md)): `https://nuclearfessel.github.io/figma-console-monitor/`
-- **In-repo:** [`docs/index.md`](docs/index.md)
+- **GitHub Pages:** https://nuclearfessel.github.io/figma-console-monitor/
+- **In-repo:** [`docs/index.html`](docs/index.html) · [`docs/guide.html`](docs/guide.html)
+- Pages setup notes: [`docs/enabling-github-pages.md`](docs/enabling-github-pages.md)
 
 ## Getting set up (short version)
 
@@ -96,7 +97,7 @@ Full walkthrough (install → setup → your design system → day-to-day use �
 **After tooling updates**
 Run `npm run update-mcp` on the PC — refreshes local Figma Console MCP to **2.5.1**, re-applies `/monitor` + `figma_ds_inspection_snapshot` (override with `-Version latest` if needed). See `shared/monitor-api-version.json`. Platform apps build on GitHub; after a Release, `npm run update-local` pulls Windows + Android onto this machine.
 
-**Monitor agent command line** — multi-vendor durable thread (Cursor / Claude / Codex / …) shared with IDE chat via the local bridge. Walkthrough: [`docs/agents.md`](docs/agents.md); reference: [`docs/monitor-agent-commands.md`](docs/monitor-agent-commands.md). Apply MCP tools with `npm run apply-monitor-command-tools`.
+**Monitor agent command line** — multi-vendor durable thread (Cursor / Claude / Codex / …) shared with IDE chat via the local bridge. Guide: [`docs/guide.html`](docs/guide.html)#agents; reference: [`docs/monitor-agent-commands.md`](docs/monitor-agent-commands.md). Apply MCP tools with `npm run apply-monitor-command-tools`.
 
 **Status pack + Check! + System Health**
 The monitor runs a **generalized Check!** against whichever design system it’s hooked into via a profile (`shared/active-check-profile.json`, or `CHECK_PROFILE` / `DS_ROOT`):
@@ -132,4 +133,4 @@ The UI uses a Storybook-style light/dark chrome so the monitor feels like part o
 
 ## Privacy
 
-This repo is private. Builds are for people on the team. Phone pairing uses a local access code on your Wi‑Fi; it is not a cloud service.
+Phone pairing uses a local access code on your Wi‑Fi; it is not a cloud service. Builds ship via GitHub Releases / TestFlight.

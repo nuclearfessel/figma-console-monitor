@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Using Figma Console Monitor — Guide</title>
+    <meta
+      name="description"
+      content="Install, set up, hook your design system, use Status and Health, and wire agents to the Monitor."
+    />
+    <meta property="og:title" content="Using Figma Console Monitor" />
+    <link rel="icon" href="assets/app-mark.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="site.css" />
+    <script src="theme.js"></script>
+  </head>
+  <body class="guide-page" id="top">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <div class="site-shell">
+      <header class="site-header">
+        <a class="site-brand" href="./">
+          <img src="assets/app-mark.svg" alt="" width="36" height="36" />
+          Figma Console Monitor
+        </a>
+        <nav class="site-nav" aria-label="Primary">
+          <a href="./#download">Download</a>
+          <a href="guide.html" aria-current="page">Guide</a>
+          <a href="https://github.com/nuclearfessel/figma-console-monitor">GitHub</a>
+          <button type="button" class="theme-toggle" data-theme-toggle>
+            <span data-theme-label>Light</span>
+          </button>
+        </nav>
+      </header>
+
+      <div class="guide-layout">
+        <nav class="guide-toc" aria-label="Guide sections">
+          <h2>On this page</h2>
+          <ol>
+            <li><a href="#install">Install</a></li>
+            <li><a href="#setup">First-run setup</a></li>
+            <li><a href="#design-systems">Your design system</a></li>
+            <li><a href="#using">Day-to-day use</a></li>
+            <li><a href="#agents">Agents</a></li>
+            <li><a href="#updates">Updates</a></li>
+            <li><a href="#reference">Reference</a></li>
+          </ol>
+        </nav>
+
+        <main id="main" class="guide-main">
+          <h1>Using the Monitor</h1>
+          <p class="lede">
+            Install the portable apps, connect Desktop Bridge, point a status pack
+            at your system, and optionally share a durable agent thread with your IDE.
+          </p>
+
+          <h2 id="install">Install</h2>
+          <p>
+            Prefer a
+            <a href="https://github.com/nuclearfessel/figma-console-monitor/releases"
+              >GitHub Release</a
+            >:
+          </p>
+          <table>
+            <thead>
+              <tr>
+                <th>Platform</th>
+                <th>Artifact</th>
+                <th>How you run it</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Windows</td>
+                <td>Portable <code>.exe</code></td>
+                <td>Download → run (no Setup wizard)</td>
+              </tr>
+              <tr>
+                <td>Linux</td>
+                <td>AppImage</td>
+                <td>Download → executable → run</td>
+              </tr>
+              <tr>
+                <td>Android</td>
+                <td>APK</td>
+                <td><code>adb install -r</code> or sideload</td>
+              </tr>
+              <tr>
+                <td>macOS</td>
+                <td>TestFlight / zip</td>
+                <td>When signing / zip is on the Release</td>
+              </tr>
+              <tr>
+                <td>iOS</td>
+                <td>TestFlight</td>
+                <td>App Store Connect pipeline</td>
+              </tr>
+            </tbody>
+          </table>
+          <p>
+            Contributors can run from source with <code>npm install</code> then
+            <code>npm start</code>.
+          </p>
+
+          <h2 id="setup">First-run setup</h2>
+          <ol>
+            <li>Open <strong>Figma Desktop</strong> and start <strong>Desktop Bridge</strong> on the file you care about.</li>
+            <li>Launch the Monitor (portable app or <code>npm start</code>).</li>
+            <li>Confirm connection pills look healthy (helper / Bridge / file).</li>
+            <li>
+              Optional phone: Settings → phone sharing → scan QR on the same Wi‑Fi.
+            </li>
+            <li>
+              For IDE agents on the PC:
+              <pre><code>npm run update-mcp
+npm run apply-monitor-command-tools</code></pre>
+              Then fully quit and reopen Cursor so MCP reloads.
+            </li>
+          </ol>
+          <p>
+            With the desktop Monitor running, the agent bridge listens on
+            <code>127.0.0.1:9333</code>.
+          </p>
+
+          <h2 id="design-systems">Your design system</h2>
+          <p>
+            The Monitor is <strong>design-system agnostic</strong>. It compares open
+            Figma libraries (and Bridge inventories) to whatever <strong>status pack</strong>
+            is loaded — contracts, tokens, Storybook/docs paths, library edges.
+            It does not assume React, Vue, Lit, SwiftUI, or any one stack.
+          </p>
+          <div class="callout warning">
+            <strong>Simple DS is a fixture</strong>
+            Packs under <code>shared/packs/simple-ds/</code> exist for QA. Hook the
+            Monitor to <em>your</em> pack and Check! profile.
+          </div>
+          <h3>Hook up your system</h3>
+          <ol>
+            <li>Add or sync a pack under <code>shared/packs/&lt;your-id&gt;/</code>.</li>
+            <li>Add <code>shared/profiles/&lt;your-id&gt;.check.json</code> with health knobs for your libraries.</li>
+            <li>Select it in Settings, or set active profile / <code>CHECK_PROFILE</code> / <code>DS_ROOT</code>.</li>
+            <li>
+              Or use <strong>Auto from Figma</strong> (switches by <code>fileKey</code>).
+              Lock a system to stop auto-switching.
+            </li>
+          </ol>
+          <p>
+            Components or variants named with a leading <code>_</code> or <code>.</code>
+            are unpublished in Figma — the Monitor skips them for live drifts.
+          </p>
+
+          <h2 id="using">Day-to-day use</h2>
+          <ul>
+            <li><strong>System Status</strong> — Agree / Drift / Not checked from the pack + live drifts.</li>
+            <li><strong>System Health</strong> — Naming, Tokens, Components, A11y, Consistency, Coverage from Bridge inventories. Missing data is unavailable, never fake zeros.</li>
+            <li><strong>Last inspection</strong> — optional episodic deep pass; not blended into live Health.</li>
+            <li><strong>Context</strong> — file, page, selection, edits, messages from Figma.</li>
+            <li><strong>Command</strong> — runtime picker, Send / Clear, Running / Done / Error, Last result.</li>
+          </ul>
+
+          <h2 id="agents">Agents</h2>
+          <p>
+            The Monitor command line and IDE chat can drive the
+            <strong>same durable conversation</strong> for the selected runtime.
+            MCP mirrors and acks; the bridge does the work.
+          </p>
+          <table>
+            <thead>
+              <tr>
+                <th>Id</th>
+                <th>Engine</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>cursor</code></td><td>Cursor Agent SDK (<code>CURSOR_API_KEY</code>)</td></tr>
+              <tr><td><code>claude</code></td><td>Claude Code SDK / CLI</td></tr>
+              <tr><td><code>codex</code></td><td><code>codex exec</code> / resume</td></tr>
+              <tr><td><code>aider</code></td><td>Aider CLI</td></tr>
+              <tr><td><code>continue</code></td><td>Continue CLI</td></tr>
+              <tr><td><code>amazon-q</code></td><td>Amazon Q CLI</td></tr>
+              <tr><td><code>gemini</code></td><td>Gemini CLI</td></tr>
+              <tr><td><code>opencode</code></td><td>OpenCode CLI</td></tr>
+              <tr><td><code>acp</code></td><td>Settings <code>acpCommand</code></td></tr>
+            </tbody>
+          </table>
+          <p>Unavailable runtimes show disabled with a reason.</p>
+          <h3>From the IDE</h3>
+          <ol>
+            <li><code>figma_monitor_command_mirror</code></li>
+            <li><code>figma_monitor_agent_send</code></li>
+            <li>Reply with <code>resultPreview</code></li>
+            <li><code>figma_monitor_command_ack</code></li>
+          </ol>
+          <p>
+            Deep detail:
+            <a href="monitor-agent-commands.md">monitor-agent-commands.md</a>.
+          </p>
+
+          <h2 id="updates">Updates &amp; releases</h2>
+          <p>
+            All platforms build on GitHub Actions. App pushes to <code>main</code>
+            create a new Release. Docs-only pushes use the Docs site workflow and
+            do not cut a Release.
+          </p>
+          <p>Refresh local Windows + Android from the latest Release:</p>
+          <pre><code>powershell -ExecutionPolicy Bypass -File scripts/update-local-clients.ps1</code></pre>
+          <p>
+            Or <code>npm run update-local</code>. Enable Pages once under
+            Settings → Pages → GitHub Actions if the site is not deploying
+            (see <a href="enabling-github-pages.md">enabling-github-pages.md</a>).
+          </p>
+
+          <h2 id="reference">Reference</h2>
+          <ul>
+            <li><a href="monitor-agent-commands.md">Monitor agent commands</a></li>
+            <li><a href="inspection-station-matrix.md">Inspection station matrix</a></li>
+            <li><a href="console-mcp-inspection.md">Console MCP inspection</a></li>
+            <li><a href="remediation-map.md">Remediation map</a></li>
+            <li><a href="https://github.com/nuclearfessel/figma-console-monitor/blob/main/release/README.md">Release artifacts</a></li>
+          </ul>
+        </main>
+      </div>
+
+      <footer class="site-footer">
+        <a href="./">← Home</a>
+        <a href="https://github.com/nuclearfessel/figma-console-monitor">GitHub</a>
+      </footer>
+    </div>
+  </body>
+</html>

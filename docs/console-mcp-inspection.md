@@ -1,9 +1,3 @@
----
-title: Console MCP inspection
-parent: Reference
-nav_order: 3
----
-
 # Console MCP ↔ Monitor inspection bridge
 
 Agents should treat **Figma Console MCP** as the live Figma evidence chain and **Monitor** as the continuous detector. Brad Frost skills (`ds-inspection`, `ds-ai-rails`, …) stay episodic.

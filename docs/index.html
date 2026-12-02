@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Figma Console Monitor</title>
+    <meta
+      name="description"
+      content="Realtime companion for any design system in Figma — desk, phone, and agents. Portable desktop apps and sideload / TestFlight phones."
+    />
+    <meta property="og:title" content="Figma Console Monitor" />
+    <meta
+      property="og:description"
+      content="Status, Health, live drifts, and a durable agent command line — for whatever status pack you load."
+    />
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:url"
+      content="https://nuclearfessel.github.io/figma-console-monitor/"
+    />
+    <meta
+      property="og:image"
+      content="https://nuclearfessel.github.io/figma-console-monitor/assets/app-mark.svg"
+    />
+    <link rel="icon" href="assets/app-mark.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="site.css" />
+    <script src="theme.js"></script>
+  </head>
+  <body id="top">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <div class="site-shell">
+      <header class="site-header">
+        <a class="site-brand" href="./">
+          <img src="assets/app-mark.svg" alt="" width="36" height="36" />
+          Figma Console Monitor
+        </a>
+        <nav class="site-nav" aria-label="Primary">
+          <a href="#download">Download</a>
+          <a href="guide.html">Guide</a>
+          <a href="https://github.com/nuclearfessel/figma-console-monitor">GitHub</a>
+          <button type="button" class="theme-toggle" data-theme-toggle>
+            <span data-theme-label>Light</span>
+          </button>
+        </nav>
+      </header>
+
+      <main id="main">
+        <section class="hero" aria-label="Figma Console Monitor">
+          <div class="hero-copy">
+            <div class="hero-brand">
+              <img src="assets/app-mark.svg" alt="" width="48" height="48" />
+              Figma Console Monitor
+            </div>
+            <h1>See the system while you design.</h1>
+            <p class="lede">
+              A realtime companion for any design system in Figma — Status,
+              Health, live drifts, and a durable agent command line on your desk
+              and phone.
+            </p>
+            <div class="cta-row">
+              <a class="button button-primary" href="#download">Download</a>
+              <a class="button button-secondary" href="guide.html">Read the guide</a>
+              <a
+                class="button button-secondary"
+                href="https://github.com/nuclearfessel/figma-console-monitor"
+                >View source</a
+              >
+            </div>
+          </div>
+
+          <aside class="hero-visual" aria-label="Monitor status board preview">
+            <div class="board-chrome">
+              <span>System Status</span>
+              <div class="pills" aria-hidden="true">
+                <span class="pill"><span class="dot"></span> Bridge</span>
+                <span class="pill"><span class="dot"></span> Helper</span>
+                <span class="pill"><span class="dot"></span> Pack</span>
+              </div>
+            </div>
+            <div class="board-body">
+              <h2>Live Health</h2>
+              <p>Six gauges from Desktop Bridge inventories — observe, don’t invent zeros.</p>
+              <div class="gauge-row">
+                <div class="gauge"><strong>OK</strong><span>Naming</span></div>
+                <div class="gauge"><strong>OK</strong><span>Tokens</span></div>
+                <div class="gauge"><strong>—</strong><span>Coverage</span></div>
+              </div>
+            </div>
+          </aside>
+        </section>
+
+        <section class="section" aria-labelledby="fit-heading">
+          <h2 id="fit-heading">How the pieces fit</h2>
+          <p class="intro">
+            Figma Desktop Bridge feeds a local helper. The desktop Monitor shows
+            the same picture as the phone on your Wi‑Fi. Agents share one durable
+            thread through the Monitor bridge.
+          </p>
+          <div class="card-grid">
+            <article class="card">
+              <h3>Any design system</h3>
+              <p>
+                Load a status pack / Check! profile for your libraries. Simple DS
+                in this repo is only a test fixture — not the product model.
+              </p>
+            </article>
+            <article class="card">
+              <h3>Desk + phone</h3>
+              <p>
+                Portable Windows and Linux apps, Android sideload, Mac/iOS via
+                TestFlight when signing is ready. Pair with a QR on the same network.
+              </p>
+            </article>
+            <article class="card">
+              <h3>Agents</h3>
+              <p>
+                Cursor, Claude Code, Codex, and other strong-fit runtimes. Monitor
+                command line and IDE chat drive the same session.
+              </p>
+            </article>
+          </div>
+        </section>
+
+        <section class="section" id="download" aria-labelledby="download-heading">
+          <h2 id="download-heading">Download</h2>
+          <p class="intro">
+            Builds ship on the GitHub
+            <a href="https://github.com/nuclearfessel/figma-console-monitor/releases"
+              >Releases</a
+            >
+            tab. Windows and Linux are <strong>portable single-launch</strong>
+            apps — download and run, no installer.
+          </p>
+          <ul class="platform-list">
+            <li>
+              <strong>Windows</strong>
+              <span>Portable <code>.exe</code></span>
+            </li>
+            <li>
+              <strong>Linux</strong>
+              <span>Portable AppImage</span>
+            </li>
+            <li>
+              <strong>Android</strong>
+              <span>Sideload APK</span>
+            </li>
+            <li>
+              <strong>macOS</strong>
+              <span>TestFlight / portable zip when produced</span>
+            </li>
+            <li>
+              <strong>iOS</strong>
+              <span>TestFlight via App Store Connect</span>
+            </li>
+          </ul>
+          <p class="note">
+            Full install, setup, design-system hookup, and agent wiring:
+            <a href="guide.html">Using the Monitor</a>.
+          </p>
+          <div class="cta-row" style="margin-top: 1.25rem">
+            <a
+              class="button button-action"
+              href="https://github.com/nuclearfessel/figma-console-monitor/releases"
+              >Open Releases</a
+            >
+            <a class="button button-secondary" href="guide.html">Guide</a>
+          </div>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <span>Figma Console Monitor</span>
+        <span>
+          <a href="guide.html">Guide</a>
+          ·
+          <a href="https://github.com/nuclearfessel/figma-console-monitor">GitHub</a>
+        </span>
+      </footer>
+    </div>
+  </body>
+</html>

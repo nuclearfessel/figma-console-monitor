@@ -1,9 +1,3 @@
----
-title: Monitor agent commands
-parent: Reference
-nav_order: 1
----
-
 # Monitor multi-vendor agent command line
 
 ## Shape

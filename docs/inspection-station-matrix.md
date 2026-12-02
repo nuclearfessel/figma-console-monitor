@@ -1,9 +1,3 @@
----
-title: Inspection station matrix
-parent: Reference
-nav_order: 2
----
-
 # Brad Frost inspection stations ↔ Monitor / Check!
 
 Map from [bradfrost/skills `ds-inspection`](https://github.com/bradfrost/skills) stations to Figma Console Monitor Health, live-audit drifts, and Check! lanes.
