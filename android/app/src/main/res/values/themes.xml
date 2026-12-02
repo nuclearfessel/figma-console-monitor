@@ -59,6 +59,9 @@
         <item name="android:paddingRight">16dp</item>
         <item name="android:paddingTop">8dp</item>
         <item name="android:paddingBottom">8dp</item>
+        <!-- Match Clear-capable headers (8+24+8) so rows don't jump when Clear hides. -->
+        <item name="android:minHeight">40dp</item>
+        <item name="android:gravity">center_vertical</item>
     </style>
 
     <style name="TextFcmBody">

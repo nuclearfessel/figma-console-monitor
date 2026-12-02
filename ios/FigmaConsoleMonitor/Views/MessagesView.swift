@@ -9,7 +9,11 @@ struct MessagesView: View {
             VStack(spacing: 0) {
                 MonitorSection(
                     title: "Messages from Figma",
-                    trailing: clearTrailing
+                    trailing: AnyView(
+                        SectionClearButton(visible: !client.snapshot.console.isEmpty) {
+                            client.clearMessages()
+                        }
+                    )
                 ) {
                     MessagesContent(client: client)
                 }
@@ -17,15 +21,6 @@ struct MessagesView: View {
             .padding(.bottom, 24)
         }
         .background(Sds.bg(scheme))
-    }
-
-    private var clearTrailing: AnyView? {
-        client.snapshot.console.isEmpty
-            ? nil
-            : AnyView(
-                Button("Clear") { client.clearMessages() }
-                    .buttonStyle(ClearHeaderButtonStyle())
-            )
     }
 }
 

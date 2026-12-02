@@ -9,7 +9,11 @@ struct ActivityView: View {
             VStack(spacing: 0) {
                 MonitorSection(
                     title: "Recent edits",
-                    trailing: clearTrailing
+                    trailing: AnyView(
+                        SectionClearButton(visible: !client.snapshot.changes.isEmpty) {
+                            client.clearActivity()
+                        }
+                    )
                 ) {
                     RecentEditsContent(client: client)
                 }
@@ -17,15 +21,6 @@ struct ActivityView: View {
             .padding(.bottom, 24)
         }
         .background(Sds.bg(scheme))
-    }
-
-    private var clearTrailing: AnyView? {
-        client.snapshot.changes.isEmpty
-            ? nil
-            : AnyView(
-                Button("Clear") { client.clearActivity() }
-                    .buttonStyle(ClearHeaderButtonStyle())
-            )
     }
 }
 

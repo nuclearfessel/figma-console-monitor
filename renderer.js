@@ -138,7 +138,10 @@
 
   function setClearVisible(btn, visible) {
     if (!btn) return;
-    btn.hidden = !visible;
+    // Keep layout space so section headers don't collapse when Clear hides.
+    btn.classList.toggle('is-invisible', !visible);
+    btn.setAttribute('aria-hidden', visible ? 'false' : 'true');
+    btn.tabIndex = visible ? 0 : -1;
   }
 
   function renderChanges(snapshot) {
@@ -234,6 +237,26 @@
     return `<span class="chip ${tone} rem-chip" title="${escapeAttr(rem.summary || '')}">${escapeHtml(rem.actionLabel)}</span>`;
   }
 
+  /** System Status collapsible — SDS-style accordion (inset stroke + rotating chevron). */
+  function statusAccordion(titleHtml, bodyHtml, { open = false } = {}) {
+    if (!bodyHtml) return '';
+    const chevron =
+      `<span class="status-accordion-chevron" aria-hidden="true">` +
+        `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">` +
+          `<path d="M4 6l4 4 4-4"/>` +
+        `</svg>` +
+      `</span>`;
+    return (
+      `<details class="status-accordion"${open ? ' open' : ''}>` +
+        `<summary class="status-accordion-trigger">` +
+          `<span class="status-accordion-label">${titleHtml}</span>` +
+          chevron +
+        `</summary>` +
+        `<div class="status-accordion-panel">${bodyHtml}</div>` +
+      `</details>`
+    );
+  }
+
   function partitionHealthFindings(health) {
     if (health?.display) return health.display;
     const priority = [];
@@ -319,9 +342,10 @@
         `<div class="inspection-line">${escapeHtml(headline.join(' · ') || 'Deep inspection on pack')}</div>` +
         `<div class="meta">Episodic deep pass — not live System Health${meta.length ? ` · ${escapeHtml(meta.join(' · '))}` : ''}</div>` +
         (stationRows
-          ? `<details class="status-details"><summary>${stations.length} station gap${stations.length === 1 ? '' : 's'}</summary>` +
-              `<ul class="inspection-stations-list">${stationRows}</ul>` +
-            `</details>`
+          ? statusAccordion(
+              `${stations.length} station gap${stations.length === 1 ? '' : 's'}`,
+              `<ul class="inspection-stations-list">${stationRows}</ul>`
+            )
           : '') +
       `</div>`
     );
@@ -414,16 +438,18 @@
         (gauges ? `<ul class="health-gauges">${gauges}</ul>` : '') +
         (priorityHtml ? `<ul class="health-findings">${priorityHtml}</ul>` : '') +
         (otherHtml
-          ? `<details class="status-details"><summary>${escapeHtml(otherSummary)}</summary>` +
-              `<ul class="health-findings">${otherHtml}</ul>` +
-            `</details>`
+          ? statusAccordion(
+              escapeHtml(otherSummary),
+              `<ul class="health-findings">${otherHtml}</ul>`
+            )
           : '') +
-        `<details class="status-details"><summary>About this score</summary>` +
+        statusAccordion(
+          'About this score',
           `<p class="health-hint">Continuous Bridge score for the publisher / Foundations (tokens) library — not Last inspection, and not the focused file. Observe only; burn fail/warning with Check! / Console MCP in the DS.</p>` +
-          (notesHtml
-            ? `<div class="health-notes"><div class="health-notes-label">Profile notes</div><ul>${notesHtml}</ul></div>`
-            : '') +
-        `</details>` +
+            (notesHtml
+              ? `<div class="health-notes"><div class="health-notes-label">Profile notes</div><ul>${notesHtml}</ul></div>`
+              : '')
+        ) +
         strip +
         actions +
       `</div>`
@@ -471,9 +497,10 @@
         badge +
       `</div>` +
       (detailBits.length
-        ? `<details class="status-details"><summary>Details</summary>` +
-            `<div class="finding-detail">${escapeHtml(detailBits.join(' · '))}</div>` +
-          `</details>`
+        ? statusAccordion(
+            'Details',
+            `<div class="finding-detail">${escapeHtml(detailBits.join(' · '))}</div>`
+          )
         : '');
     if (checkbox) {
       return `<li class="drift-row">${checkbox}<label for="${escapeAttr(opts.forId || '')}">${body}</label></li>`;
@@ -518,9 +545,10 @@
     const lanes =
       (laneAttention ? `<div class="chips">${laneAttention}</div>` : '') +
       (laneOk
-        ? `<details class="status-details"><summary>${laneEntries.filter((l) => l.ok).length} lanes passing</summary>` +
-            `<div class="chips">${laneOk}</div>` +
-          `</details>`
+        ? statusAccordion(
+            `${laneEntries.filter((l) => l.ok).length} lanes passing`,
+            `<div class="chips">${laneOk}</div>`
+          )
         : '');
     const areaCards = Array.isArray(status.areas) && status.areas.length
       ? status.areas
@@ -646,12 +674,13 @@
         `</div>` +
         lanes +
         (areas
-          ? `<details class="status-details"><summary>Areas · ${areaCards.length}</summary><ul class="area-grid">${areas}</ul></details>`
+          ? statusAccordion(`Areas · ${areaCards.length}`, `<ul class="area-grid">${areas}</ul>`)
           : '') +
         (drifts
-          ? `<details class="status-details"><summary>Check! lane drift (${Math.min(8, (s.drifts || status.drifts || []).length)})</summary>` +
-              `<ul class="drift-list">${drifts}</ul>` +
-            `</details>`
+          ? statusAccordion(
+              `Check! lane drift (${Math.min(8, (s.drifts || status.drifts || []).length)})`,
+              `<ul class="drift-list">${drifts}</ul>`
+            )
           : '') +
         `<div class="row"><button class="btn tone-action" id="btn-resync-status">Refresh live catalog</button></div>` +
       `</div>`;
@@ -661,7 +690,7 @@
           `<div class="title">${escapeHtml(impl.title || 'System Status')}</div>` +
           (impl.where ? `<div class="where">${escapeHtml(impl.where)}</div>` : '') +
           (impactDetail
-            ? `<details class="status-details"><summary>Context</summary>${impactDetail}</details>`
+            ? statusAccordion('Context', impactDetail)
             : '') +
         `</div>` +
         healthHtml(status) +

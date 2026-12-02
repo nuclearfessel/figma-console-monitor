@@ -415,11 +415,12 @@
                     android:layout_height="wrap_content"
                     android:background="@color/sds_surface"
                     android:gravity="center_vertical"
+                    android:minHeight="40dp"
                     android:orientation="horizontal"
                     android:paddingStart="16dp"
-                    android:paddingTop="10dp"
+                    android:paddingTop="8dp"
                     android:paddingEnd="16dp"
-                    android:paddingBottom="10dp">
+                    android:paddingBottom="8dp">
                     <TextView
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
@@ -432,7 +433,7 @@
                         android:id="@+id/btnClearActivity"
                         style="@style/Widget.Fcm.Button.Clear"
                         android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
+                        android:layout_height="24dp"
                         android:clickable="false"
                         android:enabled="false"
                         android:focusable="true"
@@ -483,11 +484,12 @@
                     android:layout_height="wrap_content"
                     android:background="@color/sds_surface"
                     android:gravity="center_vertical"
+                    android:minHeight="40dp"
                     android:orientation="horizontal"
                     android:paddingStart="16dp"
-                    android:paddingTop="10dp"
+                    android:paddingTop="8dp"
                     android:paddingEnd="16dp"
-                    android:paddingBottom="10dp">
+                    android:paddingBottom="8dp">
                     <TextView
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
@@ -500,7 +502,7 @@
                         android:id="@+id/btnClearMessages"
                         style="@style/Widget.Fcm.Button.Clear"
                         android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
+                        android:layout_height="24dp"
                         android:clickable="false"
                         android:enabled="false"
                         android:focusable="true"

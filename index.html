@@ -244,14 +244,20 @@
       background: var(--panel);
     }
     section h2 {
-      margin: 0; padding: 8px 16px;
+      margin: 0; padding: 0 16px;
       font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase;
       font-weight: 600; color: var(--muted); background: var(--gray-100);
       border-bottom: 1px solid var(--line);
+      min-height: 40px;
+      display: flex;
+      align-items: center;
+      box-sizing: border-box;
     }
     .section-head {
       display: flex; align-items: center; gap: 8px;
+      min-height: 40px;
       padding: 0 10px 0 0;
+      box-sizing: border-box;
       background: var(--gray-100);
       border-bottom: 1px solid var(--line);
     }
@@ -259,12 +265,18 @@
       flex: 1;
       border-bottom: 0;
       background: transparent;
+      min-height: 0;
+      height: 40px;
     }
     .section-head .btn {
       flex: 0 0 auto;
       height: 24px;
       padding: 0 8px;
       font-size: 11px;
+    }
+    .section-head .btn.is-invisible {
+      visibility: hidden;
+      pointer-events: none;
     }
     .body { padding: 10px 16px 14px; overflow: visible; }
 
@@ -555,29 +567,75 @@
       line-height: 1.45;
       color: var(--muted);
     }
-    .status-details {
+    /* System Status accordion — SDS-style item (inset stroke, clean chevron) */
+    .status-accordion {
       margin-top: 10px;
+      padding: 12px;
+      border-radius: var(--radius);
+      background: var(--gray-100);
+      box-shadow: inset 0 0 0 1px var(--line);
+    }
+    .status-accordion[open] {
+      background: var(--panel);
+    }
+    .status-accordion + .status-accordion { margin-top: 8px; }
+    .status-accordion-trigger {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      cursor: pointer;
+      list-style: none;
+      user-select: none;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      background: transparent;
+      border-radius: 4px;
+    }
+    .status-accordion-trigger:focus-visible {
+      outline: 2px solid var(--blue-500);
+      outline-offset: 2px;
+    }
+    .status-accordion-trigger::-webkit-details-marker { display: none; }
+    .status-accordion-label { flex: 1 1 auto; min-width: 0; line-height: 1.3; }
+    .status-accordion-chevron {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 16px;
+      height: 16px;
+      color: var(--text);
+      transition: transform 120ms ease;
+    }
+    .status-accordion-chevron svg {
+      display: block;
+      width: 16px;
+      height: 16px;
+    }
+    .status-accordion[open] > .status-accordion-trigger .status-accordion-chevron {
+      transform: rotate(180deg);
+    }
+    .status-accordion-panel {
+      margin: 8px 0 0;
+      padding: 0;
       font-size: 12px;
       color: var(--muted);
     }
-    .status-details > summary {
-      cursor: pointer;
+    .status-accordion-panel .area-grid { margin-top: 0; }
+    .status-accordion-panel .drift-list { margin-top: 0; }
+    .drift-row .status-accordion {
+      margin-top: 6px;
+      padding: 10px;
+    }
+    .drift-row .status-accordion-trigger {
+      font-size: 12px;
       font-weight: 550;
-      color: var(--gray-700);
-      list-style: none;
-      user-select: none;
     }
-    .status-details > summary::-webkit-details-marker { display: none; }
-    .status-details > summary::before {
-      content: '▸';
-      display: inline-block;
-      width: 1em;
-      color: var(--muted);
-    }
-    .status-details[open] > summary::before { content: '▾'; }
-    .status-details[open] > summary { margin-bottom: 8px; }
-    .status-details .area-grid { margin-top: 8px; }
-    .status-details .drift-list { margin-top: 4px; }
     .status-section {
       padding-top: 4px;
     }
@@ -948,30 +1006,36 @@
 
     <main>
       <section>
-        <h2>System Status (Check!)</h2>
+        <div class="section-head">
+          <h2>System Status (Check!)</h2>
+        </div>
         <div class="body" id="system-status">
           <div class="empty">Loading System Status…</div>
         </div>
       </section>
       <section>
-        <h2>File you're in</h2>
+        <div class="section-head">
+          <h2>File you're in</h2>
+        </div>
         <div class="body" id="active-file"><div class="empty">No Figma file is sharing yet</div></div>
       </section>
       <section>
-        <h2>What's selected</h2>
+        <div class="section-head">
+          <h2>What's selected</h2>
+        </div>
         <div class="body" id="selection"><div class="empty">Nothing selected in Figma</div></div>
       </section>
       <section>
         <div class="section-head">
           <h2>Recent edits</h2>
-          <button type="button" class="btn tone-action" id="btn-clear-changes" title="Clear recent edits" hidden>Clear</button>
+          <button type="button" class="btn tone-action is-invisible" id="btn-clear-changes" title="Clear recent edits" aria-hidden="true">Clear</button>
         </div>
         <div class="body" id="changes"><div class="empty">No edits recorded yet</div></div>
       </section>
       <section>
         <div class="section-head">
           <h2>Messages from Figma</h2>
-          <button type="button" class="btn tone-action" id="btn-clear-console" title="Clear messages from Figma" hidden>Clear</button>
+          <button type="button" class="btn tone-action is-invisible" id="btn-clear-console" title="Clear messages from Figma" aria-hidden="true">Clear</button>
         </div>
         <div class="body" id="console"><div class="empty">No messages yet</div></div>
       </section>

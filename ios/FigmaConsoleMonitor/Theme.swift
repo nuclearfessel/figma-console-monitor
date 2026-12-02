@@ -247,6 +247,10 @@ struct SectionHeader: View {
     let title: String
     var trailing: AnyView? = nil
 
+    /// Matches Clear control (24) + vertical pad (8+8). Kept even when trailing is absent
+    /// so Status / File / Selection headers match Activity / Messages.
+    static let minHeight: CGFloat = 40
+
     var body: some View {
         HStack(spacing: 8) {
             Text(title.uppercased())
@@ -259,9 +263,23 @@ struct SectionHeader: View {
             }
         }
         .padding(.horizontal, 16)
-        .padding(.vertical, 8)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, minHeight: Self.minHeight, alignment: .leading)
         .background(Sds.gray100(scheme))
+    }
+}
+
+/// Warm Clear control that always occupies header space (opacity 0 when idle).
+struct SectionClearButton: View {
+    let visible: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button("Clear", action: action)
+            .buttonStyle(ClearHeaderButtonStyle())
+            .opacity(visible ? 1 : 0)
+            .disabled(!visible)
+            .accessibilityHidden(!visible)
+            .allowsHitTesting(visible)
     }
 }
 

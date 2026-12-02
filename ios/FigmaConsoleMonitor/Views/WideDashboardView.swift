@@ -32,23 +32,21 @@ struct WideDashboardView: View {
                     HStack(alignment: .top, spacing: gap) {
                         MonitorPane(
                             title: "Recent edits",
-                            trailing: client.snapshot.changes.isEmpty
-                                ? nil
-                                : AnyView(
-                                    Button("Clear") { client.clearActivity() }
-                                        .buttonStyle(ClearHeaderButtonStyle())
-                                )
+                            trailing: AnyView(
+                                SectionClearButton(visible: !client.snapshot.changes.isEmpty) {
+                                    client.clearActivity()
+                                }
+                            )
                         ) {
                             RecentEditsContent(client: client)
                         }
                         MonitorPane(
                             title: "Messages from Figma",
-                            trailing: client.snapshot.console.isEmpty
-                                ? nil
-                                : AnyView(
-                                    Button("Clear") { client.clearMessages() }
-                                        .buttonStyle(ClearHeaderButtonStyle())
-                                )
+                            trailing: AnyView(
+                                SectionClearButton(visible: !client.snapshot.console.isEmpty) {
+                                    client.clearMessages()
+                                }
+                            )
                         ) {
                             MessagesContent(client: client)
                         }
