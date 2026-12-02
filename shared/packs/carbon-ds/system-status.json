@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-02T02:32:41.135Z",
+  "generatedAt": "2026-12-02T03:01:35.982Z",
   "checkedAt": "2026-12-02T02:36:00.000Z",
   "source": "D:\\ClaudeLocalExperiments\\carbon-ds",
   "checkProfile": "carbon-ds",
@@ -19,20 +19,23 @@
     "foundationsLibraryId": "library",
     "tokensOnly": true,
     "required": false,
-    "externalKit": true,
-    "muteOwnershipFindings": true,
+    "externalKit": false,
+    "muteOwnershipFindings": false,
     "muteFindingIds": [
       "naming-variable-semantic",
       "naming-path-style",
       "consistency-delimiter",
-      "consistency-numeric-tokens"
-    ]
+      "a11y-semantic-colors"
+    ],
+    "muteFindingNotes": "Muted as Go!-gated Carbon conventions under privateDuplicate (path/delimiter naming; A11y semantic family list expects danger/positive — Carbon uses support-*/success). Not ownership mute.",
+    "privateDuplicate": true,
+    "licenseNotes": "Private CC BY 4.0 duplicate of Carbon Community Figma + Apache-2.0 code consumption. Check! may fix kit hygiene in this duplicate; keep Carbon attribution; do not present as official IBM Carbon."
   },
   "liveAudit": {
     "omitUntracked": true
   },
   "lanes": {
-    "accessibility": "not-run"
+    "accessibility": "fail"
   },
   "summary": {
     "total": 45,
@@ -1360,16 +1363,77 @@
       ]
     }
   ],
-  "purpose": "Monitor contracted Carbon playground surfaces in carbon-ds. Do not treat upstream Carbon Figma kit conventions as local debt.",
+  "purpose": "Private Carbon playground: monitor contracted surfaces and burn fixable kit+code findings on the owned duplicate.",
   "inspection": {
     "date": "2026-12-02",
-    "overall": null,
-    "status": "unavailable",
-    "stations": [],
-    "workOrderPath": null,
-    "reportPath": null,
-    "source": "placeholder",
-    "placeholder": true,
+    "overall": 78,
+    "status": "yellow",
+    "stations": [
+      {
+        "id": "01-coverage",
+        "label": "Coverage gaps",
+        "score": 8,
+        "status": "green"
+      },
+      {
+        "id": "02-best-practices",
+        "label": "Best practices",
+        "score": 7,
+        "status": "yellow"
+      },
+      {
+        "id": "03-accessibility",
+        "label": "Accessibility",
+        "score": 5,
+        "status": "yellow"
+      },
+      {
+        "id": "04-shared-language",
+        "label": "Shared language",
+        "score": 7,
+        "status": "yellow"
+      },
+      {
+        "id": "05-testing",
+        "label": "Testing / validation",
+        "score": 8,
+        "status": "green"
+      },
+      {
+        "id": "06-orchestration",
+        "label": "Orchestration",
+        "score": 7,
+        "status": "green"
+      },
+      {
+        "id": "07-governance",
+        "label": "Governance / VCS",
+        "score": 7,
+        "status": "green"
+      },
+      {
+        "id": "08-feedback",
+        "label": "Feedback / adoption",
+        "score": 6,
+        "status": "yellow"
+      },
+      {
+        "id": "09-machine-docs",
+        "label": "Machine-readable docs",
+        "score": 8,
+        "status": "green"
+      },
+      {
+        "id": "10-agent-access",
+        "label": "Agent access",
+        "score": 9,
+        "status": "green"
+      }
+    ],
+    "workOrderPath": "ds-inspection/work-orders/2026-12-02-work-order.md",
+    "reportPath": "ds-inspection/reports/2026-12-02-inspection.md",
+    "source": "check-evidence",
+    "placeholder": false,
     "cadenceDays": 90,
     "ageDays": 0,
     "due": false,
@@ -1377,8 +1441,8 @@
   },
   "gapPolicy": {
     "uncovered": "exception",
-    "notes": "Carbon Community kit ownership — unmapped masters and kit naming/description/structure findings are never local DS debt.",
-    "updatedAt": "2026-12-02T02:36:00.000Z",
+    "notes": "Private kit ownership: Foundations/kit hygiene in-scope for Check!; untracked masters omitted until contracted. Mass Carbon-axis renames need Go!.",
+    "updatedAt": "2026-12-02T03:00:00.000Z",
     "omitUntracked": true
   }
 }

@@ -13,7 +13,7 @@
     "snapshot": "ops/system/system-status.snapshot.json",
     "figmaResults": ".tmp/figma-system-status.json",
     "guidelines": "design-system",
-    "tokenCandidates": ["design-system"]
+    "tokenCandidates": ["tokens", "design-system/tokens"]
   },
   "libraries": [
     {
@@ -38,21 +38,24 @@
     "docs": { "enabled": true, "optional": true },
     "storybookLinks": { "enabled": true, "optional": true },
     "interactions": { "enabled": true, "optional": true },
-    "accessibility": { "enabled": false },
+    "accessibility": { "enabled": true, "optional": false },
     "figma": { "enabled": true }
   },
   "health": {
     "foundationsLibraryId": "library",
     "tokensOnly": true,
     "required": false,
-    "externalKit": true,
-    "muteOwnershipFindings": true,
+    "externalKit": false,
+    "muteOwnershipFindings": false,
     "muteFindingIds": [
       "naming-variable-semantic",
       "naming-path-style",
       "consistency-delimiter",
-      "consistency-numeric-tokens"
-    ]
+      "a11y-semantic-colors"
+    ],
+    "muteFindingNotes": "Muted as Go!-gated Carbon conventions under privateDuplicate (path/delimiter naming; A11y semantic family list expects danger/positive — Carbon uses support-*/success). Not ownership mute.",
+    "privateDuplicate": true,
+    "licenseNotes": "Private CC BY 4.0 duplicate of Carbon Community Figma + Apache-2.0 code consumption. Check! may fix kit hygiene in this duplicate; keep Carbon attribution; do not present as official IBM Carbon."
   },
   "liveAudit": {
     "omitUntracked": true
@@ -68,8 +71,8 @@
   "gapPolicy": {
     "uncovered": "exception",
     "omitUntracked": true,
-    "notes": "Carbon Community / IBM-owned kit. Unmapped masters, PascalCase/path renames, boolean prefixes, token descriptions, and kit-structure lint are ownership-external — never flag as local DS debt. Track only contracted preferred-set surfaces.",
-    "updatedAt": "2026-12-02T02:35:00.000Z"
+    "notes": "Private kit ownership: Foundations/kit hygiene (descriptions, safe renames, structure lint on contracted surfaces) is in-scope for Check!. Untracked masters stay omitted until contracted. Prefer additive fixes; defer mass semantic renames that break Carbon axes without an explicit Go!. Attribution: Carbon Design System (IBM).",
+    "updatedAt": "2026-12-02T02:47:00.000Z"
   },
-  "purpose": "Monitor contracted Carbon playground surfaces in carbon-ds. Do not treat upstream Carbon Figma kit conventions as local debt."
+  "purpose": "Private Carbon playground: monitor contracted surfaces and burn fixable kit+code findings on the owned duplicate."
 }
