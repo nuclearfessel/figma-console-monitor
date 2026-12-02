@@ -387,8 +387,11 @@ powershell -ExecutionPolicy Bypass -File scripts/update-local-clients.ps1</code>
                 <td>Continuous Status / Health / drifts vs your status pack</td>
               </tr>
               <tr>
-                <td>Optional Brad skills</td>
-                <td>Episodic deep inspection — never replaces the live board</td>
+                <td>Optional agent skills</td>
+                <td>
+                  <a href="#agents-skills">design-system-ops</a> and/or Brad skills —
+                  never replace the live board
+                </td>
               </tr>
             </tbody>
           </table>
@@ -464,8 +467,58 @@ npm run apply-inspection-mcp-tool</code></pre>
             </li>
           </ol>
 
-          <h3 id="agents-skills">Optional Brad skills</h3>
-          <p>Monitor installers do not ship Brad’s repo. In an agent environment:</p>
+          <h3 id="agents-skills">Optional agent skills</h3>
+          <p>
+            The Monitor does not ship agent skills. If you want extra help beside Console MCP,
+            these are optional.
+          </p>
+
+          <h4 id="agents-skills-ops">design-system-ops (optional)</h4>
+          <p>
+            A portable design-system ops kit that also uses
+            <a href="https://docs.figma-console-mcp.southleft.com/">Figma Console MCP</a>.
+            It can help the Monitor by:
+          </p>
+          <ul>
+            <li>
+              Running <strong>Check!</strong> on your target DS with live Bridge / Console MCP
+              (same session the Monitor watches).
+            </li>
+            <li>
+              Keeping contracts and a <code>ds.profile.json</code> in shape so Status packs and
+              drifts stay meaningful.
+            </li>
+            <li>
+              Optionally reporting or syncing status packs into the Monitor after gates
+              (soft-skip if the Monitor isn’t there). It never edits or ships this app.
+            </li>
+          </ul>
+          <p>
+            <strong>Get it:</strong>
+            <a href="https://github.com/nuclearfessel/design-system-ops"
+              >github.com/nuclearfessel/design-system-ops</a
+            >.
+          </p>
+          <p><strong>Attach it to an agent</strong> (from that repo’s docs):</p>
+          <ol>
+            <li>Clone or open the repo next to your target design-system (Node.js ≥ 20).</li>
+            <li>
+              Put the repo — or at least <code>AGENTS.md</code> + <code>playbook/</code> — in
+              the agent’s context / project.
+            </li>
+            <li>Tell the agent to follow <code>AGENTS.md</code>.</li>
+          </ol>
+          <p>
+            No IDE-specific install is required. Figma gates still need Desktop Bridge +
+            Console MCP (see
+            <a href="https://docs.figma-console-mcp.southleft.com/setup">Setup Guide</a>).
+          </p>
+
+          <h4 id="agents-skills-brad">Brad Frost skills (optional)</h4>
+          <p>
+            For episodic station-style <code>ds-inspection</code> (separate from
+            design-system-ops). Monitor installers do not ship Brad’s repo:
+          </p>
           <pre><code>npx skills add bradfrost/skills -g -a cursor</code></pre>
           <p>
             Details:
@@ -676,6 +729,17 @@ npm run apply-inspection-mcp-tool</code></pre>
 
           <h3 id="reference-monitor">This Monitor</h3>
           <ul class="ref-link-list">
+            <li>
+              <strong
+                ><a href="https://github.com/nuclearfessel/design-system-ops"
+                  >design-system-ops</a
+                ></strong
+              >
+              <span
+                >Optional agent ops kit (Check! / contracts; can report packs here). See
+                <a href="#agents-skills-ops">attach steps</a>.</span
+              >
+            </li>
             <li>
               <strong><a href="console-mcp-inspection.md">Console MCP ↔ Monitor inspection</a></strong>
               <span>Shared gap vocabulary, snapshots, Monitor-aware MCP patches.</span>
