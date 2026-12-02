@@ -213,18 +213,25 @@ function postJson(url, payload, timeoutMs = 1500) {
 /**
  * When the designer switches Figma file windows, Bridge does not fire
  * selection/viewport — follow the OS foreground window title instead.
+ * Designer focus always wins over an agent target lock (os-foreground).
  */
 async function followForegroundFigmaFile(title) {
   if (!current?.port || !current?.host) return;
   const snap = lastMonitorSnapshot;
-  if (!snap || snap.targetLocked) return;
+  if (!snap) return;
   const files = snap.connectedFiles || [];
   if (files.length < 2) return;
 
   const match = matchConnectedFile(title, files);
   if (!match?.fileKey) return;
-  if (match.fileKey === lastFollowedFileKey) return;
-  if (snap.activeFile?.fileKey === match.fileKey) {
+  if (
+    match.fileKey === lastFollowedFileKey &&
+    snap.activeFile?.fileKey === match.fileKey &&
+    !snap.targetLocked
+  ) {
+    return;
+  }
+  if (snap.activeFile?.fileKey === match.fileKey && !snap.targetLocked) {
     lastFollowedFileKey = match.fileKey;
     return;
   }
@@ -238,6 +245,7 @@ async function followForegroundFigmaFile(title) {
       lastFollowedFileKey = match.fileKey;
       lastMonitorSnapshot = {
         ...snap,
+        targetLocked: false,
         activeFile: {
           ...(snap.activeFile || {}),
           fileKey: match.fileKey,

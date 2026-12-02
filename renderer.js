@@ -107,10 +107,14 @@
     const waiting = snapshot.bridgeConnected
       ? ''
       : '<div class="meta">Change: Figma stopped sharing. Where: this PC. Do this: in Figma, run Plugins → Development → Figma Desktop Bridge.</div>';
+    const pinned = snapshot.targetLocked
+      ? '<div class="meta">An agent pinned this file for its tools. Click the Figma window you want — the Monitor follows you and clears the pin.</div>'
+      : '';
     activeFileEl.innerHTML =
       '<div class="file-name">' + escapeHtml(f.fileName) + '</div>' +
       '<div class="meta">Page: ' + escapeHtml(f.currentPage || '—') + '</div>' +
       waiting +
+      pinned +
       (extras ? '<div class="meta">Also open with Bridge: ' + extras + '</div>' : '');
   }
 

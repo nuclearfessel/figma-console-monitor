@@ -616,7 +616,9 @@ const routesBlock = `
             res.end(JSON.stringify({ ok: false, error: 'fileKey required' }));
             return;
           }
-          if (this._targetLocked || this._heldPin) {
+          const followReason = typeof data.reason === 'string' ? data.reason : '';
+          // Designer OS focus always wins. Agent pins must not freeze the Monitor board.
+          if ((this._targetLocked || this._heldPin) && followReason !== 'os-foreground') {
             res.writeHead(200, { 'Content-Type': 'application/json' });
             res.end(JSON.stringify({
               ok: false,
@@ -632,8 +634,14 @@ const routesBlock = `
             res.end(JSON.stringify({ ok: false, error: 'file not connected' }));
             return;
           }
+          if (followReason === 'os-foreground') {
+            this._heldPin = null;
+            this._targetLocked = false;
+          }
           if (this._activeFileKey !== fileKey) {
             this._activeFileKey = fileKey;
+            this.scheduleMonitorNotify();
+          } else if (followReason === 'os-foreground') {
             this.scheduleMonitorNotify();
           }
           res.writeHead(200, { 'Content-Type': 'application/json' });
@@ -641,6 +649,7 @@ const routesBlock = `
             ok: true,
             activeFileKey: this._activeFileKey,
             reason: data.reason || null,
+            targetLocked: this._targetLocked === true,
           }));
         } catch (error) {
           res.writeHead(400, { 'Content-Type': 'application/json' });

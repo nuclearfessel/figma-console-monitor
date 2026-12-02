@@ -573,6 +573,16 @@ for (const needle of ['followForegroundFigmaFile', 'os-foreground', '/monitor/ac
   if (!mainSrc.includes(needle)) bad(`main.js missing ${needle}`);
   else ok(`main.js contains ${needle}`);
 }
+if (/snap\.targetLocked\) return/.test(mainSrc)) {
+  bad('main.js still bails on targetLocked (designer focus must win)');
+} else {
+  ok('main.js does not skip OS follow when targetLocked');
+}
+if (!patch.includes("followReason !== 'os-foreground'")) {
+  bad('apply-monitor-api missing os-foreground lock bypass');
+} else {
+  ok('apply-monitor-api lets os-foreground clear agent pins');
+}
 
 const { matchConnectedFile } = require('../lib/figma-foreground.js');
 const fgFiles = [
