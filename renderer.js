@@ -26,6 +26,8 @@
   let consoleClearedAt = 0;
   /** Open/closed only changes on user toggle — never from selection/page re-renders. */
   const accordionOpenById = new Map();
+  /** Plain-text payloads for section header copy buttons (keyed at render time). */
+  const sectionCopyPayloads = new Map();
 
   function toMillis(ts) {
     if (!ts) return 0;
@@ -239,11 +241,86 @@
     return `<span class="chip ${tone} rem-chip" title="${escapeAttr(rem.summary || '')}">${escapeHtml(rem.actionLabel)}</span>`;
   }
 
+  function formatDriftCopy(items) {
+    return (items || [])
+      .map((d) => {
+        const bits = [liveDriftLabel(d)];
+        if (d.ruleId) bits.push(d.ruleId);
+        if (Array.isArray(d.legs) && d.legs.length) bits.push(d.legs.join(' · '));
+        if (d.summary) bits.push(d.summary);
+        if (d.repairHint) bits.push(d.repairHint);
+        if (d.remediation?.actionLabel) bits.push(d.remediation.actionLabel);
+        return bits.filter(Boolean).join(' — ');
+      })
+      .filter(Boolean)
+      .join('\n');
+  }
+
+  function formatFindingsCopy(findings) {
+    return (findings || [])
+      .map((f) => {
+        const bits = [];
+        if (f.severity) bits.push(String(f.severity).toUpperCase());
+        if (f.label) bits.push(f.label);
+        const detail = [f.cat, f.details].filter(Boolean).join(' · ');
+        if (detail) bits.push(detail);
+        return bits.join(' — ');
+      })
+      .filter(Boolean)
+      .join('\n');
+  }
+
+  function formatCheckDriftCopy(items) {
+    return (items || [])
+      .map((d) => {
+        const checks = (d.checks || []).map((c) => c.label).filter(Boolean).join(', ');
+        return `${d.area || '—'} / ${d.name || '—'} — ${checks || 'Drift'}`;
+      })
+      .filter(Boolean)
+      .join('\n');
+  }
+
+  // Material Symbols Outlined: content_copy (Google Fonts)
+  const COPY_ICON_SVG =
+    `<svg viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true">` +
+      `<path d="M360-240q-33 0-56.5-23.5T280-320v-480q0-33 23.5-56.5T360-880h360q33 0 56.5 23.5T800-800v480q0 33-23.5 56.5T720-240H360Zm0-80h360v-480H360v480ZM200-80q-33 0-56.5-23.5T120-160v-560h80v560h440v80H200Zm160-240v-480 480Z"/>` +
+    `</svg>`;
+
+  function sectionCopyButton(key) {
+    if (!key || !sectionCopyPayloads.has(key)) return '';
+    return (
+      `<button type="button" class="btn-copy-section" data-copy-key="${escapeAttr(key)}" ` +
+        `title="Copy" aria-label="Copy section">` +
+        COPY_ICON_SVG +
+      `</button>`
+    );
+  }
+
+  function sectionTitleRow(titleText, copyKey) {
+    return (
+      `<div class="section-title-row">` +
+        `<div class="section-title">${escapeHtml(titleText)}</div>` +
+        sectionCopyButton(copyKey) +
+      `</div>`
+    );
+  }
+
+  function setSectionCopy(key, text) {
+    const trimmed = String(text || '').trim();
+    if (!key || !trimmed) {
+      sectionCopyPayloads.delete(key);
+      return false;
+    }
+    sectionCopyPayloads.set(key, trimmed);
+    return true;
+  }
+
   /** System Status collapsible — SDS-style accordion (inset stroke + rotating chevron). */
-  function statusAccordion(id, titleHtml, bodyHtml) {
+  function statusAccordion(id, titleHtml, bodyHtml, opts = {}) {
     if (!bodyHtml || !id) return '';
     // Restore prior user choice only — never auto-open/collapse on re-render.
     const open = accordionOpenById.get(id) === true;
+    const copyBtn = opts.copyKey ? sectionCopyButton(opts.copyKey) : '';
     const chevron =
       `<span class="status-accordion-chevron" aria-hidden="true">` +
         `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">` +
@@ -254,6 +331,7 @@
       `<details class="status-accordion" data-accordion-id="${escapeAttr(id)}"${open ? ' open' : ''}>` +
         `<summary class="status-accordion-trigger">` +
           `<span class="status-accordion-label">${titleHtml}</span>` +
+          copyBtn +
           chevron +
         `</summary>` +
         `<div class="status-accordion-panel">${bodyHtml}</div>` +
@@ -272,6 +350,25 @@
         const id = el.getAttribute('data-accordion-id');
         if (!id) return;
         accordionOpenById.set(id, el.open);
+      });
+    });
+  }
+
+  function bindSectionCopyButtons(root = systemStatusEl) {
+    if (!root) return;
+    root.querySelectorAll('button.btn-copy-section[data-copy-key]').forEach((btn) => {
+      if (btn.dataset.copyBound === '1') return;
+      btn.dataset.copyBound = '1';
+      btn.addEventListener('click', (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        const key = btn.getAttribute('data-copy-key');
+        const text = key ? sectionCopyPayloads.get(key) : '';
+        if (!text) {
+          showToast('Nothing to copy');
+          return;
+        }
+        copyText(text);
       });
     });
   }
@@ -407,6 +504,9 @@
       })
       .join('');
     const { priority, other, notes } = partitionHealthFindings(health);
+    const copyFindings = [...priority, ...other];
+    const healthCopyKey = 'health-findings';
+    const hasHealthCopy = setSectionCopy(healthCopyKey, formatFindingsCopy(copyFindings));
     const renderFinding = (f) =>
       `<li>` +
         `<span class="sev ${escapeAttr(f.severity || '')}">${escapeHtml(f.severity || '')}</span>` +
@@ -449,9 +549,12 @@
             `<div class="section-title" style="margin:0">System Health</div>` +
             `<div class="health-overall">${overall}</div>` +
           `</div>` +
-          `<div class="health-status ${statusClass}">${escapeHtml(
-            health.status === 'needs-work' ? 'Needs work' : health.status || 'unavailable'
-          )}</div>` +
+          `<div class="health-head-actions">` +
+            (hasHealthCopy ? sectionCopyButton(healthCopyKey) : '') +
+            `<div class="health-status ${statusClass}">${escapeHtml(
+              health.status === 'needs-work' ? 'Needs work' : health.status || 'unavailable'
+            )}</div>` +
+          `</div>` +
         `</div>` +
         source +
         (waitReason ? `<div class="meta">${escapeHtml(waitReason)}</div>` : '') +
@@ -533,6 +636,7 @@
 
   function renderSystemStatus(status) {
     if (!systemStatusEl) return;
+    sectionCopyPayloads.clear();
     const healthHtml = (s) =>
       renderHealthBlock(s?.health, s?.inspection, s?.gapPolicy, s?.inspectionHints);
     if (!status || !status.ok) {
@@ -548,6 +652,7 @@
       });
       bindHealthActions();
       bindStatusAccordions();
+      bindSectionCopyButtons();
       return;
     }
     const s = status.summary || {};
@@ -590,8 +695,10 @@
           `<li><span class="name">${escapeHtml(card.name)}</span><span class="count">${card.agreeCount}/${card.total}</span></li>`
       )
       .join('');
-    const drifts = (s.drifts || status.drifts || [])
-      .slice(0, 8)
+    const checkDriftItems = (s.drifts || status.drifts || []).slice(0, 8);
+    const checkDriftCopyKey = 'check-drifts';
+    setSectionCopy(checkDriftCopyKey, formatCheckDriftCopy(checkDriftItems));
+    const drifts = checkDriftItems
       .map((d) => {
         const checks = (d.checks || []).map((c) => c.label).join(', ');
         return `<li><strong>${escapeHtml(d.area)} / ${escapeHtml(d.name)}</strong> — ${escapeHtml(checks || 'Drift')}</li>`;
@@ -642,9 +749,15 @@
         });
       })
       .join('');
+    const untrackedCopyKey = 'drifts-untracked';
+    const fixableCopyKey = 'drifts-fixable';
+    const manualCopyKey = 'drifts-manual';
+    setSectionCopy(untrackedCopyKey, formatDriftCopy(untrackedItems));
+    setSectionCopy(fixableCopyKey, formatDriftCopy(fixableLive));
+    setSectionCopy(manualCopyKey, formatDriftCopy(manualLive));
     const untrackedBlock = untrackedHtml
       ? `<div class="status-section" data-section="untracked">` +
-          `<div class="section-title">Untracked · ${untrackedItems.length}</div>` +
+          sectionTitleRow(`Untracked · ${untrackedItems.length}`, untrackedCopyKey) +
           `<div class="row untracked-actions">` +
             `<label class="toggle"><input type="checkbox" id="untracked-select-all"> Select all</label>` +
             `<button type="button" class="btn" id="btn-clear-untracked">Clear selected</button>` +
@@ -654,7 +767,7 @@
       : '';
     const fixableBlock = fixableLiveHtml
       ? `<div class="status-section" data-section="live">` +
-          `<div class="section-title">Fixable · ${fixableLive.length}</div>` +
+          sectionTitleRow(`Fixable · ${fixableLive.length}`, fixableCopyKey) +
           `<div class="row untracked-actions">` +
             `<label class="toggle"><input type="checkbox" id="live-select-all"> Select all</label>` +
             `<button type="button" class="btn primary" id="btn-fix-live">Fix selected</button>` +
@@ -664,7 +777,7 @@
       : '';
     const manualBlock = manualLiveHtml
       ? `<div class="status-section" data-section="manual">` +
-          `<div class="section-title">Needs Figma or sync · ${manualLive.length}</div>` +
+          sectionTitleRow(`Needs Figma or sync · ${manualLive.length}`, manualCopyKey) +
           `<ul class="drift-list untracked-list">${manualLiveHtml}</ul>` +
         `</div>`
       : '';
@@ -708,8 +821,9 @@
         (drifts
           ? statusAccordion(
               'check-drifts',
-              `Check! lane drift (${Math.min(8, (s.drifts || status.drifts || []).length)})`,
-              `<ul class="drift-list">${drifts}</ul>`
+              `Check! lane drift (${checkDriftItems.length})`,
+              `<ul class="drift-list">${drifts}</ul>`,
+              { copyKey: checkDriftCopyKey }
             )
           : '') +
         `<div class="row"><button class="btn tone-action" id="btn-resync-status">Refresh live catalog</button></div>` +
@@ -738,6 +852,7 @@
     });
     bindHealthActions();
     bindStatusAccordions();
+    bindSectionCopyButtons();
     function wireSelectAll(masterEl, itemSelector) {
       if (!masterEl) return;
       const syncMaster = () => {
