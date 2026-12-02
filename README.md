@@ -74,6 +74,13 @@ Pushing app changes to `main` builds **all platforms on GitHub Actions** and pub
 
 ---
 
+## Docs site
+
+Full walkthrough (install → setup → your design system → day-to-day use → agents → updates):
+
+- **GitHub Pages** (after [enabling Actions Pages](docs/enabling-github-pages.md)): `https://nuclearfessel.github.io/figma-console-monitor/`
+- **In-repo:** [`docs/index.md`](docs/index.md)
+
 ## Getting set up (short version)
 
 **Desktop**
@@ -88,6 +95,8 @@ Pushing app changes to `main` builds **all platforms on GitHub Actions** and pub
 
 **After tooling updates**
 Run `npm run update-mcp` on the PC — refreshes local Figma Console MCP to **2.5.1**, re-applies `/monitor` + `figma_ds_inspection_snapshot` (override with `-Version latest` if needed). See `shared/monitor-api-version.json`. Platform apps build on GitHub; after a Release, `npm run update-local` pulls Windows + Android onto this machine.
+
+**Monitor agent command line** — multi-vendor durable thread (Cursor / Claude / Codex / …) shared with IDE chat via the local bridge. Walkthrough: [`docs/agents.md`](docs/agents.md); reference: [`docs/monitor-agent-commands.md`](docs/monitor-agent-commands.md). Apply MCP tools with `npm run apply-monitor-command-tools`.
 
 **Status pack + Check! + System Health**
 The monitor runs a **generalized Check!** against whichever design system it’s hooked into via a profile (`shared/active-check-profile.json`, or `CHECK_PROFILE` / `DS_ROOT`):

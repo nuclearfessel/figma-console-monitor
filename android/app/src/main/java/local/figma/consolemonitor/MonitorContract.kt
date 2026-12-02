@@ -2,7 +2,7 @@
 
 object MonitorContract {
     /** Must match shared/monitor-api-version.json and BuildConfig.MONITOR_API_VERSION. */
-    const val EXPECTED_API_VERSION = 4
+    const val EXPECTED_API_VERSION = 5
 
     /**
      * Accept the expected API and one prior revision so phones keep syncing when the

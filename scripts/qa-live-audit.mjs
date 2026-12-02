@@ -543,7 +543,9 @@ else ok('empty inventory does not false-positive node-missing');
 // --- apply-monitor-api patch markers ---
 const patch = fs.readFileSync(path.join(ROOT, 'scripts', 'apply-monitor-api.mjs'), 'utf8');
 for (const needle of [
-  'monitorApiVersion: 4',
+  'monitorApiVersion: 5',
+  'enqueueAgentCommand',
+  '/monitor/commands',
   'libraryInventories',
   'refreshAllConnectedInventories',
   'refreshLibrarySyncInventory',
@@ -1020,6 +1022,134 @@ try {
     try {
       fs.unlinkSync(tmpDismiss);
     } catch {}
+  }
+}
+
+// --- Multi-vendor Monitor agent bridge ---
+{
+  const docsPath = path.join(ROOT, 'docs', 'monitor-agent-commands.md');
+  const skillPath = path.join(ROOT, '.cursor', 'skills', 'monitor-agent-commands', 'SKILL.md');
+  const rulePath = path.join(ROOT, '.cursor', 'rules', 'monitor-command-drain.mdc');
+  const bridgePath = path.join(ROOT, 'lib', 'agent-bridge.js');
+  const bridgeServerPath = path.join(ROOT, 'lib', 'agent-bridge-server.js');
+  const registryPath = path.join(ROOT, 'lib', 'agent-adapters', 'registry.js');
+  const applyToolsPath = path.join(ROOT, 'scripts', 'apply-monitor-command-tools.mjs');
+
+  for (const [label, p] of [
+    ['agent-bridge.js', bridgePath],
+    ['agent-bridge-server.js', bridgeServerPath],
+    ['agent-adapters/registry.js', registryPath],
+    ['apply-monitor-command-tools.mjs', applyToolsPath],
+    ['monitor-agent-commands.md', docsPath],
+    ['monitor-agent-commands skill', skillPath],
+    ['monitor-command-drain rule', rulePath],
+  ]) {
+    if (!fs.existsSync(p)) bad(`missing ${label}`);
+    else ok(`present ${label}`);
+  }
+
+  const registrySrc = fs.readFileSync(registryPath, 'utf8');
+  for (const factory of [
+    'createCursorAdapter',
+    'createClaudeAdapter',
+    'createCodexAdapter',
+    'createAiderAdapter',
+    'createContinueAdapter',
+    'createAmazonQAdapter',
+    'createGeminiAdapter',
+    'createOpenCodeAdapter',
+    'createAcpAdapter',
+  ]) {
+    if (!registrySrc.includes(factory)) bad(`registry missing ${factory}`);
+    else ok(`registry wires ${factory}`);
+  }
+  const adapterTree = [
+    path.join(ROOT, 'lib', 'agent-adapters', 'cursor.js'),
+    path.join(ROOT, 'lib', 'agent-adapters', 'claude.js'),
+    path.join(ROOT, 'lib', 'agent-adapters', 'codex.js'),
+    path.join(ROOT, 'lib', 'agent-adapters', 'cli-generic.js'),
+    path.join(ROOT, 'lib', 'agent-adapters', 'acp.js'),
+  ]
+    .map((p) => fs.readFileSync(p, 'utf8'))
+    .join('\n');
+  for (const id of ['cursor', 'claude', 'codex', 'aider', 'continue', 'amazon-q', 'gemini', 'opencode', 'acp']) {
+    if (!adapterTree.includes(`'${id}'`) && !adapterTree.includes(`"${id}"`)) {
+      bad(`adapters missing id ${id}`);
+    } else ok(`adapter id ${id}`);
+  }
+  for (const excluded of ['v0', 'devin', 'windsurf']) {
+    if (registrySrc.toLowerCase().includes(excluded) || adapterTree.toLowerCase().includes(`'${excluded}'`)) {
+      bad(`registry must not include ${excluded}`);
+    }
+  }
+  ok('registry excludes partial-fit vendors');
+
+  const bridgeSrc = fs.readFileSync(bridgePath, 'utf8');
+  for (const needle of ['setActiveRuntime', 'listRuntimes', 'send(', 'resultPreview']) {
+    if (!bridgeSrc.includes(needle)) bad(`agent-bridge missing ${needle}`);
+    else ok(`agent-bridge contains ${needle}`);
+  }
+
+  const serverSrc = fs.readFileSync(bridgeServerPath, 'utf8');
+  for (const needle of ['/agent/send', '/agent/status', '/agent/runtimes']) {
+    if (!serverSrc.includes(needle)) bad(`bridge-server missing ${needle}`);
+    else ok(`bridge-server routes ${needle}`);
+  }
+
+  const mainSrc = fs.readFileSync(path.join(ROOT, 'main.js'), 'utf8');
+  for (const needle of [
+    'createAgentBridge',
+    'createAgentBridgeServer',
+    'agent-command:runtimes',
+    'agent-command:set-runtime',
+    'agent-command:status',
+  ]) {
+    if (!mainSrc.includes(needle)) bad(`main.js missing ${needle}`);
+    else ok(`main.js contains ${needle}`);
+  }
+  if (mainSrc.includes('cursor.com/agents') || mainSrc.includes('deeplink')) {
+    bad('main.js still references deeplink / agents URL primary path');
+  } else ok('main.js has no deeplink-primary path');
+
+  const rendererSrc = fs.readFileSync(path.join(ROOT, 'renderer.js'), 'utf8');
+  for (const needle of ['agent-runtime-select', 'setAgentResultLine', 'getAgentRuntimes', 'setAgentRuntime', "textContent = 'Done'", "textContent = 'Running'"]) {
+    if (!rendererSrc.includes(needle)) bad(`renderer missing ${needle}`);
+    else ok(`renderer contains ${needle}`);
+  }
+
+  const preloadSrc = fs.readFileSync(path.join(ROOT, 'preload.js'), 'utf8');
+  for (const needle of ['getAgentRuntimes', 'setAgentRuntime', 'getAgentStatus', 'onAgentCommandDelivery']) {
+    if (!preloadSrc.includes(needle)) bad(`preload missing ${needle}`);
+    else ok(`preload exposes ${needle}`);
+  }
+
+  const applySrc = fs.readFileSync(applyToolsPath, 'utf8');
+  for (const needle of [
+    'figma_monitor_agent_send',
+    'figma_monitor_agent_status',
+    'figma_monitor_agent_runtimes',
+    '/agent/send',
+  ]) {
+    if (!applySrc.includes(needle)) bad(`apply-monitor-command-tools missing ${needle}`);
+    else ok(`apply tools include ${needle}`);
+  }
+
+  const docsSrc = fs.readFileSync(docsPath, 'utf8');
+  for (const needle of ['activeRuntime', '9333', 'figma_monitor_agent_send', 'Adding an adapter', 'strong fit']) {
+    if (!docsSrc.includes(needle)) bad(`docs missing ${needle}`);
+    else ok(`docs contain ${needle}`);
+  }
+
+  const skillSrc = fs.readFileSync(skillPath, 'utf8');
+  for (const needle of ['figma_monitor_agent_send', 'figma_monitor_command_mirror', 'figma_monitor_command_ack', 'resultPreview']) {
+    if (!skillSrc.includes(needle)) bad(`skill missing ${needle}`);
+    else ok(`skill contains ${needle}`);
+  }
+
+  const ruleSrc = fs.readFileSync(rulePath, 'utf8');
+  for (const needle of ['figma_monitor_agent_send', 'figma_monitor_command_mirror', 'figma_monitor_command_ack']) {
+    if (!ruleSrc.includes(needle)) bad(`rule missing ${needle}`);
+    else ok(`rule contains ${needle}`);
   }
 }
 

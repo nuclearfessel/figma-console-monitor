@@ -1,0 +1,15 @@
+---
+description: Relay this chat through the Monitor multi-vendor agent bridge
+alwaysApply: true
+---
+
+# Monitor agent bridge relay
+
+At the **start of every turn** in this project:
+
+1. `figma_monitor_command_mirror` with the user message (when Console MCP is up).
+2. `figma_monitor_agent_send` with the same text so the **Monitor active runtime** continues its durable thread.
+3. Answer using the bridge `resultPreview` (this chat is a relay surface).
+4. `figma_monitor_command_ack`.
+
+If the bridge is down, say the desktop Monitor must be running. Do not leave Monitor commands stuck without ack when you claimed them.

@@ -27,6 +27,9 @@ const {
 } = require('./lib/check/registry');
 const { setWritableMonitorRoot } = require('./lib/pack-store');
 const { loadLiveCatalog, rememberDsRoot, resolveLiveDsRoot } = require('./lib/live-surfaces');
+const { resolveApiKey: resolveCursorApiKey } = require('./lib/cursor-agent-adapter');
+const { createAgentBridge } = require('./lib/agent-bridge');
+const { createAgentBridgeServer, DEFAULT_PORT: AGENT_BRIDGE_PORT } = require('./lib/agent-bridge-server');
 
 const PORT_START = 9223;
 const PORT_END = 9232;
@@ -48,6 +51,9 @@ let current = { port: null, host: null };
 let discoveryTimer = null;
 let relay = null;
 let relayEnabled = true;
+let agentBridge = null;
+let agentBridgeServer = null;
+let lastAgentStatus = null;
 let relayPort = DEFAULT_RELAY_PORT;
 let relayToken = null;
 /** Last relay listen error (e.g. EADDRINUSE) for Settings copy. */
@@ -745,6 +751,188 @@ ipcMain.handle('system-status:clear-dismissed', async () => {
   return { ok: true, count: 0, items: [] };
 });
 
+ipcMain.handle('agent-command:current', async () => {
+  if (!current?.port || !current?.host) {
+    return { ok: false, error: 'no-mcp', command: null, pending: 0 };
+  }
+  try {
+    // Prefer live snapshot field when present (SSE/poll already fetched).
+    if (lastMonitorSnapshot && Object.prototype.hasOwnProperty.call(lastMonitorSnapshot, 'agentCommand')) {
+      return {
+        ok: true,
+        command: lastMonitorSnapshot.agentCommand || null,
+        pending: lastMonitorSnapshot.agentCommandPending || 0,
+      };
+    }
+    const { status, body } = await fetchJson(
+      `${baseUrl(current.host, current.port)}/monitor/commands/current`
+    );
+    if (status !== 200) return { ok: false, error: `http-${status}`, command: null, pending: 0 };
+    return {
+      ok: true,
+      command: body?.command || null,
+      pending: body?.pending || 0,
+    };
+  } catch (err) {
+    return { ok: false, error: String(err && err.message ? err.message : err), command: null, pending: 0 };
+  }
+});
+
+ipcMain.handle('agent-command:send', async (_e, payload) => {
+  if (!current?.port || !current?.host) {
+    throw new Error('Console MCP not connected — open Figma Bridge / restart Cursor MCP');
+  }
+  if (!agentBridge) throw new Error('Agent bridge not started');
+  const text = String(payload?.text || '').trim();
+  if (!text) throw new Error('Command text required');
+  const mcp = baseUrl(current.host, current.port);
+  const { status, body } = await postJson(`${mcp}/monitor/commands`, { text, source: 'monitor' });
+  if (status !== 200 || !body?.ok) {
+    throw new Error(body?.error || `HTTP ${status}`);
+  }
+  let command = body.command || null;
+  if (lastMonitorSnapshot) {
+    lastMonitorSnapshot = {
+      ...lastMonitorSnapshot,
+      agentCommand: command
+        ? { ...command, status: 'in_flight', delivery: 'bridge' }
+        : null,
+      agentCommandPending: lastMonitorSnapshot.agentCommandPending || 0,
+    };
+  }
+
+  if (panel && !panel.isDestroyed()) {
+    panel.webContents.send('agent-command:delivery', {
+      mode: 'running',
+      commandId: command?.id || null,
+      runtime: agentBridge.status().activeRuntime,
+    });
+  }
+
+  const result = await agentBridge.send({
+    text,
+    source: 'monitor',
+    commandId: command?.id || null,
+  });
+
+  if (lastMonitorSnapshot) {
+    lastMonitorSnapshot = {
+      ...lastMonitorSnapshot,
+      agentCommand: null,
+      agentCommandPending: 0,
+    };
+  }
+
+  if (panel && !panel.isDestroyed()) {
+    panel.webContents.send('agent-command:delivery', {
+      mode: result.ok ? 'done' : 'error',
+      commandId: command?.id || null,
+      runtime: result.runtime,
+      resultPreview: result.resultPreview || '',
+      error: result.error || null,
+    });
+  }
+
+  return {
+    ok: result.ok,
+    command,
+    delivery: {
+      mode: result.ok ? 'bridge' : 'error',
+      runtime: result.runtime,
+      resultPreview: result.resultPreview || '',
+      error: result.error || null,
+    },
+  };
+});
+
+ipcMain.handle('agent-command:status', async () => ({
+  ok: true,
+  ...(agentBridge ? agentBridge.status() : { status: 'idle', runtimes: [] }),
+  bridgePort: AGENT_BRIDGE_PORT,
+}));
+
+ipcMain.handle('agent-command:runtimes', async () => ({
+  ok: true,
+  activeRuntime: agentBridge ? agentBridge.status().activeRuntime : 'cursor',
+  runtimes: agentBridge ? agentBridge.listRuntimes() : [],
+}));
+
+ipcMain.handle('agent-command:set-runtime', async (_e, payload) => {
+  if (!agentBridge) throw new Error('Agent bridge not started');
+  return agentBridge.setActiveRuntime(String(payload?.runtime || payload?.id || ''));
+});
+
+ipcMain.handle('agent-command:has-api-key', async () => ({
+  ok: true,
+  hasKey: Boolean(resolveCursorApiKey(loadSettings)),
+}));
+
+ipcMain.handle('agent-command:set-api-key', async (_e, payload) => {
+  const key = String(payload?.apiKey || '').trim();
+  if (!key) {
+    saveSettings({ cursorApiKey: '' });
+    return { ok: true, hasKey: Boolean(process.env.CURSOR_API_KEY) };
+  }
+  saveSettings({ cursorApiKey: key });
+  return { ok: true, hasKey: true };
+});
+
+/** Clear in-flight + all queued Monitor commands so the line is not stuck. */
+ipcMain.handle('agent-command:clear', async () => {
+  if (!current?.port || !current?.host) {
+    return { ok: false, error: 'no-mcp', cleared: 0 };
+  }
+  const mcp = baseUrl(current.host, current.port);
+  let cleared = 0;
+  try {
+    const pendingRes = await fetchJson(`${mcp}/monitor/commands/pending`, 2000);
+    const list = Array.isArray(pendingRes.body?.commands) ? pendingRes.body.commands : [];
+    for (const cmd of list) {
+      if (!cmd?.id) continue;
+      try {
+        await postJson(`${mcp}/monitor/commands/take`, { id: cmd.id }, 2000);
+      } catch {
+        /* may already be current */
+      }
+      try {
+        await postJson(
+          `${mcp}/monitor/commands/ack`,
+          { id: cmd.id, status: 'failed', note: 'cleared-from-monitor' },
+          2000
+        );
+        cleared += 1;
+      } catch {
+        /* continue */
+      }
+    }
+    // Also ack whatever is current if pending list was empty/stale
+    try {
+      const cur = await fetchJson(`${mcp}/monitor/commands/current`, 2000);
+      const id = cur.body?.command?.id;
+      if (id) {
+        await postJson(
+          `${mcp}/monitor/commands/ack`,
+          { id, status: 'failed', note: 'cleared-from-monitor' },
+          2000
+        );
+        cleared += 1;
+      }
+    } catch {
+      /* ignore */
+    }
+  } catch (err) {
+    return { ok: false, error: String(err && err.message ? err.message : err), cleared };
+  }
+  if (lastMonitorSnapshot) {
+    lastMonitorSnapshot = {
+      ...lastMonitorSnapshot,
+      agentCommand: null,
+      agentCommandPending: 0,
+    };
+  }
+  return { ok: true, cleared };
+});
+
 ipcMain.handle('design-system:get', async () => designSystemInfo());
 
 ipcMain.handle('design-system:set', async (_e, payload) => {
@@ -863,6 +1051,27 @@ app.whenReady().then(async () => {
     console.warn('[live-surfaces] initial catalog failed:', err && err.message ? err.message : err);
   }
   ensureToken();
+
+  agentBridge = createAgentBridge({
+    loadSettings,
+    saveSettings,
+    getMcpBase: () => (current?.port && current?.host ? baseUrl(current.host, current.port) : null),
+    postJson,
+    userDataPath: app.getPath('userData'),
+    onStatus: (st) => {
+      lastAgentStatus = st;
+      if (panel && !panel.isDestroyed()) {
+        panel.webContents.send('agent-command:status', st);
+      }
+    },
+  });
+  agentBridgeServer = createAgentBridgeServer({ bridge: agentBridge, port: AGENT_BRIDGE_PORT });
+  try {
+    await agentBridgeServer.start();
+  } catch (err) {
+    console.warn('[agent-bridge] listen failed:', err && err.message ? err.message : err);
+  }
+
   createPanel();
   createTray();
   await refreshDiscovery();
@@ -881,6 +1090,9 @@ app.on('before-quit', async () => {
   if (foregroundWatcher) {
     try { foregroundWatcher.stop(); } catch {}
     foregroundWatcher = null;
+  }
+  if (agentBridgeServer) {
+    try { await agentBridgeServer.stop(); } catch {}
   }
   if (relay) {
     try { await relay.stop(); } catch {}

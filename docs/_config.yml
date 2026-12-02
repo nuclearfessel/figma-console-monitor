@@ -1,0 +1,46 @@
+title: Figma Console Monitor
+description: Install, set up, and use the Monitor with your agents and design system.
+theme: just-the-docs
+
+url: https://nuclearfessel.github.io
+baseurl: /figma-console-monitor
+
+repository: nuclearfessel/figma-console-monitor
+
+permalink: pretty
+search_enabled: true
+heading_anchors: true
+color_scheme: light
+
+aux_links:
+  "Repo on GitHub":
+    - "https://github.com/nuclearfessel/figma-console-monitor"
+  "Releases":
+    - "https://github.com/nuclearfessel/figma-console-monitor/releases"
+
+aux_links_new_tab: true
+
+nav_external_links:
+  - title: Release artifacts
+    url: https://github.com/nuclearfessel/figma-console-monitor/blob/main/release/README.md
+
+callouts_level: quiet
+callouts:
+  note:
+    title: Note
+    color: blue
+  tip:
+    title: Tip
+    color: green
+  warning:
+    title: Warning
+    color: yellow
+
+exclude:
+  - Gemfile
+  - Gemfile.lock
+  - node_modules/
+  - vendor/
+  - .sass-cache/
+  - .jekyll-cache/
+  - archive/

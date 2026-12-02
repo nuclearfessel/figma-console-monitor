@@ -1,0 +1,67 @@
+{
+  "id": "qa-observed-system",
+  "name": "QA Observed System",
+  "observed": true,
+  "fixture": false,
+  "dsRoot": {
+    "env": [
+      "DS_ROOT"
+    ],
+    "sibling": "qa-observed-system"
+  },
+  "paths": {
+    "contracts": "src/contracts",
+    "components": "src/components",
+    "snapshot": "src/system/system-status.snapshot.json",
+    "figmaResults": ".tmp/figma-system-status.json"
+  },
+  "libraries": [
+    {
+      "id": "library",
+      "name": "QA Observed System",
+      "fileKey": "QaBridgeObservedFileKey999",
+      "role": "publisher",
+      "dependsOn": []
+    }
+  ],
+  "areaOrder": [
+    "Components"
+  ],
+  "areas": [
+    {
+      "id": "Components",
+      "kind": "contracts",
+      "libraryId": "library"
+    }
+  ],
+  "lanes": {
+    "contracts": {
+      "enabled": true,
+      "optional": true
+    },
+    "lintTokens": {
+      "enabled": false
+    },
+    "docs": {
+      "enabled": false
+    },
+    "storybookLinks": {
+      "enabled": false
+    },
+    "interactions": {
+      "enabled": false
+    },
+    "accessibility": {
+      "enabled": false
+    },
+    "figma": {
+      "enabled": true
+    }
+  },
+  "health": {
+    "foundationsLibraryId": "library",
+    "tokensOnly": true,
+    "required": false
+  },
+  "purpose": "QA Observed System — observed from Desktop Bridge (stub Check! profile)."
+}

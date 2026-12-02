@@ -34,6 +34,24 @@ contextBridge.exposeInMainWorld('monitorApi', {
     ipcRenderer.on('design-system:changed', handler);
     return () => ipcRenderer.removeListener('design-system:changed', handler);
   },
+  getAgentCommand: () => ipcRenderer.invoke('agent-command:current'),
+  sendAgentCommand: (payload) => ipcRenderer.invoke('agent-command:send', payload || {}),
+  clearAgentCommand: () => ipcRenderer.invoke('agent-command:clear'),
+  getAgentStatus: () => ipcRenderer.invoke('agent-command:status'),
+  getAgentRuntimes: () => ipcRenderer.invoke('agent-command:runtimes'),
+  setAgentRuntime: (runtime) => ipcRenderer.invoke('agent-command:set-runtime', { runtime }),
+  hasCursorApiKey: () => ipcRenderer.invoke('agent-command:has-api-key'),
+  setCursorApiKey: (apiKey) => ipcRenderer.invoke('agent-command:set-api-key', { apiKey }),
+  onAgentCommandDelivery: (cb) => {
+    const handler = (_e, info) => cb(info);
+    ipcRenderer.on('agent-command:delivery', handler);
+    return () => ipcRenderer.removeListener('agent-command:delivery', handler);
+  },
+  onAgentCommandStatus: (cb) => {
+    const handler = (_e, info) => cb(info);
+    ipcRenderer.on('agent-command:status', handler);
+    return () => ipcRenderer.removeListener('agent-command:status', handler);
+  },
   minimize: () => ipcRenderer.send('window:minimize'),
   quit: () => ipcRenderer.send('window:close'),
 });

@@ -1034,6 +1034,73 @@
       padding: 6px 10px 7px;
       border-top: 1px solid var(--line);
       background: var(--chrome);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    #agent-command-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      width: 100%;
+    }
+    #agent-command-row .cmd-label {
+      flex: 0 0 auto;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    #agent-command-input {
+      flex: 1 1 auto;
+      min-width: 0;
+      height: 28px;
+      padding: 0 8px;
+      border: 1px solid var(--btn-border);
+      border-radius: 6px;
+      background: var(--panel);
+      color: var(--text);
+      font: 500 12px/1 var(--font);
+    }
+    #agent-command-input:disabled {
+      opacity: 0.85;
+      color: var(--muted);
+    }
+    #agent-command-input:focus {
+      outline: 2px solid var(--blue-500);
+      outline-offset: 1px;
+    }
+    #btn-agent-command-send {
+      flex: 0 0 auto;
+      height: 28px;
+      padding: 0 10px;
+      font-size: 12px;
+    }
+    #agent-runtime-select {
+      flex: 0 0 auto;
+      max-width: 120px;
+      height: 28px;
+      font-size: 11px;
+    }
+    #agent-command-state {
+      flex: 0 0 auto;
+      max-width: 140px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    #agent-command-result {
+      font-size: 11px;
+      color: var(--muted);
+      padding: 0 2px 2px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 100%;
     }
     #statusbar .ds-bar {
       display: grid;
@@ -1161,6 +1228,20 @@
     </main>
 
     <footer id="statusbar" aria-label="Design system">
+      <form id="agent-command-row" autocomplete="off">
+        <span class="cmd-label">Command</span>
+        <select id="agent-runtime-select" class="btn" aria-label="Agent runtime" title="Active agent runtime"></select>
+        <input
+          id="agent-command-input"
+          type="text"
+          placeholder="Send to the active agent runtime…"
+          aria-label="Agent command"
+        />
+        <button type="submit" class="btn tone-action" id="btn-agent-command-send">Send</button>
+        <button type="button" class="btn" id="btn-agent-command-clear" title="Clear queued commands">Clear</button>
+        <span class="meta" id="agent-command-state">Idle</span>
+      </form>
+      <div class="meta" id="agent-command-result" hidden></div>
       <div class="ds-bar">
         <span class="ds-label">System</span>
         <label class="toggle" title="Auto follows the open Figma library. Pick a system to lock.">

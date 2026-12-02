@@ -13,7 +13,7 @@ android {
         targetSdk = 35
         versionCode = 100405
         versionName = "0.4.5"
-        buildConfigField("int", "MONITOR_API_VERSION", "4")
+        buildConfigField("int", "MONITOR_API_VERSION", "5")
     }
 
     buildFeatures {

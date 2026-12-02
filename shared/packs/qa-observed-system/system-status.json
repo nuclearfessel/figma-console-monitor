@@ -1,0 +1,46 @@
+{
+  "generatedAt": "2026-12-02T02:10:23.435Z",
+  "checkedAt": null,
+  "source": null,
+  "checkProfile": "qa-observed-system",
+  "foundationsFileKey": "QaBridgeObservedFileKey999",
+  "componentsFileKey": "QaBridgeObservedFileKey999",
+  "libraries": [
+    {
+      "id": "library",
+      "name": "QA Observed System",
+      "fileKey": "QaBridgeObservedFileKey999",
+      "role": "publisher",
+      "dependsOn": []
+    }
+  ],
+  "health": {
+    "foundationsLibraryId": "library",
+    "tokensOnly": true,
+    "required": false
+  },
+  "lanes": {
+    "contracts": "not-run",
+    "lintTokens": "not-run",
+    "docs": "not-run",
+    "storybookLinks": "not-run",
+    "interactions": "not-run",
+    "accessibility": "not-run",
+    "figma": "not-run",
+    "consumer": "not-run"
+  },
+  "summary": {
+    "total": 0,
+    "agreeCount": 0,
+    "driftCount": 0,
+    "notMirroredCount": 0,
+    "notCheckedCount": 0,
+    "byArea": {},
+    "areaOrder": [
+      "Components"
+    ],
+    "drifts": []
+  },
+  "surfaces": [],
+  "purpose": "QA Observed System — Bridge-observed stub pack."
+}

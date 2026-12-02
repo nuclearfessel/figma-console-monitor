@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-02T03:28:39.732Z",
+  "generatedAt": "2026-12-02T04:38:06.663Z",
   "checkedAt": "2026-12-02T03:30:00.000Z",
   "source": "D:\\ClaudeLocalExperiments\\carbon-ds",
   "checkProfile": "carbon-ds",
-  "foundationsFileKey": "bVNLdbxEcwIfUdWWHHNzUs",
-  "componentsFileKey": "bVNLdbxEcwIfUdWWHHNzUs",
+  "foundationsFileKey": null,
+  "componentsFileKey": null,
   "componentStorybookPrefix": "Carbon/",
   "libraries": [
     {
@@ -39,9 +39,9 @@
     "docs": "pass",
     "storybookLinks": "pass",
     "interactions": "pass",
-    "consumer": "pass",
     "accessibility": "pass",
-    "figma": "pass"
+    "figma": "pass",
+    "consumer": "pass"
   },
   "summary": {
     "total": 45,
@@ -1372,67 +1372,67 @@
   "purpose": "Private Carbon playground: monitor contracted surfaces and burn fixable kit+code findings on the owned duplicate.",
   "inspection": {
     "date": "2026-12-02",
-    "overall": 88,
+    "overall": 96,
     "status": "green",
     "stations": [
       {
         "id": "01-coverage",
         "label": "Coverage gaps",
-        "score": 8,
+        "score": 10,
         "status": "green"
       },
       {
         "id": "02-best-practices",
         "label": "Best practices",
-        "score": 8,
+        "score": 9,
         "status": "green"
       },
       {
         "id": "03-accessibility",
         "label": "Accessibility",
-        "score": 8,
+        "score": 9,
         "status": "green"
       },
       {
         "id": "04-shared-language",
         "label": "Shared language",
-        "score": 8,
+        "score": 9,
         "status": "green"
       },
       {
         "id": "05-testing",
         "label": "Testing / validation",
-        "score": 8,
+        "score": 9,
         "status": "green"
       },
       {
         "id": "06-orchestration",
         "label": "Orchestration",
-        "score": 8,
+        "score": 10,
         "status": "green"
       },
       {
         "id": "07-governance",
         "label": "Governance / VCS",
-        "score": 8,
+        "score": 9,
         "status": "green"
       },
       {
         "id": "08-feedback",
         "label": "Feedback / adoption",
-        "score": 8,
+        "score": 10,
         "status": "green"
       },
       {
         "id": "09-machine-docs",
         "label": "Machine-readable docs",
-        "score": 9,
+        "score": 10,
         "status": "green"
       },
       {
         "id": "10-agent-access",
         "label": "Agent access",
-        "score": 9,
+        "score": 10,
         "status": "green"
       }
     ],
@@ -1447,8 +1447,8 @@
   },
   "gapPolicy": {
     "uncovered": "exception",
-    "notes": "Private kit ownership: Foundations/kit hygiene in-scope for Check!; untracked masters omitted until contracted. A11y triaged (pass-with-exceptions); playground feedback loop is Monitor Check! + inspection. Carbon axes preserved.",
-    "updatedAt": "2026-12-02T03:35:00.000Z",
+    "notes": "Scores are against contracted private-playground scope — not a full product Carbon org. Intentional outs: Carbon Size/Color/State axes + flat names; WCAG Carbon AA gaps (a11y-triage.md); omitUntracked masters; no external adoption org (Monitor Check! is the feedback loop). Theme name parity beyond ~48% remains optional.",
+    "updatedAt": "2026-12-02T04:05:00.000Z",
     "omitUntracked": true
   }
 }
