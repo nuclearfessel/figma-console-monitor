@@ -408,7 +408,7 @@ class MonitorService : Service() {
 
     private fun handleSnapshot(json: JSONObject) {
         val api = json.optInt("monitorApiVersion", -1)
-        if (api != -1 && api != MonitorContract.EXPECTED_API_VERSION && api != BuildConfig.MONITOR_API_VERSION) {
+        if (!MonitorContract.isCompatible(api, BuildConfig.MONITOR_API_VERSION)) {
             apiMismatch = true
             val msg =
                 "Monitor link API mismatch (PC sends $api, phone expects ${MonitorContract.EXPECTED_API_VERSION}). " +

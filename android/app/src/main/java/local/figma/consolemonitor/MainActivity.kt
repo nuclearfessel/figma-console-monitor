@@ -131,10 +131,12 @@ class MainActivity : AppCompatActivity() {
                     val title = intent.getStringExtra(MonitorService.EXTRA_TITLE).orEmpty()
                     val detail = intent.getStringExtra(MonitorService.EXTRA_DETAIL).orEmpty()
                     if (title.isNotBlank()) {
-                        val connectedWord = title.contains("Connected", ignoreCase = true)
+                        val liveFigma = title.contains("Connected to Figma", ignoreCase = true)
                         val linking = title.contains("Connecting", ignoreCase = true) ||
                             title.contains("Waiting", ignoreCase = true) ||
-                            title.contains("paused", ignoreCase = true)
+                            title.contains("paused", ignoreCase = true) ||
+                            title.contains("Connected to relay", ignoreCase = true) ||
+                            title.contains("Reached your PC", ignoreCase = true)
                         val failed = title.contains("Can't reach", ignoreCase = true) ||
                             title.contains("refused", ignoreCase = true) ||
                             title.contains("doesn't match", ignoreCase = true) ||
@@ -142,12 +144,12 @@ class MainActivity : AppCompatActivity() {
                             title.contains("Need the PC", ignoreCase = true) ||
                             title.contains("Stopped", ignoreCase = true) ||
                             title.contains("out of date", ignoreCase = true)
-                        if (failed || !connectedWord) {
-                            // Still connecting/waiting is not live until a snapshot arrives.
-                            if (failed) liveConnected = false
+                        // Only a real snapshot sets liveConnected; chrome titles must not stick it true.
+                        if (failed || linking || !liveFigma) {
+                            liveConnected = false
                         }
                         val state = when {
-                            connectedWord -> DotState.GREEN
+                            liveFigma -> DotState.GREEN
                             linking -> DotState.YELLOW
                             failed -> DotState.RED
                             else -> DotState.YELLOW
@@ -586,12 +588,8 @@ class MainActivity : AppCompatActivity() {
         lastRenderedSnapshotJson = raw
         val api = json.optInt("monitorApiVersion", -1)
         val helper = json.optString("version", "").ifBlank { "—" }
-        // Accept shared API version (BuildConfig) or the contract constant — not app marketing version.
-        if (
-            api != -1 &&
-            api != MonitorContract.EXPECTED_API_VERSION &&
-            api != BuildConfig.MONITOR_API_VERSION
-        ) {
+        // Accept expected API and one prior — not app marketing version.
+        if (!MonitorContract.isCompatible(api, BuildConfig.MONITOR_API_VERSION)) {
             liveConnected = false
             setConnectionChrome(
                 DotState.RED,

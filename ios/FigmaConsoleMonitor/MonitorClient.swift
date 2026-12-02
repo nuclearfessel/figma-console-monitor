@@ -248,7 +248,7 @@ final class MonitorClient: ObservableObject {
     private func handleSnapshot(_ json: [String: Any]) {
         let api = json["monitorApiVersion"] as? Int ?? -1
         let helper = (json["version"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? "—"
-        if api != -1 && api != MonitorContract.expectedApiVersion {
+        if !MonitorContract.isCompatible(api) {
             apiMismatch = true
             liveConnected = false
             statusTitle = "Phone app is out of date"
