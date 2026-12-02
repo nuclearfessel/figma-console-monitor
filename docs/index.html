@@ -26,7 +26,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="site.css" />
@@ -71,23 +71,40 @@
             </div>
           </div>
 
-          <aside class="hero-visual" aria-label="Monitor status board preview">
-            <div class="board-chrome">
-              <span>System Status</span>
-              <div class="pills" aria-hidden="true">
-                <span class="pill"><span class="dot"></span> Bridge</span>
-                <span class="pill"><span class="dot"></span> Helper</span>
-                <span class="pill"><span class="dot"></span> Pack</span>
+          <aside class="hero-visual app-board" aria-label="Monitor System Status preview">
+            <div class="app-board-chrome">
+              <span class="app-board-title">System Status</span>
+              <div class="app-board-pills" aria-hidden="true">
+                <span class="app-board-pill"
+                  ><span class="app-board-dot"></span> Bridge</span
+                >
+                <span class="app-board-pill"
+                  ><span class="app-board-dot"></span> Helper</span
+                >
+                <span class="app-board-pill"
+                  ><span class="app-board-dot"></span> Pack</span
+                >
               </div>
             </div>
-            <div class="board-body">
-              <h2>Live Health</h2>
-              <p>Six gauges from Desktop Bridge inventories — observe, don’t invent zeros.</p>
-              <div class="gauge-row">
-                <div class="gauge"><strong>OK</strong><span>Naming</span></div>
-                <div class="gauge"><strong>OK</strong><span>Tokens</span></div>
-                <div class="gauge"><strong>—</strong><span>Coverage</span></div>
+            <div class="app-board-body">
+              <div class="app-board-health-copy">
+                <div class="app-board-health-title">Live Health</div>
+                <p class="app-board-health-lede">
+                  Six gauges from Desktop Bridge inventories — observe, don’t invent
+                  zeros.
+                </p>
               </div>
+              <ul class="app-board-gauges">
+                <li>
+                  <span class="g-score">OK</span><span class="g-label">Naming</span>
+                </li>
+                <li>
+                  <span class="g-score">OK</span><span class="g-label">Tokens</span>
+                </li>
+                <li class="unavailable">
+                  <span class="g-score">—</span><span class="g-label">Coverage</span>
+                </li>
+              </ul>
             </div>
           </aside>
         </section>
