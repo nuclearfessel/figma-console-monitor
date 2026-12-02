@@ -8,6 +8,8 @@ A realtime companion for **any design system** you’re working in Figma — not
 
 It sits next to your design file and shows whether the system is healthy — **what file you’re in**, **what’s selected**, **recent edits**, **messages from Figma**, and the latest **Check! / System Status** pack (Agree, Drift, Not checked), plus live drifts across design ↔ code ↔ Storybook ↔ docs ↔ library dependencies. Same picture on your **desk** and on your **phone**.
 
+It **depends on [Figma Console MCP](https://github.com/southleft/figma-console-mcp)** (MIT, [Southleft](https://southleft.com) & contributors) for Desktop Bridge and agent tools. Pair an agent via their [Setup Guide](https://docs.figma-console-mcp.southleft.com/setup); the Monitor stays the continuous Status / Health / drifts board. Docs: [docs.figma-console-mcp.southleft.com](https://docs.figma-console-mcp.southleft.com/) · Monitor walkthrough: [`docs/guide.html`](docs/guide.html).
+
 **Simple DS** is only a local **test fixture** (sample status pack / sync script) used to develop and QA the monitor — not the product model.
 
 This is **team tooling** — not an App Store product. Desktop builds are **portable single-launch apps** (download and run — no installer). Phone apps are sideloaded / TestFlight.
@@ -55,9 +57,11 @@ Figma (with Desktop Bridge)
   Local helper on your PC
         ↓
   Desktop Monitor  ←→  Phone (same Wi‑Fi)
+        ↑
+  Agent ↔ Figma Console MCP  (same Bridge session)
 ```
 
-Everything stays on your machine and your network. Nothing is published to a public store for end users.
+Everything stays on your machine and your network. Nothing is published to a public store for end users. The Monitor does not embed or launch agents — connect Console MCP in whatever agent you use (Cursor, Claude, Codex, …).
 
 Built apps for every platform live in one place. Desktop folders hold **portable** launchers, not installers:
 
@@ -84,20 +88,34 @@ Brand site (landing + guide), same pattern as Shopped / TimeIt:
 
 ## Getting set up (short version)
 
-**Desktop**
-1. Have Figma open with **Desktop Bridge** running.
+Step-by-step install, Bridge first-run, agent wiring, stuck fixes, and a **commands cheat sheet** live in the Guide:
+
+- [`docs/guide.html#install`](docs/guide.html#install)
+- [`docs/guide.html#setup`](docs/guide.html#setup)
+- [`docs/guide.html#agents`](docs/guide.html#agents)
+- [`docs/guide.html#commands`](docs/guide.html#commands)
+
+**Desktop (minimum)**
+1. Figma Desktop → **Plugins → Development → Figma Desktop Bridge** on the file you care about.
 2. Launch the monitor (`npm start`, or the portable app under `release/windows/`).
-3. Confirm the status pills look connected.
+3. Pills: **Connected to Figma** + Helper version + PC link. Refresh (↻) if the file pane is empty.
+4. In your agent, connect **Figma Console MCP** to that same Bridge session; smoke-check with `figma_get_status`.
 
 **Phone**
-1. In the desktop app, open **Settings** and turn on phone sharing (QR + access code).
-2. Allow the one-time firewall prompt if Windows asks.
-3. Install the Android build from `release/android/`, scan the QR, same Wi‑Fi as the PC.
+1. Monitor **Settings** → keep phone sharing on (allow firewall if Windows asks).
+2. Install the Android build from `release/android/` (or the Release APK), scan the QR, **same Wi‑Fi**.
 
-**After tooling updates**
-Run `npm run update-mcp` on the PC — refreshes local Figma Console MCP to **2.5.1**, re-applies `/monitor` + `figma_ds_inspection_snapshot` (override with `-Version latest` if needed). See `shared/monitor-api-version.json`. Platform apps build on GitHub; after a Release, `npm run update-local` pulls Windows + Android onto this machine.
+**Agent + Console MCP (commands people actually need)**
+```bash
+npm run update-mcp                 # refresh local MCP + /monitor + figma_ds_inspection_snapshot
+npm run apply-monitor-api          # patch only
+npm run apply-inspection-mcp-tool  # snapshot tool only
+npm run export-inspection-snapshot # → .tmp/inspection-snapshot.json
+```
+Then fully quit/reopen the agent. In the Monitor UI use **Copy preflight** under System Health. Gap vocabulary: [`docs/console-mcp-inspection.md`](docs/console-mcp-inspection.md).
 
-**Monitor agent command line** — multi-vendor durable thread (Cursor / Claude / Codex / …) shared with IDE chat via the local bridge. Guide: [`docs/guide.html`](docs/guide.html)#agents; reference: [`docs/monitor-agent-commands.md`](docs/monitor-agent-commands.md). Apply MCP tools with `npm run apply-monitor-command-tools`.
+**After a GitHub Release**
+`npm run update-local` pulls Windows + Android onto this machine (CI builds platforms; this laptop does not pack).
 
 **Status pack + Check! + System Health**
 The monitor runs a **generalized Check!** against whichever design system it’s hooked into via a profile (`shared/active-check-profile.json`, or `CHECK_PROFILE` / `DS_ROOT`):

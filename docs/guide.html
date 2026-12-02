@@ -6,7 +6,7 @@
     <title>Using Figma Console Monitor — Guide</title>
     <meta
       name="description"
-      content="Install, set up, hook your design system, use Status and Health, and wire agents to the Monitor."
+      content="Install, first-run Bridge setup, pair an agent on Figma Console MCP, and use Status and Health in the Monitor."
     />
     <meta property="og:title" content="Using Figma Console Monitor" />
     <link rel="icon" href="assets/app-mark.svg" type="image/svg+xml" />
@@ -19,7 +19,7 @@
     <link rel="stylesheet" href="site.css" />
     <script src="theme.js"></script>
   </head>
-  <body class="guide-page" id="top">
+  <body class="guide-page">
     <a class="skip-link" href="#main">Skip to content</a>
     <div class="site-shell">
       <header class="site-header">
@@ -28,6 +28,7 @@
           Figma Console Monitor
         </a>
         <nav class="site-nav" aria-label="Primary">
+          <a href="./">Home</a>
           <a href="./#download">Download</a>
           <a href="guide.html" aria-current="page">Guide</a>
           <a href="https://github.com/nuclearfessel/figma-console-monitor">GitHub</a>
@@ -40,91 +41,269 @@
       <div class="guide-layout">
         <nav class="guide-toc" aria-label="Guide sections">
           <h2>On this page</h2>
-          <ol>
-            <li><a href="#install">Install</a></li>
-            <li><a href="#setup">First-run setup</a></li>
-            <li><a href="#design-systems">Your design system</a></li>
-            <li><a href="#using">Day-to-day use</a></li>
-            <li><a href="#agents">Agents</a></li>
-            <li><a href="#updates">Updates</a></li>
-            <li><a href="#reference">Reference</a></li>
-          </ol>
+          <div class="guide-toc-group">
+            <h3>Getting started</h3>
+            <ul>
+              <li><a href="#overview">Overview</a></li>
+              <li><a href="#install">Install</a></li>
+              <li><a href="#setup">First-run setup</a></li>
+            </ul>
+          </div>
+          <div class="guide-toc-group">
+            <h3>Using the Monitor</h3>
+            <ul>
+              <li><a href="#design-systems">Your design system</a></li>
+              <li><a href="#using">Day-to-day use</a></li>
+              <li><a href="#updates">Updates</a></li>
+            </ul>
+          </div>
+          <div class="guide-toc-group">
+            <h3>Agents &amp; Console MCP</h3>
+            <ul>
+              <li><a href="#agents">With an agent</a></li>
+              <li><a href="#commands">Commands</a></li>
+            </ul>
+          </div>
+          <div class="guide-toc-group">
+            <h3>Reference</h3>
+            <ul>
+              <li><a href="#reference">Links &amp; docs</a></li>
+            </ul>
+          </div>
         </nav>
 
         <main id="main" class="guide-main">
+          <p class="guide-eyebrow">Guide</p>
           <h1>Using the Monitor</h1>
           <p class="lede">
-            Install the portable apps, connect Desktop Bridge, point a status pack
-            at your system, and optionally share a durable agent thread with your IDE.
+            Install the portable apps, connect Desktop Bridge, point a status pack at
+            your system, and keep an agent on Figma Console MCP for live Figma work.
+          </p>
+
+          <div class="callout depends" id="depends-on-console-mcp">
+            <strong>Depends on Figma Console MCP</strong>
+            Figma Console Monitor is a companion board on top of
+            <a href="https://github.com/southleft/figma-console-mcp">Figma Console MCP</a>
+            (MIT) by
+            <a href="https://southleft.com">Southleft</a> and contributors. The Desktop
+            Bridge helper, agent tools, and live Figma session come from that project —
+            this guide covers the Monitor layer and links out for MCP setup.
+            <ul>
+              <li>
+                Docs:
+                <a href="https://docs.figma-console-mcp.southleft.com/"
+                  >docs.figma-console-mcp.southleft.com</a
+                >
+              </li>
+              <li>
+                <a href="https://docs.figma-console-mcp.southleft.com/setup">Setup Guide</a>
+                ·
+                <a href="https://docs.figma-console-mcp.southleft.com/mode-comparison"
+                  >Mode comparison</a
+                >
+                ·
+                <a href="https://docs.figma-console-mcp.southleft.com/troubleshooting"
+                  >Troubleshooting</a
+                >
+                ·
+                <a href="https://docs.figma-console-mcp.southleft.com/tools">Tools reference</a>
+              </li>
+              <li>
+                <a href="https://github.com/southleft/figma-console-mcp">GitHub</a>
+                ·
+                <a href="https://www.npmjs.com/package/figma-console-mcp">npm</a>
+                ·
+                <a href="https://github.com/sponsors/southleft">Sponsor</a>
+              </li>
+            </ul>
+          </div>
+
+          <h2 id="overview">Overview</h2>
+          <p>
+            Think of three layers that share one Desktop Bridge session:
+          </p>
+          <ol>
+            <li>
+              <strong
+                ><a href="https://docs.figma-console-mcp.southleft.com/introduction"
+                  >Figma Console MCP</a
+                ></strong
+              >
+              — connects your agent to Figma (read/write, inventories, checks). Install and
+              wire the MCP client with their
+              <a href="https://docs.figma-console-mcp.southleft.com/setup">Setup Guide</a>.
+            </li>
+            <li>
+              <strong>Desktop Bridge</strong> — the Figma Desktop plugin that shares the open
+              file with the local helper (documented in Console MCP’s setup).
+            </li>
+            <li>
+              <strong>Figma Console Monitor</strong> — this app: continuous Status, Health,
+              and drifts against your status pack on desk and phone.
+            </li>
+          </ol>
+          <p>
+            This Guide is for the Monitor. When a step is “install Console MCP in Cursor /
+            Claude / Codex,” follow Southleft’s docs — then come back here for Monitor
+            install, pills, packs, and Monitor-specific commands.
           </p>
 
           <h2 id="install">Install</h2>
           <p>
-            Prefer a
+            Builds ship on the GitHub
             <a href="https://github.com/nuclearfessel/figma-console-monitor/releases"
-              >GitHub Release</a
-            >:
-          </p>
-          <table>
-            <thead>
-              <tr>
-                <th>Platform</th>
-                <th>Artifact</th>
-                <th>How you run it</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>Windows</td>
-                <td>Portable <code>.exe</code></td>
-                <td>Download → run (no Setup wizard)</td>
-              </tr>
-              <tr>
-                <td>Linux</td>
-                <td>AppImage</td>
-                <td>Download → executable → run</td>
-              </tr>
-              <tr>
-                <td>Android</td>
-                <td>APK</td>
-                <td><code>adb install -r</code> or sideload</td>
-              </tr>
-              <tr>
-                <td>macOS</td>
-                <td>TestFlight / zip</td>
-                <td>When signing / zip is on the Release</td>
-              </tr>
-              <tr>
-                <td>iOS</td>
-                <td>TestFlight</td>
-                <td>App Store Connect pipeline</td>
-              </tr>
-            </tbody>
-          </table>
-          <p>
-            Contributors can run from source with <code>npm install</code> then
-            <code>npm start</code>.
+              >Releases</a
+            >
+            tab. Prefer those over packing locally.
           </p>
 
-          <h2 id="setup">First-run setup</h2>
+          <h3 id="install-windows">Windows (desk)</h3>
           <ol>
-            <li>Open <strong>Figma Desktop</strong> and start <strong>Desktop Bridge</strong> on the file you care about.</li>
-            <li>Launch the Monitor (portable app or <code>npm start</code>).</li>
-            <li>Confirm connection pills look healthy (helper / Bridge / file).</li>
+            <li>Open the latest Release and download the portable <code>.exe</code> (name like <code>FigmaConsoleMonitor-Portable-&lt;version&gt;.exe</code>).</li>
+            <li>Save it somewhere stable (for example <code>release/windows/</code> if you clone the repo).</li>
+            <li>Double-click to run. There is <strong>no Setup wizard</strong>, Start Menu entry, or system install.</li>
+            <li>If Windows SmartScreen warns, choose More info → Run anyway (unsigned local tooling).</li>
+          </ol>
+
+          <h3 id="install-linux">Linux (desk)</h3>
+          <ol>
+            <li>Download the AppImage from the Release.</li>
+            <li><code>chmod +x</code> the file, then run it.</li>
+          </ol>
+
+          <h3 id="install-android">Android (phone)</h3>
+          <ol>
+            <li>Download the APK from the Release (or use the copy under <code>release/android/</code> after <code>npm run update-local</code>).</li>
             <li>
-              Optional phone: Settings → phone sharing → scan QR on the same Wi‑Fi.
+              With USB debugging on:
+              <pre><code>adb install -r path\to\FigmaConsoleMonitor-….apk</code></pre>
+            </li>
+            <li>Or sideload the APK on the device (allow install from that source).</li>
+          </ol>
+
+          <h3 id="install-apple">macOS / iOS</h3>
+          <ul>
+            <li><strong>macOS</strong> — TestFlight / App Store Connect when Mac signing is configured; a portable <code>.zip</code> may also appear on the Release.</li>
+            <li><strong>iOS</strong> — TestFlight only (see <code>ios/README.md</code>). There is no public App Store ship for end users.</li>
+          </ul>
+
+          <h3 id="install-source">From source (contributors)</h3>
+          <ol>
+            <li>Install a current <strong>Node.js LTS</strong>.</li>
+            <li>
+              Clone the repo, then:
+              <pre><code>npm install
+npm start</code></pre>
+            </li>
+            <li><code>npm start</code> launches Electron against this checkout (same UI as the portable app).</li>
+          </ol>
+          <div class="callout">
+            <strong>Refresh local Win + Android after a Release</strong>
+            <pre><code>npm run update-local
+# or:
+powershell -ExecutionPolicy Bypass -File scripts/update-local-clients.ps1</code></pre>
+            That pulls the portable <code>.exe</code> and APK into <code>release/windows/</code> and <code>release/android/</code>, relaunches the desk app when it can, and <code>adb install -r</code> if a device is connected.
+          </div>
+
+          <h2 id="setup">First-run setup</h2>
+          <p>
+            Do these in order. Most “nothing works” cases are a skipped Bridge step or the agent pointed at a different Figma session.
+          </p>
+
+          <h3 id="setup-bridge">1. Desktop Bridge in Figma</h3>
+          <p>
+            Bridge is part of
+            <a href="https://docs.figma-console-mcp.southleft.com/">Figma Console MCP</a>.
+            Client-specific install (NPX, local, cloud) and first plugin run are in their
+            <a href="https://docs.figma-console-mcp.southleft.com/setup">Setup Guide</a>
+            and
+            <a href="https://docs.figma-console-mcp.southleft.com/mode-comparison"
+              >Mode comparison</a
+            >. Monitor checklist once MCP is installed:
+          </p>
+          <ol>
+            <li>Use <strong>Figma Desktop</strong> (not the browser tab) on the PC that will run the Monitor.</li>
+            <li>Open the design-system / library file you care about.</li>
+            <li>
+              Start the Bridge plugin from Figma’s Plugins menu (label depends on how you
+              installed Console MCP — often under Development).
+            </li>
+            <li>Leave that plugin running while you design. Closing it drops the Monitor and the agent’s live Figma tools.</li>
+          </ol>
+
+          <h3 id="setup-monitor">2. Launch the Monitor</h3>
+          <ol>
+            <li>Run the portable app, or from the repo: <code>npm start</code>.</li>
+            <li>Watch the header pills:
+              <ul>
+                <li><strong>Connected to Figma</strong> (green) — Bridge is sharing.</li>
+                <li><strong>Waiting on Figma</strong> (yellow) — helper is up, Bridge is not sharing yet.</li>
+                <li><strong>Searching…</strong> — no helper / no snapshot yet.</li>
+                <li><strong>Helper &lt;version&gt;</strong> and <strong>PC link</strong> — local Console MCP helper + port (often around <code>9223</code>).</li>
+              </ul>
+            </li>
+            <li>Confirm the board shows the open file name and page. If not, press the refresh (↻) control in the title bar.</li>
+          </ol>
+          <div class="callout warning">
+            <strong>Stuck on Waiting / Searching?</strong>
+            Re-run Desktop Bridge on the file, press refresh in the Monitor, then fully quit and reopen Figma Desktop if the helper never appears. The empty file panel also says: open a file and run Desktop Bridge, then refresh.
+          </div>
+
+          <h3 id="setup-agent">3. Connect the agent (Figma Console MCP)</h3>
+          <ol>
+            <li>
+              Add <strong>Figma Console MCP</strong> to your agent using Southleft’s
+              <a href="https://docs.figma-console-mcp.southleft.com/setup">Setup Guide</a>
+              (Cursor, Claude Desktop, Codex, Copilot, Windsurf, and others).
             </li>
             <li>
-              For IDE agents on the PC:
-              <pre><code>npm run update-mcp
-npm run apply-monitor-command-tools</code></pre>
-              Then fully quit and reopen Cursor so MCP reloads.
+              Fully quit and reopen the agent after MCP install or after
+              <code>npm run update-mcp</code> (Monitor patches — see <a href="#agents">With an agent</a>).
+            </li>
+            <li>
+              Ask the agent to call <code>figma_get_status</code>. You want
+              <code>bridgeConnected: true</code> and the same file the Monitor shows.
+              If tools fail, use Console MCP
+              <a href="https://docs.figma-console-mcp.southleft.com/troubleshooting"
+                >Troubleshooting</a
+              > first, then the Monitor stuck table below.
             </li>
           </ol>
-          <p>
-            With the desktop Monitor running, the agent bridge listens on
-            <code>127.0.0.1:9333</code>.
-          </p>
+
+          <h3 id="setup-phone">4. Optional: phone on the same Wi‑Fi</h3>
+          <ol>
+            <li>In the Monitor, open <strong>Settings</strong>.</li>
+            <li>Keep <strong>Share status with my phone</strong> on.</li>
+            <li>Allow the one-time Windows firewall prompt if it appears (LAN relay).</li>
+            <li>On the phone app, tap <em>Scan QR from PC</em> (or paste the phone link / access code).</li>
+            <li>Phone and desk must be on the <strong>same Wi‑Fi</strong>. Guest / AP isolation networks often fail silently.</li>
+          </ol>
+          <div class="guide-shot-pair">
+            <figure class="shot">
+              <img
+                src="assets/screenshots/desktop-settings.png"
+                alt="Settings drawer with theme control and phone pairing QR code"
+                width="1280"
+                height="820"
+                loading="lazy"
+              />
+              <figcaption>
+                <strong>Settings</strong> — theme, phone sharing, and the QR / access code your phone needs.
+              </figcaption>
+            </figure>
+            <figure class="shot shot-phone">
+              <img
+                src="assets/screenshots/android-phone.png"
+                alt="Android app Status tab with Scan QR from PC"
+                width="480"
+                height="960"
+                loading="lazy"
+              />
+              <figcaption>
+                <strong>Phone</strong> — tap <em>Scan QR from PC</em> to pair; Status mirrors the desk once linked.
+              </figcaption>
+            </figure>
+          </div>
 
           <h2 id="design-systems">Your design system</h2>
           <p>
@@ -149,56 +328,282 @@ npm run apply-monitor-command-tools</code></pre>
             </li>
           </ol>
           <p>
+            Use the footer <strong>System</strong> control to follow Figma automatically or lock a pack.
+            Uncheck <strong>Auto</strong> and pick a system when you want the Monitor to stay put.
+          </p>
+          <figure class="shot shot-guide">
+            <img
+              src="assets/screenshots/system-switcher-open.png"
+              alt="Footer System switcher open, listing available design-system packs"
+              width="680"
+              height="280"
+              loading="lazy"
+            />
+            <figcaption>
+              <strong>System switcher</strong> — Auto follows the open Figma library; open the menu to lock another pack.
+            </figcaption>
+          </figure>
+          <p>
             Components or variants named with a leading <code>_</code> or <code>.</code>
             are unpublished in Figma — the Monitor skips them for live drifts.
           </p>
 
-          <h2 id="using">Day-to-day use</h2>
-          <ul>
-            <li><strong>System Status</strong> — Agree / Drift / Not checked from the pack + live drifts.</li>
-            <li><strong>System Health</strong> — Naming, Tokens, Components, A11y, Consistency, Coverage from Bridge inventories. Missing data is unavailable, never fake zeros.</li>
-            <li><strong>Last inspection</strong> — optional episodic deep pass; not blended into live Health.</li>
-            <li><strong>Context</strong> — file, page, selection, edits, messages from Figma.</li>
-            <li><strong>Command</strong> — runtime picker, Send / Clear, Running / Done / Error, Last result.</li>
-          </ul>
-
-          <h2 id="agents">Agents</h2>
+          <h2 id="agents">With an agent</h2>
           <p>
-            The Monitor command line and IDE chat can drive the
-            <strong>same durable conversation</strong> for the selected runtime.
-            MCP mirrors and acks; the bridge does the work.
+            The Monitor is usually paired with an <strong>agent that talks to Figma through
+            <a href="https://docs.figma-console-mcp.southleft.com/">Figma Console MCP</a></strong>.
+            Same Desktop Bridge session: the agent does live reads/writes and episodic
+            inspection; the Monitor stays the continuous board for Status, Health, and
+            drifts. That pairing is agent-agnostic — any client Console MCP supports
+            (see their
+            <a href="https://docs.figma-console-mcp.southleft.com/setup">Setup Guide</a>).
+          </p>
+          <div class="callout">
+            The Monitor does <strong>not</strong> embed or launch agents, and it no longer
+            has an in-app “Send to agent” command line. Keep Console MCP connected in the
+            agent; keep Bridge + Monitor running beside it. Full MCP tool list:
+            <a href="https://docs.figma-console-mcp.southleft.com/tools">Tools reference</a>.
+          </div>
+
+          <h3 id="agents-roles">Who does what</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Piece</th>
+                <th>Job</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Desktop Bridge</td>
+                <td>Shares the open Figma file with the local helper</td>
+              </tr>
+              <tr>
+                <td>Figma Console MCP</td>
+                <td>Agent tools: status, inventories, execute, inspection snapshot, design writes</td>
+              </tr>
+              <tr>
+                <td>Monitor</td>
+                <td>Continuous Status / Health / drifts vs your status pack</td>
+              </tr>
+              <tr>
+                <td>Optional Brad skills</td>
+                <td>Episodic deep inspection — never replaces the live board</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h3 id="agents-mcp-setup">Install / refresh Console MCP for the Monitor</h3>
+          <p>
+            For the full Monitor-aware local MCP ( <code>/monitor</code> APIs +
+            <code>figma_ds_inspection_snapshot</code> ), work from this repo on the PC:
+          </p>
+          <ol>
+            <li>
+              Point <code>FIGMA_CONSOLE_MCP_ROOT</code> at your local Console MCP checkout
+              (or rely on the script default), and have <code>gh</code> authenticated.
+            </li>
+            <li>
+              Refresh MCP and re-apply Monitor patches:
+              <pre><code>npm run update-mcp
+# pins 2.5.1 by default; override with:
+# powershell -ExecutionPolicy Bypass -File scripts/update-mcp.ps1 -Version latest</code></pre>
+            </li>
+            <li>
+              Or patch an already-installed MCP tree without downloading a release:
+              <pre><code>npm run apply-monitor-api
+npm run apply-inspection-mcp-tool</code></pre>
+            </li>
+            <li><strong>Fully quit and reopen</strong> the agent app (Cursor, etc.).</li>
+            <li>Start Desktop Bridge again, launch the Monitor, then verify with <code>figma_get_status</code>.</li>
+          </ol>
+          <p>
+            NPX / cloud Console MCP without the Monitor patches still drives Figma via
+            Southleft’s product; you lose Monitor-specific helpers (<code>/monitor</code>,
+            <code>figma_ds_inspection_snapshot</code>) until you apply the patches above.
+            Base install remains their
+            <a href="https://docs.figma-console-mcp.southleft.com/setup">Setup Guide</a>
+            and
+            <a href="https://docs.figma-console-mcp.southleft.com/mode-comparison"
+              >Mode comparison</a
+            >.
+          </p>
+
+          <h3 id="agents-day">Day-to-day agent loop</h3>
+          <ol>
+            <li>Bridge running → Monitor pills green → agent MCP connected.</li>
+            <li>
+              Smoke-check: agent runs <code>figma_get_status</code>. Expect the same
+              <code>fileKey</code> / file name the Monitor shows.
+            </li>
+            <li>
+              For library-wide claims, prefer Bridge inventories / whole-library crawls over
+              single-node reads.
+            </li>
+            <li>
+              Before a deep inspection, hand the agent a snapshot:
+              <ul>
+                <li>Monitor UI: <strong>Copy preflight</strong> (under System Health), or</li>
+                <li>
+                  Repo:
+                  <pre><code>npm run export-inspection-snapshot
+# → .tmp/inspection-snapshot.json</code></pre>
+                </li>
+                <li>
+                  Or Console MCP tool <code>figma_ds_inspection_snapshot</code>
+                  (enable the <code>parity</code> toolset first if the tool is missing:
+                  <code>figma_enable_toolsets</code>).
+                </li>
+              </ul>
+            </li>
+            <li>
+              After a Brad-style <code>ds-inspection</code>, write
+              <code>ds-inspection/monitor-summary.json</code> (or run
+              <code>npm run sync-inspection</code>) so the Monitor’s <strong>Last inspection</strong>
+              strip updates.
+            </li>
+          </ol>
+
+          <h3 id="agents-skills">Optional Brad skills</h3>
+          <p>Monitor installers do not ship Brad’s repo. In an agent environment:</p>
+          <pre><code>npx skills add bradfrost/skills -g -a cursor</code></pre>
+          <p>
+            Details:
+            <a href="inspection-station-matrix.md">Inspection station matrix</a>,
+            <a href="console-mcp-inspection.md">Console MCP inspection</a>.
+          </p>
+
+          <h3 id="agents-stuck">If the agent cannot see Figma</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Symptom</th>
+                <th>Likely fix</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>No Console MCP tools in the agent</td>
+                <td>Fix MCP server config; quit/reopen the agent; confirm the server starts without errors</td>
+              </tr>
+              <tr>
+                <td><code>bridgeConnected: false</code></td>
+                <td>Run Desktop Bridge on the file in Figma Desktop; refresh the Monitor</td>
+              </tr>
+              <tr>
+                <td>Wrong file / empty inventories</td>
+                <td>Focus the library file in Figma; confirm Monitor shows that file</td>
+              </tr>
+              <tr>
+                <td><code>figma_ds_inspection_snapshot</code> missing</td>
+                <td><code>figma_enable_toolsets</code> with <code>parity</code>, then <code>npm run apply-inspection-mcp-tool</code> + reopen agent</td>
+              </tr>
+              <tr>
+                <td>Stale <code>monitorApiVersion</code> / missing <code>/monitor</code></td>
+                <td><code>npm run update-mcp</code> (or <code>apply-monitor-api</code>), reopen agent, restart Bridge</td>
+              </tr>
+              <tr>
+                <td>Health gauges all unavailable</td>
+                <td>Bridge inventories not flowing — fix Bridge first; unavailable ≠ fake zeros</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h2 id="commands">Commands cheat sheet</h2>
+          <p>
+            Run these from the <strong>figma-console-monitor</strong> repo root unless noted.
+            Portable-only users can skip repo commands and use the Monitor UI + their agent’s MCP tools.
           </p>
           <table>
             <thead>
               <tr>
-                <th>Id</th>
-                <th>Engine</th>
+                <th>Command</th>
+                <th>When to use it</th>
               </tr>
             </thead>
             <tbody>
-              <tr><td><code>cursor</code></td><td>Cursor Agent SDK (<code>CURSOR_API_KEY</code>)</td></tr>
-              <tr><td><code>claude</code></td><td>Claude Code SDK / CLI</td></tr>
-              <tr><td><code>codex</code></td><td><code>codex exec</code> / resume</td></tr>
-              <tr><td><code>aider</code></td><td>Aider CLI</td></tr>
-              <tr><td><code>continue</code></td><td>Continue CLI</td></tr>
-              <tr><td><code>amazon-q</code></td><td>Amazon Q CLI</td></tr>
-              <tr><td><code>gemini</code></td><td>Gemini CLI</td></tr>
-              <tr><td><code>opencode</code></td><td>OpenCode CLI</td></tr>
-              <tr><td><code>acp</code></td><td>Settings <code>acpCommand</code></td></tr>
+              <tr>
+                <td><code>npm start</code></td>
+                <td>Launch the desktop Monitor from source</td>
+              </tr>
+              <tr>
+                <td><code>npm run update-local</code></td>
+                <td>Pull latest Windows portable + Android APK from GitHub Release onto this machine</td>
+              </tr>
+              <tr>
+                <td><code>npm run update-mcp</code></td>
+                <td>Download/refresh local Figma Console MCP, re-apply <code>/monitor</code> + inspection snapshot tool</td>
+              </tr>
+              <tr>
+                <td><code>npm run apply-monitor-api</code></td>
+                <td>Re-patch <code>/monitor</code> on an existing MCP checkout</td>
+              </tr>
+              <tr>
+                <td><code>npm run apply-inspection-mcp-tool</code></td>
+                <td>Install/refresh <code>figma_ds_inspection_snapshot</code> on that MCP checkout</td>
+              </tr>
+              <tr>
+                <td><code>npm run export-inspection-snapshot</code></td>
+                <td>Write agent preflight JSON to <code>.tmp/inspection-snapshot.json</code></td>
+              </tr>
+              <tr>
+                <td><code>npm run check</code></td>
+                <td>Observe lanes + System Health; rewrite <code>shared/system-status.json</code></td>
+              </tr>
+              <tr>
+                <td><code>npm run sync-system-status</code></td>
+                <td>Pack sync helper (fixture / active pack mirror)</td>
+              </tr>
+              <tr>
+                <td><code>npm run sync-inspection</code></td>
+                <td>Merge Brad-style <code>ds-inspection</code> summary into the pack’s Last inspection</td>
+              </tr>
+              <tr>
+                <td><code>figma_get_status</code> (MCP)</td>
+                <td>Agent smoke-check: Bridge connected? Which file?</td>
+              </tr>
+              <tr>
+                <td><code>figma_enable_toolsets</code> (MCP)</td>
+                <td>Load extra toolsets (e.g. <code>parity</code>) when a tool is not listed</td>
+              </tr>
+              <tr>
+                <td><code>figma_ds_inspection_snapshot</code> (MCP)</td>
+                <td>Bridge inventory dump for inspection — not a Brad /100 grade</td>
+              </tr>
+              <tr>
+                <td><strong>Copy preflight</strong> (Monitor UI)</td>
+                <td>Clipboard Health + live-audit attachment for the agent</td>
+              </tr>
             </tbody>
           </table>
-          <p>Unavailable runtimes show disabled with a reason.</p>
-          <h3>From the IDE</h3>
-          <ol>
-            <li><code>figma_monitor_command_mirror</code></li>
-            <li><code>figma_monitor_agent_send</code></li>
-            <li>Reply with <code>resultPreview</code></li>
-            <li><code>figma_monitor_command_ack</code></li>
-          </ol>
           <p>
-            Deep detail:
-            <a href="monitor-agent-commands.md">monitor-agent-commands.md</a>.
+            Deeper snapshot schema and shared <code>ruleId</code> vocabulary:
+            <a href="console-mcp-inspection.md">Console MCP inspection</a>.
           </p>
+
+          <h2 id="using">Day-to-day use</h2>
+          <p>
+            Once Bridge is connected, the desktop board is your live view of the open file:
+          </p>
+          <ul>
+            <li><strong>System Status</strong> — Agree / Drift / Not checked from the pack + live drifts.</li>
+            <li><strong>System Health</strong> — Naming, Tokens, Components, A11y, Consistency, Coverage from Bridge inventories. Missing data is unavailable, never fake zeros.</li>
+            <li><strong>Last inspection</strong> — optional episodic deep pass; not blended into live Health. Use <em>Copy preflight</em> to hand the agent a snapshot.</li>
+            <li><strong>Context</strong> — file, page, selection, edits, and messages from Figma.</li>
+            <li><strong>System</strong> — status-pack switcher (Auto / lock) in the footer.</li>
+          </ul>
+          <figure class="shot shot-guide">
+            <img
+              src="assets/screenshots/desktop-main.png"
+              alt="Desktop Monitor showing System Status, Health, file, selection, and Figma messages"
+              width="1280"
+              height="820"
+              loading="lazy"
+            />
+            <figcaption>
+              <strong>Main board</strong> — Status and Health on the left; file, selection, edits, and Bridge messages on the right. Connection pills sit in the header.
+            </figcaption>
+          </figure>
 
           <h2 id="updates">Updates &amp; releases</h2>
           <p>
@@ -215,20 +620,106 @@ npm run apply-monitor-command-tools</code></pre>
           </p>
 
           <h2 id="reference">Reference</h2>
-          <ul>
-            <li><a href="monitor-agent-commands.md">Monitor agent commands</a></li>
-            <li><a href="inspection-station-matrix.md">Inspection station matrix</a></li>
-            <li><a href="console-mcp-inspection.md">Console MCP inspection</a></li>
-            <li><a href="remediation-map.md">Remediation map</a></li>
-            <li><a href="https://github.com/nuclearfessel/figma-console-monitor/blob/main/release/README.md">Release artifacts</a></li>
+          <h3 id="reference-console-mcp">Figma Console MCP</h3>
+          <ul class="ref-link-list">
+            <li>
+              <strong
+                ><a href="https://docs.figma-console-mcp.southleft.com/"
+                  >Documentation home</a
+                ></strong
+              >
+              <span>Product overview and capability map (Southleft).</span>
+            </li>
+            <li>
+              <strong
+                ><a href="https://docs.figma-console-mcp.southleft.com/setup"
+                  >Setup Guide</a
+                ></strong
+              >
+              <span>Connect Console MCP to Cursor, Claude, Codex, Copilot, Windsurf, and more.</span>
+            </li>
+            <li>
+              <strong
+                ><a href="https://docs.figma-console-mcp.southleft.com/mode-comparison"
+                  >Mode comparison</a
+                ></strong
+              >
+              <span>NPX, local git, cloud, and remote — pick the right install path.</span>
+            </li>
+            <li>
+              <strong
+                ><a href="https://docs.figma-console-mcp.southleft.com/troubleshooting"
+                  >Troubleshooting</a
+                ></strong
+              >
+              <span>Bridge, connection, and MCP client issues.</span>
+            </li>
+            <li>
+              <strong
+                ><a href="https://docs.figma-console-mcp.southleft.com/tools"
+                  >Tools reference</a
+                ></strong
+              >
+              <span>Full MCP tool API for agents.</span>
+            </li>
+            <li>
+              <strong
+                ><a href="https://github.com/southleft/figma-console-mcp">GitHub</a>
+                ·
+                <a href="https://www.npmjs.com/package/figma-console-mcp">npm</a>
+                ·
+                <a href="https://github.com/sponsors/southleft">Sponsor</a></strong
+              >
+              <span>Source, package, and support for Figma Console MCP (MIT).</span>
+            </li>
           </ul>
+
+          <h3 id="reference-monitor">This Monitor</h3>
+          <ul class="ref-link-list">
+            <li>
+              <strong><a href="console-mcp-inspection.md">Console MCP ↔ Monitor inspection</a></strong>
+              <span>Shared gap vocabulary, snapshots, Monitor-aware MCP patches.</span>
+            </li>
+            <li>
+              <strong><a href="inspection-station-matrix.md">Inspection station matrix</a></strong>
+              <span>Live detect vs episodic skills vs Check! burn.</span>
+            </li>
+            <li>
+              <strong><a href="remediation-map.md">Remediation map</a></strong>
+              <span>Where to fix each finding class.</span>
+            </li>
+            <li>
+              <strong
+                ><a
+                  href="https://github.com/nuclearfessel/figma-console-monitor/blob/main/release/README.md"
+                  >Release artifacts</a
+                ></strong
+              >
+              <span>What GitHub Actions publishes per platform.</span>
+            </li>
+          </ul>
+
+          <p class="attribution-line">
+            Figma Console Monitor relies on
+            <a href="https://github.com/southleft/figma-console-mcp">Figma Console MCP</a>
+            © Figma Console MCP Contributors (MIT). Guide IA inspired by their
+            <a href="https://docs.figma-console-mcp.southleft.com/">docs site</a>; Monitor
+            copy and layout are original to this project.
+          </p>
         </main>
       </div>
 
       <footer class="site-footer">
         <a href="./">← Home</a>
-        <a href="https://github.com/nuclearfessel/figma-console-monitor">GitHub</a>
+        <span>
+          <a href="https://docs.figma-console-mcp.southleft.com/">Figma Console MCP docs</a>
+          ·
+          <a href="https://github.com/nuclearfessel/figma-console-monitor">GitHub</a>
+        </span>
       </footer>
     </div>
+
+    <button type="button" id="back-to-top" class="back-to-top" hidden>Back to top</button>
+    <script src="back-to-top.js" defer></script>
   </body>
 </html>

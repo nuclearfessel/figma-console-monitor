@@ -72,9 +72,6 @@ const fieldsBlock = `
   private _libraryUsage: Record<string, Record<string, unknown>> = {};
   private _librarySyncBusy = false;
   private _librarySyncAt = 0;
-  /** Monitor↔agent command bus (send from Monitor / mirror from agent). */
-  private _agentCommandQueue: Array<Record<string, unknown>> = [];
-  private _agentCommandCurrent: Record<string, unknown> | null = null;
   // <<<END_FIGMA_CONSOLE_MONITOR_FIELDS>>>
 `;
 
@@ -156,102 +153,8 @@ const methodsBlock = `
       libraryUsageActive: active?.fileKey
         ? this._libraryUsage[active.fileKey] ?? null
         : null,
-      agentCommand: this.getAgentCommandCurrent(),
-      agentCommandPending: this._agentCommandQueue.length,
       timestamp: now,
     };
-  }
-
-  private _newAgentCommandId(): string {
-    return \`cmd_\${Date.now().toString(36)}_\${Math.random().toString(36).slice(2, 8)}\`;
-  }
-
-  getAgentCommandCurrent(): Record<string, unknown> | null {
-    return this._agentCommandCurrent ? { ...this._agentCommandCurrent } : null;
-  }
-
-  enqueueAgentCommand(text: string, source: 'monitor' | 'agent' = 'monitor'): Record<string, unknown> {
-    const trimmed = String(text || '').trim();
-    if (!trimmed) throw new Error('text required');
-    const cmd = {
-      id: this._newAgentCommandId(),
-      text: trimmed,
-      source,
-      status: 'queued',
-      createdAt: new Date().toISOString(),
-    };
-    this._agentCommandQueue.push(cmd);
-    this._agentCommandCurrent = { ...cmd, status: 'queued' };
-    this.scheduleMonitorNotify();
-    return { ...this._agentCommandCurrent };
-  }
-
-  mirrorAgentCommand(text: string): Record<string, unknown> {
-    const trimmed = String(text || '').trim();
-    if (!trimmed) throw new Error('text required');
-    const cmd = {
-      id: this._newAgentCommandId(),
-      text: trimmed,
-      source: 'agent',
-      status: 'in_flight',
-      createdAt: new Date().toISOString(),
-    };
-    this._agentCommandCurrent = cmd;
-    this.scheduleMonitorNotify();
-    return { ...cmd };
-  }
-
-  takeAgentCommand(id?: string): Record<string, unknown> | null {
-    let cmd: Record<string, unknown> | null = null;
-    if (id) {
-      const idx = this._agentCommandQueue.findIndex((c) => c.id === id);
-      if (idx >= 0) cmd = this._agentCommandQueue.splice(idx, 1)[0] || null;
-      else if (this._agentCommandCurrent?.id === id) cmd = { ...this._agentCommandCurrent };
-    } else if (this._agentCommandQueue.length) {
-      cmd = this._agentCommandQueue.shift() || null;
-    } else if (this._agentCommandCurrent && this._agentCommandCurrent.status === 'queued') {
-      cmd = { ...this._agentCommandCurrent };
-    }
-    if (!cmd) return null;
-    cmd = { ...cmd, status: 'in_flight', takenAt: new Date().toISOString() };
-    this._agentCommandCurrent = cmd;
-    this.scheduleMonitorNotify();
-    return { ...cmd };
-  }
-
-  listPendingAgentCommands(): Record<string, unknown>[] {
-    const out = [...this._agentCommandQueue];
-    if (
-      this._agentCommandCurrent &&
-      (this._agentCommandCurrent.status === 'queued' || this._agentCommandCurrent.status === 'in_flight') &&
-      !out.some((c) => c.id === this._agentCommandCurrent?.id)
-    ) {
-      out.unshift({ ...this._agentCommandCurrent });
-    }
-    return out.map((c) => ({ ...c }));
-  }
-
-  ackAgentCommand(id?: string, status: 'done' | 'failed' = 'done'): Record<string, unknown> {
-    const cur = this._agentCommandCurrent;
-    if (id) {
-      this._agentCommandQueue = this._agentCommandQueue.filter((c) => c.id !== id);
-    }
-    if (!cur) {
-      this.scheduleMonitorNotify();
-      return { ok: true, status, clearedId: id || null };
-    }
-    if (!id || cur.id === id) {
-      const clearedId = cur.id;
-      this._agentCommandCurrent = null;
-      if (this._agentCommandQueue.length) {
-        const next = this._agentCommandQueue[0];
-        this._agentCommandCurrent = { ...next, status: 'queued' };
-      }
-      this.scheduleMonitorNotify();
-      return { ok: true, status, clearedId };
-    }
-    this.scheduleMonitorNotify();
-    return { ok: true, status, clearedId: id };
   }
 
   /**
@@ -747,99 +650,6 @@ const routesBlock = `
       return;
     }
 
-    // Monitor↔agent command bus
-    if (pathname === '/monitor/commands/current' && req.method === 'GET') {
-      res.writeHead(200, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({
-        ok: true,
-        command: this.getAgentCommandCurrent(),
-        pending: this._agentCommandQueue.length,
-      }));
-      return;
-    }
-
-    if (pathname === '/monitor/commands/pending' && req.method === 'GET') {
-      res.writeHead(200, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({
-        ok: true,
-        commands: this.listPendingAgentCommands(),
-      }));
-      return;
-    }
-
-    if (pathname === '/monitor/commands' && req.method === 'POST') {
-      let raw = '';
-      req.on('data', (chunk) => { raw += chunk; });
-      req.on('end', () => {
-        try {
-          const data = raw ? JSON.parse(raw) : {};
-          const text = typeof data.text === 'string' ? data.text : '';
-          const source = data.source === 'agent' ? 'agent' : 'monitor';
-          const command = this.enqueueAgentCommand(text, source);
-          res.writeHead(200, { 'Content-Type': 'application/json' });
-          res.end(JSON.stringify({ ok: true, command }));
-        } catch (error) {
-          res.writeHead(400, { 'Content-Type': 'application/json' });
-          res.end(JSON.stringify({ ok: false, error: String(error) }));
-        }
-      });
-      return;
-    }
-
-    if (pathname === '/monitor/commands/mirror' && req.method === 'POST') {
-      let raw = '';
-      req.on('data', (chunk) => { raw += chunk; });
-      req.on('end', () => {
-        try {
-          const data = raw ? JSON.parse(raw) : {};
-          const text = typeof data.text === 'string' ? data.text : '';
-          const command = this.mirrorAgentCommand(text);
-          res.writeHead(200, { 'Content-Type': 'application/json' });
-          res.end(JSON.stringify({ ok: true, command }));
-        } catch (error) {
-          res.writeHead(400, { 'Content-Type': 'application/json' });
-          res.end(JSON.stringify({ ok: false, error: String(error) }));
-        }
-      });
-      return;
-    }
-
-    if (pathname === '/monitor/commands/take' && req.method === 'POST') {
-      let raw = '';
-      req.on('data', (chunk) => { raw += chunk; });
-      req.on('end', () => {
-        try {
-          const data = raw ? JSON.parse(raw) : {};
-          const id = typeof data.id === 'string' ? data.id : undefined;
-          const command = this.takeAgentCommand(id);
-          res.writeHead(200, { 'Content-Type': 'application/json' });
-          res.end(JSON.stringify({ ok: true, command }));
-        } catch (error) {
-          res.writeHead(400, { 'Content-Type': 'application/json' });
-          res.end(JSON.stringify({ ok: false, error: String(error) }));
-        }
-      });
-      return;
-    }
-
-    if (pathname === '/monitor/commands/ack' && req.method === 'POST') {
-      let raw = '';
-      req.on('data', (chunk) => { raw += chunk; });
-      req.on('end', () => {
-        try {
-          const data = raw ? JSON.parse(raw) : {};
-          const id = typeof data.id === 'string' ? data.id : undefined;
-          const status = data.status === 'failed' ? 'failed' : 'done';
-          const result = this.ackAgentCommand(id, status);
-          res.writeHead(200, { 'Content-Type': 'application/json' });
-          res.end(JSON.stringify(result));
-        } catch (error) {
-          res.writeHead(400, { 'Content-Type': 'application/json' });
-          res.end(JSON.stringify({ ok: false, error: String(error) }));
-        }
-      });
-      return;
-    }
     // <<<END_FIGMA_CONSOLE_MONITOR_ROUTES>>>
 `;
 

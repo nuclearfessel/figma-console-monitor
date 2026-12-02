@@ -1,11 +1,4 @@
 {
   "version": 1,
-  "hooks": {
-    "stop": [
-      {
-        "command": "node .cursor/hooks/monitor-command-drain.mjs",
-        "loop_limit": null
-      }
-    ]
-  }
+  "hooks": {}
 }

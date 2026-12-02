@@ -14,7 +14,6 @@
     "update-local": "powershell -ExecutionPolicy Bypass -File scripts/update-local-clients.ps1",
     "apply-monitor-api": "node scripts/apply-monitor-api.mjs --build",
     "apply-inspection-mcp-tool": "node scripts/apply-inspection-mcp-tool.mjs --build",
-    "apply-monitor-command-tools": "node scripts/apply-monitor-command-tools.mjs --build",
     "check": "node scripts/check.mjs",
     "sync-system-status": "node scripts/sync-simple-ds-status.mjs",
     "sync-inspection": "node scripts/sync-inspection-to-pack.mjs",
@@ -42,8 +41,7 @@
       "assets/**/*",
       "package.json",
       "lib/**/*",
-      "shared/**/*",
-      "scripts/run-monitor-command-agent.mjs"
+      "shared/**/*"
     ],
     "win": {
       "target": [
@@ -82,8 +80,6 @@
     "electron@33.4.11": true
   },
   "dependencies": {
-    "@anthropic-ai/claude-agent-sdk": "^0.3.334",
-    "@cursor/sdk": "^1.5.3",
     "qrcode": "^1.5.4",
     "zod": "^4.6.7"
   }

@@ -967,191 +967,147 @@
     renderSelection(snapshot);
     renderChanges(snapshot);
     renderConsole(snapshot);
-    syncAgentCommandFromSnapshot(snapshot);
     refreshSystemStatus(snapshot);
   }
 
-  const agentCommandForm = document.getElementById('agent-command-row');
-  const agentCommandInput = document.getElementById('agent-command-input');
-  const agentCommandState = document.getElementById('agent-command-state');
-  const agentCommandResult = document.getElementById('agent-command-result');
-  const agentRuntimeSelect = document.getElementById('agent-runtime-select');
-  let agentCommandSending = false;
-  let agentCommandLocalEdit = false;
+  let statusBarSelectMeasureEl = null;
+  let statusBarComboDocBound = false;
 
-  function setAgentResultLine(text, { error = false } = {}) {
-    if (!agentCommandResult) return;
-    const t = String(text || '').trim();
-    if (!t) {
-      agentCommandResult.hidden = true;
-      agentCommandResult.textContent = '';
-      return;
-    }
-    agentCommandResult.hidden = false;
-    agentCommandResult.textContent = t;
-    agentCommandResult.style.color = error ? 'var(--red, #c44)' : 'var(--muted)';
+  function closeAllStatusBarCombos(exceptWrap = null) {
+    document.querySelectorAll('#statusbar .sb-combo.is-open').forEach((wrap) => {
+      if (exceptWrap && wrap === exceptWrap) return;
+      wrap.classList.remove('is-open');
+      const menu = wrap.querySelector('.sb-combo-menu');
+      const trigger = wrap.querySelector('.sb-combo-trigger');
+      if (menu) menu.hidden = true;
+      if (trigger) trigger.setAttribute('aria-expanded', 'false');
+    });
   }
 
-  async function refreshAgentRuntimes() {
-    if (!agentRuntimeSelect || !window.monitorApi.getAgentRuntimes) return;
-    try {
-      const data = await window.monitorApi.getAgentRuntimes();
-      const runtimes = Array.isArray(data?.runtimes) ? data.runtimes : [];
-      const active = data?.activeRuntime || 'cursor';
-      agentRuntimeSelect.innerHTML = '';
-      for (const r of runtimes) {
-        const opt = document.createElement('option');
-        opt.value = r.id;
-        opt.textContent = r.available ? r.label : `${r.label} (unavailable)`;
-        opt.disabled = !r.available;
-        if (r.id === active) opt.selected = true;
-        if (!r.available && r.reason) opt.title = r.reason;
-        agentRuntimeSelect.appendChild(opt);
+  function ensureStatusBarCombo(selectEl) {
+    if (!selectEl) return null;
+    let wrap = selectEl.closest('.sb-combo');
+    if (wrap?.querySelector('.sb-combo-trigger')) return wrap;
+
+    wrap = document.createElement('div');
+    wrap.className = 'sb-combo';
+    selectEl.parentNode.insertBefore(wrap, selectEl);
+    wrap.appendChild(selectEl);
+
+    const trigger = document.createElement('button');
+    trigger.type = 'button';
+    trigger.className = 'sb-combo-trigger';
+    trigger.setAttribute('aria-haspopup', 'listbox');
+    trigger.setAttribute('aria-expanded', 'false');
+    const aria = selectEl.getAttribute('aria-label');
+    if (aria) trigger.setAttribute('aria-label', aria);
+    if (selectEl.title) trigger.title = selectEl.title;
+
+    const menu = document.createElement('ul');
+    menu.className = 'sb-combo-menu';
+    menu.setAttribute('role', 'listbox');
+    menu.hidden = true;
+
+    wrap.appendChild(trigger);
+    wrap.appendChild(menu);
+
+    trigger.addEventListener('click', (e) => {
+      e.preventDefault();
+      if (trigger.disabled) return;
+      const opening = menu.hidden;
+      closeAllStatusBarCombos(opening ? wrap : null);
+      if (!opening) return;
+      wrap.classList.add('is-open');
+      menu.hidden = false;
+      trigger.setAttribute('aria-expanded', 'true');
+      menu.querySelector('[aria-selected="true"]')?.scrollIntoView?.({ block: 'nearest' });
+    });
+
+    menu.addEventListener('click', (e) => {
+      const btn = e.target.closest('.sb-combo-option');
+      if (!btn || btn.disabled) return;
+      const value = btn.dataset.value;
+      if (selectEl.value !== value) {
+        selectEl.value = value;
+        selectEl.dispatchEvent(new Event('change', { bubbles: true }));
       }
-      if (![...agentRuntimeSelect.options].some((o) => o.value === active && !o.disabled)) {
-        const firstOk = [...agentRuntimeSelect.options].find((o) => !o.disabled);
-        if (firstOk) agentRuntimeSelect.value = firstOk.value;
-      }
-    } catch {
-      /* ignore */
+      closeAllStatusBarCombos();
+      trigger.focus();
+    });
+
+    if (!statusBarComboDocBound) {
+      statusBarComboDocBound = true;
+      document.addEventListener('pointerdown', (e) => {
+        if (e.target.closest?.('#statusbar .sb-combo')) return;
+        closeAllStatusBarCombos();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeAllStatusBarCombos();
+      });
     }
+
+    return wrap;
   }
 
-  agentRuntimeSelect?.addEventListener('change', async () => {
-    const runtime = agentRuntimeSelect.value;
-    try {
-      await window.monitorApi.setAgentRuntime(runtime);
-      showToast(`Runtime: ${runtime}`, 1400);
-    } catch (err) {
-      showToast(String(err && err.message ? err.message : err), 2400);
-      refreshAgentRuntimes();
-    }
-  });
+  /** Sync custom combo UI + pin width; open menu uses equal L/R inset. */
+  function pinStatusBarSelectWidth(selectEl) {
+    if (!selectEl) return;
+    const wrap = ensureStatusBarCombo(selectEl);
+    if (!wrap) return;
+    const trigger = wrap.querySelector('.sb-combo-trigger');
+    const menu = wrap.querySelector('.sb-combo-menu');
+    if (!trigger || !menu) return;
 
-  function syncAgentCommandFromSnapshot(snapshot) {
-    if (!agentCommandInput || agentCommandSending || agentCommandLocalEdit) return;
-    const cmd = snapshot?.agentCommand || null;
-    if (cmd && cmd.text) {
-      agentCommandInput.value = String(cmd.text);
-      const busy = cmd.status === 'queued' || cmd.status === 'in_flight';
-      agentCommandInput.disabled = busy;
-      if (agentCommandState) {
-        if (cmd.status === 'in_flight') {
-          agentCommandState.textContent = 'Running';
-        } else if (cmd.status === 'queued') {
-          agentCommandState.textContent = 'Queued';
-        } else {
-          agentCommandState.textContent = String(cmd.status || 'busy');
-        }
-      }
-    } else if (!agentCommandSending) {
-      if (document.activeElement !== agentCommandInput) {
-        agentCommandInput.value = '';
-      }
-      agentCommandInput.disabled = false;
-      if (agentCommandState && agentCommandState.textContent === 'Running') {
-        /* keep until delivery event */
-      } else if (agentCommandState && !String(agentCommandState.textContent || '').startsWith('Error')) {
-        if (!['Done', 'Sending…'].includes(agentCommandState.textContent)) {
-          agentCommandState.textContent = 'Idle';
-        }
-      }
+    trigger.disabled = !!selectEl.disabled;
+    const selected = selectEl.selectedOptions?.[0];
+    trigger.textContent = selected?.textContent || '—';
+
+    menu.innerHTML = '';
+    for (const opt of selectEl.options) {
+      const li = document.createElement('li');
+      li.setAttribute('role', 'presentation');
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'sb-combo-option';
+      btn.dataset.value = opt.value;
+      btn.textContent = opt.textContent;
+      btn.disabled = !!opt.disabled;
+      btn.setAttribute('role', 'option');
+      btn.setAttribute('aria-selected', opt.selected ? 'true' : 'false');
+      if (opt.title) btn.title = opt.title;
+      li.appendChild(btn);
+      menu.appendChild(li);
     }
+
+    if (!statusBarSelectMeasureEl) {
+      statusBarSelectMeasureEl = document.createElement('span');
+      // Must stay displayable — `hidden`/`display:none` makes offsetWidth 0.
+      statusBarSelectMeasureEl.setAttribute('aria-hidden', 'true');
+      statusBarSelectMeasureEl.style.position = 'absolute';
+      statusBarSelectMeasureEl.style.left = '-9999px';
+      statusBarSelectMeasureEl.style.top = '0';
+      statusBarSelectMeasureEl.style.visibility = 'hidden';
+      statusBarSelectMeasureEl.style.pointerEvents = 'none';
+      statusBarSelectMeasureEl.style.whiteSpace = 'nowrap';
+      document.body.appendChild(statusBarSelectMeasureEl);
+    }
+    const statusbar = document.getElementById('statusbar');
+    const sbCs = statusbar ? getComputedStyle(statusbar) : null;
+    const cs = window.getComputedStyle(trigger);
+    statusBarSelectMeasureEl.style.font = cs.font;
+    let textW = 0;
+    for (const opt of selectEl.options) {
+      statusBarSelectMeasureEl.textContent = opt.textContent || '';
+      textW = Math.max(textW, statusBarSelectMeasureEl.offsetWidth);
+    }
+    const inset = parseFloat(sbCs?.getPropertyValue('--sb-select-inset')) || 10;
+    const caret = parseFloat(sbCs?.getPropertyValue('--sb-caret-size')) || 12;
+    const pad = inset + inset + caret + 4;
+    const minW = parseFloat(cs.minWidth) || 0;
+    const widthPx = `${Math.max(minW, Math.ceil(textW + pad))}px`;
+    trigger.style.width = widthPx;
+    menu.style.minWidth = widthPx;
   }
-
-  window.monitorApi.onAgentCommandDelivery?.((info) => {
-    if (!agentCommandState) return;
-    if (info?.mode === 'running' || info?.mode === 'sdk') {
-      agentCommandState.textContent = info.runtime ? `Running · ${info.runtime}` : 'Running';
-      agentCommandLocalEdit = false;
-      agentCommandInput && (agentCommandInput.disabled = true);
-    } else if (info?.mode === 'done') {
-      agentCommandState.textContent = 'Done';
-      agentCommandInput && (agentCommandInput.disabled = false);
-      setAgentResultLine(info.resultPreview || 'Done');
-      showToast('Agent turn finished', 1600);
-    } else if (info?.mode === 'error') {
-      const detail = String(info.error || 'Agent failed').trim();
-      agentCommandState.textContent = detail
-        ? `Error · ${detail.length > 36 ? `${detail.slice(0, 36)}…` : detail}`
-        : 'Error';
-      agentCommandInput && (agentCommandInput.disabled = false);
-      setAgentResultLine(detail, { error: true });
-      showToast(detail || 'Agent failed', 4000);
-    }
-  });
-
-  window.monitorApi.onAgentCommandStatus?.((st) => {
-    if (st?.status === 'done' && st.resultPreview) setAgentResultLine(st.resultPreview);
-    if (st?.status === 'error' && st.error) setAgentResultLine(st.error, { error: true });
-  });
-
-  refreshAgentRuntimes();
-
-  agentCommandInput?.addEventListener('input', () => {
-    agentCommandLocalEdit = true;
-    if (agentCommandState && !agentCommandSending) agentCommandState.textContent = 'Editing';
-  });
-
-  agentCommandForm?.addEventListener('submit', async (ev) => {
-    ev.preventDefault();
-    if (!agentCommandInput || agentCommandSending) return;
-    const text = agentCommandInput.value.trim();
-    if (!text) {
-      showToast('Enter a command');
-      return;
-    }
-    agentCommandSending = true;
-    agentCommandLocalEdit = false;
-    agentCommandInput.disabled = true;
-    if (agentCommandState) agentCommandState.textContent = 'Sending…';
-    try {
-      const result = await window.monitorApi.sendAgentCommand({ text });
-      const delivery = result?.delivery;
-      if (delivery?.mode === 'error' || result?.ok === false) {
-        agentCommandState.textContent = 'Error';
-        setAgentResultLine(delivery?.error || 'Agent failed', { error: true });
-        showToast(delivery?.error || 'Agent failed', 3200);
-        agentCommandInput.disabled = false;
-      } else {
-        agentCommandState.textContent = 'Done';
-        setAgentResultLine(delivery?.resultPreview || 'Done');
-        agentCommandInput.value = '';
-        agentCommandInput.disabled = false;
-        showToast(
-          delivery?.runtime ? `Done · ${delivery.runtime}` : 'Done',
-          1600
-        );
-      }
-    } catch (err) {
-      agentCommandInput.disabled = false;
-      agentCommandLocalEdit = true;
-      if (agentCommandState) agentCommandState.textContent = 'Error';
-      setAgentResultLine(String(err && err.message ? err.message : err), { error: true });
-      showToast(String(err && err.message ? err.message : err), 2800);
-    } finally {
-      agentCommandSending = false;
-    }
-  });
-
-  document.getElementById('btn-agent-command-clear')?.addEventListener('click', async () => {
-    try {
-      const result = await window.monitorApi.clearAgentCommand();
-      agentCommandLocalEdit = false;
-      if (agentCommandInput) {
-        agentCommandInput.value = '';
-        agentCommandInput.disabled = false;
-      }
-      if (agentCommandState) agentCommandState.textContent = 'Idle';
-      setAgentResultLine('');
-      showToast(
-        result?.ok ? `Cleared ${result.cleared || 0} command(s)` : (result?.error || 'Clear failed'),
-        2200
-      );
-    } catch (err) {
-      showToast(String(err && err.message ? err.message : err), 2800);
-    }
-  });
 
   function stopStreams() {
     if (es) { try { es.close(); } catch {} es = null; }
@@ -1373,9 +1329,32 @@
   const dsAutoEl = document.getElementById('ds-auto');
   const dsSelectEl = document.getElementById('ds-profile-select');
   const dsMetaEl = document.getElementById('ds-profile-meta');
+  const dsMetaLayoutMq = window.matchMedia('(min-width: 560px)');
+  let lastDesignSystemInfo = null;
+
+  function formatDsProfileMeta(info, wideLayout) {
+    const name = info.activeName || info.activeProfileId || '—';
+    const auto = info.mode !== 'locked';
+    if (wideLayout) {
+      return auto ? `Following Figma · ${name}` : `Locked · ${name}`;
+    }
+    return auto ? `Following ${name}` : `Locked ${name}`;
+  }
+
+  function syncDsProfileMetaLine() {
+    if (!dsMetaEl || !lastDesignSystemInfo) return;
+    const wide = dsMetaLayoutMq.matches;
+    dsMetaEl.textContent = formatDsProfileMeta(lastDesignSystemInfo, wide);
+    dsMetaEl.title = lastDesignSystemInfo.mode !== 'locked'
+      ? 'Auto follows the open library. Pick a system to lock.'
+      : 'Locked until you turn Auto back on.';
+  }
+
+  dsMetaLayoutMq.addEventListener('change', syncDsProfileMetaLine);
 
   function renderDesignSystemSettings(info) {
     if (!info || !dsSelectEl) return;
+    lastDesignSystemInfo = info;
     const profiles = info.profiles || [];
     dsSelectEl.innerHTML = profiles
       .map((p) => {
@@ -1387,14 +1366,8 @@
     if (dsAutoEl) dsAutoEl.checked = auto;
     // Always selectable — picking a system locks Auto so the switcher is usable.
     dsSelectEl.disabled = profiles.length === 0;
-    if (dsMetaEl) {
-      dsMetaEl.textContent = auto
-        ? `Following Figma · ${info.activeName || info.activeProfileId || '—'}`
-        : `Locked · ${info.activeName || info.activeProfileId || '—'}`;
-      dsMetaEl.title = auto
-        ? 'Auto follows the open library. Pick a system to lock.'
-        : 'Locked until you turn Auto back on.';
-    }
+    syncDsProfileMetaLine();
+    pinStatusBarSelectWidth(dsSelectEl);
   }
 
   async function refreshDesignSystemSettings() {

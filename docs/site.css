@@ -49,6 +49,13 @@ html[data-theme="dark"] {
 
 html {
   color-scheme: light dark;
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
 
 body {
@@ -177,23 +184,6 @@ a:hover {
   gap: 2.5rem;
   align-items: center;
   padding-block: 3rem 2.75rem;
-}
-
-.hero-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.75rem;
-  margin-bottom: 1rem;
-  font-family: var(--display);
-  font-weight: 700;
-  font-size: 1.05rem;
-  letter-spacing: -0.02em;
-}
-
-.hero-brand img {
-  width: 48px;
-  height: 48px;
-  border-radius: 10px;
 }
 
 .hero h1 {
@@ -440,6 +430,55 @@ a:hover {
   max-width: var(--measure);
 }
 
+.shot-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.shot-grid.shot-trio {
+  grid-template-columns: 1.2fr 1.2fr 0.7fr;
+}
+
+.shot {
+  margin: 0;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.shot img {
+  width: 100%;
+  height: auto;
+  display: block;
+  background: var(--chrome);
+}
+
+.shot figcaption {
+  padding: 0.65rem 0.85rem 0.85rem;
+  font-size: 0.86rem;
+  color: var(--muted);
+  border-top: 1px solid var(--line);
+}
+
+.shot.shot-phone img {
+  max-height: 520px;
+  width: auto;
+  margin-inline: auto;
+}
+
+.shot.shot-wide {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 880px) {
+  .shot-grid,
+  .shot-grid.shot-trio {
+    grid-template-columns: 1fr;
+  }
+}
+
 .site-footer {
   display: flex;
   flex-wrap: wrap;
@@ -468,14 +507,14 @@ a:hover {
 .guide-toc {
   position: sticky;
   top: 1rem;
-  padding: 0.85rem 0.95rem;
+  padding: 0.85rem 0.95rem 1rem;
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: var(--radius);
 }
 
-.guide-toc h2 {
-  margin: 0 0 0.65rem;
+.guide-toc > h2 {
+  margin: 0 0 0.85rem;
   font-size: 0.72rem;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -483,26 +522,58 @@ a:hover {
   font-family: var(--mono);
 }
 
-.guide-toc ol {
+.guide-toc-group + .guide-toc-group {
+  margin-top: 0.95rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--line);
+}
+
+.guide-toc-group h3 {
+  margin: 0 0 0.45rem;
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-weight: 600;
+}
+
+.guide-toc-group ul {
   margin: 0;
-  padding-left: 1.1rem;
+  padding: 0;
+  list-style: none;
   display: grid;
-  gap: 0.4rem;
+  gap: 0.28rem;
   font-size: 0.88rem;
   font-weight: 600;
 }
 
 .guide-toc a {
+  display: block;
   color: var(--text);
   text-decoration: none;
+  padding: 0.28rem 0.45rem;
+  border-radius: 6px;
 }
 
 .guide-toc a:hover {
   color: var(--sky);
+  background: var(--chrome);
+}
+
+.guide-eyebrow {
+  margin: 0 0 0.35rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--sky);
+  font-family: var(--mono);
 }
 
 .guide-main {
-  max-width: var(--measure);
+  /* Wider than prose measure so In the app screenshots stay readable */
+  max-width: min(52rem, 100%);
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: var(--radius);
@@ -517,8 +588,56 @@ a:hover {
 }
 
 .guide-main .lede {
-  margin: 0 0 1.5rem;
+  margin: 0 0 1.15rem;
   color: var(--muted);
+}
+
+.callout.depends {
+  border-color: color-mix(in srgb, var(--sky) 45%, var(--line));
+  background: color-mix(in srgb, var(--sky) 8%, var(--panel));
+}
+
+.callout.depends ul {
+  margin: 0.45rem 0 0;
+  padding-left: 1.15rem;
+}
+
+.callout.depends li + li {
+  margin-top: 0.25rem;
+}
+
+.ref-link-list {
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.45rem;
+}
+
+.ref-link-list li {
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--chrome);
+}
+
+.ref-link-list strong {
+  display: block;
+  margin-bottom: 0.15rem;
+  font-family: var(--display);
+}
+
+.ref-link-list span {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.attribution-line {
+  margin: 1.5rem 0 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.85rem;
 }
 
 .guide-main h2 {
@@ -532,6 +651,33 @@ a:hover {
 
 .guide-main h2:first-of-type {
   margin-top: 0.5rem;
+}
+
+.guide-main .shot-guide,
+.guide-main .guide-shot-pair {
+  margin: 1rem 0 1.25rem;
+}
+
+.guide-main .shot-guide {
+  display: block;
+}
+
+.guide-main .guide-shot-pair {
+  display: grid;
+  grid-template-columns: 1.35fr 0.75fr;
+  gap: 0.85rem;
+  align-items: start;
+}
+
+.guide-main .shot figcaption strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+@media (max-width: 880px) {
+  .guide-main .guide-shot-pair {
+    grid-template-columns: 1fr;
+  }
 }
 
 .guide-main h3 {
@@ -654,4 +800,53 @@ a:hover {
     flex-direction: column;
     align-items: flex-start;
   }
+}
+
+/* —— Back to top (home + guide) —— */
+.back-to-top {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 1000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.85rem;
+  max-width: calc(100vw - 2rem);
+  padding: 0.6rem 1.05rem;
+  border: 2px solid var(--sky);
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--on-primary);
+  text-decoration: none;
+  font-family: var(--font);
+  font-size: 0.88rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 10px 28px rgba(12, 12, 13, 0.28);
+}
+
+.back-to-top[hidden] {
+  display: none !important;
+}
+
+.back-to-top.is-visible {
+  display: inline-flex;
+}
+
+.back-to-top:hover,
+.back-to-top:focus-visible {
+  background: var(--sky);
+  border-color: var(--sky);
+  color: #fff;
+  outline: none;
+}
+
+html[data-theme="dark"] .back-to-top:hover,
+html[data-theme="dark"] .back-to-top:focus-visible {
+  background: var(--healthy);
+  border-color: var(--healthy);
+  color: #111;
 }
