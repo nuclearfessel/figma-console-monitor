@@ -389,7 +389,7 @@ function createPanel() {
     alwaysOnTop: true,
     skipTaskbar: false,
     backgroundColor: themeBackground(resolveTheme(currentThemePref())),
-    minWidth: 400,
+    minWidth: 460,
     minHeight: 480,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
@@ -399,7 +399,7 @@ function createPanel() {
     icon: loadIcon('app.png'),
   });
 
-  panel.setMinimumSize(400, 480);
+  panel.setMinimumSize(460, 480);
   panel.loadFile(path.join(__dirname, 'index.html'));
   panel.on('close', (e) => {
     if (!app.isQuitting) {
@@ -408,9 +408,9 @@ function createPanel() {
     }
   });
   panel.on('will-resize', (e, newBounds) => {
-    if (newBounds.width >= 400) return;
+    if (newBounds.width >= 460) return;
     e.preventDefault();
-    panel.setBounds({ ...newBounds, width: 400 });
+    panel.setBounds({ ...newBounds, width: 460 });
   });
   panel.webContents.on('did-finish-load', () => {
     try {

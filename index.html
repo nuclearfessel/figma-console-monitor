@@ -978,6 +978,76 @@
       gap: 8px;
     }
     .relay-actions .btn { width: 100%; text-align: center; }
+
+    /* Bottom status bar — designed for minWidth 460, expands cleanly */
+    #statusbar {
+      flex: 0 0 auto;
+      padding: 6px 10px 7px;
+      border-top: 1px solid var(--line);
+      background: var(--chrome);
+    }
+    #statusbar .ds-bar {
+      display: grid;
+      /* Narrow default (460px): Auto + select on row 1, status on row 2 */
+      grid-template-columns: auto minmax(0, 1fr);
+      grid-template-areas:
+        "auto select"
+        "meta meta";
+      gap: 4px 8px;
+      align-items: center;
+      width: 100%;
+      min-width: 0;
+    }
+    #statusbar .ds-label {
+      display: none;
+      grid-area: label;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    #statusbar label.toggle {
+      grid-area: auto;
+      white-space: nowrap;
+      font-size: 12px;
+      gap: 6px;
+    }
+    #statusbar #ds-profile-select {
+      grid-area: select;
+      width: 100%;
+      min-width: 0;
+      max-width: none;
+      height: 28px;
+      padding: 0 8px;
+      text-align: left;
+      font: 500 12px/1 var(--font);
+    }
+    #statusbar #ds-profile-meta {
+      grid-area: meta;
+      margin: 0;
+      min-width: 0;
+      font-size: 11px;
+      line-height: 1.3;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    /* Comfortable single row once there is room past the 460px floor */
+    @media (min-width: 560px) {
+      #statusbar {
+        padding: 6px 12px 6px 16px;
+      }
+      #statusbar .ds-bar {
+        grid-template-columns: auto auto minmax(140px, 1fr) minmax(0, 1.1fr);
+        grid-template-areas: "label auto select meta";
+        gap: 8px 10px;
+      }
+      #statusbar .ds-label { display: block; }
+      #statusbar #ds-profile-meta { font-size: 12px; }
+    }
   </style>
 </head>
 <body>
@@ -1040,6 +1110,17 @@
         <div class="body" id="console"><div class="empty">No messages yet</div></div>
       </section>
     </main>
+
+    <footer id="statusbar" aria-label="Design system">
+      <div class="ds-bar">
+        <span class="ds-label">System</span>
+        <label class="toggle" title="Auto follows the open Figma library. Pick a system to lock.">
+          <input type="checkbox" id="ds-auto" checked /> Auto
+        </label>
+        <select id="ds-profile-select" class="btn" aria-label="Active design system"></select>
+        <div class="meta" id="ds-profile-meta">—</div>
+      </div>
+    </footer>
   </div>
 
   <div id="settings-scrim" hidden></div>
@@ -1058,15 +1139,6 @@
           <button type="button" id="btn-theme-system" role="radio" aria-checked="true" aria-label="System" class="is-active">System</button>
         </div>
         <div class="meta" style="margin-top:8px">Storybook-style chrome. System follows your OS appearance.</div>
-      </div>
-
-      <div class="drawer-block">
-        <h2>Design system</h2>
-        <label class="toggle"><input type="checkbox" id="ds-auto" checked /> Auto from Figma file</label>
-        <div class="meta" style="margin-top:6px">Works with any design system Bridge can see — not only shipped fixtures. Auto follows the open library; picking a system below locks it until you turn Auto back on.</div>
-        <label class="meta" for="ds-profile-select" style="display:block;margin-top:10px">Active system</label>
-        <select id="ds-profile-select" class="btn" style="width:100%;margin-top:4px;text-align:left"></select>
-        <div class="meta" id="ds-profile-meta" style="margin-top:8px">—</div>
       </div>
 
       <div class="drawer-block">

@@ -1091,8 +1091,11 @@
     dsSelectEl.disabled = profiles.length === 0;
     if (dsMetaEl) {
       dsMetaEl.textContent = auto
-        ? `Following Figma · ${info.activeName || info.activeProfileId || '—'} (pick below to lock)`
+        ? `Following Figma · ${info.activeName || info.activeProfileId || '—'}`
         : `Locked · ${info.activeName || info.activeProfileId || '—'}`;
+      dsMetaEl.title = auto
+        ? 'Auto follows the open library. Pick a system to lock.'
+        : 'Locked until you turn Auto back on.';
     }
   }
 
@@ -1149,7 +1152,6 @@
 
   document.getElementById('btn-settings')?.addEventListener('click', () => {
     openSettings();
-    refreshDesignSystemSettings();
     refreshAboutSettings();
   });
   document.getElementById('btn-settings-close')?.addEventListener('click', closeSettings);
