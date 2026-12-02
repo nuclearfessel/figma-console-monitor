@@ -1080,17 +1080,18 @@
     if (!info || !dsSelectEl) return;
     const profiles = info.profiles || [];
     dsSelectEl.innerHTML = profiles
-      .map(
-        (p) =>
-          `<option value="${escapeAttr(p.id)}"${p.id === info.activeProfileId ? ' selected' : ''}>${escapeHtml(p.name)}</option>`
-      )
+      .map((p) => {
+        const label = p.observed ? `${p.name} (from Figma)` : p.name;
+        return `<option value="${escapeAttr(p.id)}"${p.id === info.activeProfileId ? ' selected' : ''}>${escapeHtml(label)}</option>`;
+      })
       .join('');
     const auto = info.mode !== 'locked';
     if (dsAutoEl) dsAutoEl.checked = auto;
-    dsSelectEl.disabled = auto;
+    // Always selectable — picking a system locks Auto so the switcher is usable.
+    dsSelectEl.disabled = profiles.length === 0;
     if (dsMetaEl) {
       dsMetaEl.textContent = auto
-        ? `Following Figma · ${info.activeName || info.activeProfileId || '—'}`
+        ? `Following Figma · ${info.activeName || info.activeProfileId || '—'} (pick below to lock)`
         : `Locked · ${info.activeName || info.activeProfileId || '—'}`;
     }
   }
@@ -1127,7 +1128,6 @@
   });
 
   dsSelectEl?.addEventListener('change', async () => {
-    if (dsAutoEl?.checked) return;
     try {
       const info = await window.monitorApi.setDesignSystem({
         mode: 'locked',
@@ -1135,8 +1135,10 @@
       });
       renderDesignSystemSettings(info);
       await refreshSystemStatus(lastSnapshot);
+      showToast(`Active system · ${info.activeName || info.activeProfileId}`, 1800);
     } catch (err) {
       showToast(String(err.message || err));
+      await refreshDesignSystemSettings();
     }
   });
 

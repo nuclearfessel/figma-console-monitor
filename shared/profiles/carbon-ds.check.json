@@ -1,0 +1,75 @@
+{
+  "id": "carbon-ds",
+  "name": "Carbon Design System",
+  "fixture": false,
+  "dsRoot": {
+    "env": ["DS_ROOT", "CARBON_DS_ROOT"],
+    "sibling": "carbon-ds"
+  },
+  "componentStorybookPrefix": "Carbon/",
+  "paths": {
+    "contracts": "ops/contracts",
+    "components": "src",
+    "snapshot": "ops/system/system-status.snapshot.json",
+    "figmaResults": ".tmp/figma-system-status.json",
+    "guidelines": "design-system",
+    "tokenCandidates": ["design-system"]
+  },
+  "libraries": [
+    {
+      "id": "library",
+      "name": "Carbon Design System",
+      "fileKey": "bVNLdbxEcwIfUdWWHHNzUs",
+      "role": "publisher",
+      "dependsOn": []
+    }
+  ],
+  "areaOrder": ["Components"],
+  "areas": [
+    {
+      "id": "Components",
+      "kind": "contracts",
+      "libraryId": "library"
+    }
+  ],
+  "lanes": {
+    "contracts": { "enabled": true, "optional": false },
+    "lintTokens": { "enabled": false },
+    "docs": { "enabled": true, "optional": true },
+    "storybookLinks": { "enabled": true, "optional": true },
+    "interactions": { "enabled": true, "optional": true },
+    "accessibility": { "enabled": false },
+    "figma": { "enabled": true }
+  },
+  "health": {
+    "foundationsLibraryId": "library",
+    "tokensOnly": true,
+    "required": false,
+    "externalKit": true,
+    "muteOwnershipFindings": true,
+    "muteFindingIds": [
+      "naming-variable-semantic",
+      "naming-path-style",
+      "consistency-delimiter",
+      "consistency-numeric-tokens"
+    ]
+  },
+  "liveAudit": {
+    "omitUntracked": true
+  },
+  "inspection": {
+    "cadenceDays": 90,
+    "paths": {
+      "summary": "ds-inspection/monitor-summary.json",
+      "reportsDir": "ds-inspection/reports",
+      "workOrdersDir": "ds-inspection/work-orders"
+    }
+  },
+  "gapPolicy": {
+    "uncovered": "exception",
+    "omitUntracked": true,
+    "notes": "Carbon Community / IBM-owned kit. Unmapped masters, PascalCase/path renames, boolean prefixes, token descriptions, and kit-structure lint are ownership-external — never flag as local DS debt. Track only contracted preferred-set surfaces.",
+    "updatedAt": "2026-12-02T02:35:00.000Z"
+  },
+  "purpose": "Monitor contracted Carbon playground surfaces in carbon-ds. Do not treat upstream Carbon Figma kit conventions as local debt."
+}

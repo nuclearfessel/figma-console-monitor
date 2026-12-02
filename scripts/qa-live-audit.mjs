@@ -28,6 +28,7 @@ const {
   setActiveProfile,
   getActiveState,
   activePackPath,
+  ensureBridgeObservedProfiles,
 } = require('../lib/check/registry.js');
 
 let failed = 0;
@@ -299,7 +300,9 @@ try {
   const profiles = listProfiles();
   if (!profiles.some((p) => p.id === 'simple-ds')) bad('registry missing simple-ds profile');
   else ok(`profile registry (${profiles.length})`);
-  const sdsKey = pack.componentsFileKey || pack.foundationsFileKey;
+  // Use the fixture profile's own keys — never the active mirrored pack (may be another DS).
+  const sdsProfile = profiles.find((p) => p.id === 'simple-ds');
+  const sdsKey = sdsProfile?.fileKeys?.find((k) => k) || null;
   const mapped = resolveProfileIdForFileKey(sdsKey);
   if (mapped !== 'simple-ds') bad(`fileKey ${sdsKey} should map to simple-ds, got ${mapped}`);
   else ok('fileKey → simple-ds profile map');
@@ -313,6 +316,29 @@ try {
   setActiveProfile('simple-ds', { mode: 'auto' });
   if (getActiveState().mode !== 'auto') bad('failed to restore auto mode');
   else ok('auto mode restored');
+
+  // Any Bridge library — not only shipped fixtures — must become switchable.
+  const observedKey = 'QaBridgeObservedFileKey999';
+  const observed = ensureBridgeObservedProfiles({
+    activeFile: { fileKey: observedKey, fileName: 'QA Observed System' },
+    connectedFiles: [{ fileKey: observedKey, fileName: 'QA Observed System' }],
+  });
+  const observedId = resolveProfileIdForFileKey(observedKey);
+  // First run creates; re-run is idempotent (already mapped).
+  if (!observedId) bad('observed fileKey should map to a profile');
+  else if (observed.created?.length) ok(`bridge observes unmapped systems (${observed.created.join(', ')})`);
+  else ok(`bridge already maps observed system (${observedId})`);
+  ok(`observed fileKey → ${observedId}`);
+  const switchedObs = maybeAutoSwitch(observedKey);
+  if (!switchedObs.switched && switchedObs.profileId !== observedId) {
+    bad('auto-switch should follow Bridge-observed system');
+  } else if (switchedObs.switched || switchedObs.profileId === observedId) {
+    ok('auto-switch follows Bridge-observed system');
+  } else {
+    bad('auto-switch should follow Bridge-observed system');
+  }
+  // Always remirror the Simple DS fixture pack before the rest of the suite.
+  setActiveProfile('simple-ds', { mode: 'auto' });
 } catch (err) {
   bad(`generalized Check! / registry failed: ${err.message}`);
 }

@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-01T20:11:23.254Z",
-  "checkedAt": "2026-12-01T20:11:23.225Z",
-  "source": "D:\\ClaudeLocalExperiments\\simple-ds",
+  "generatedAt": "2026-12-02T02:28:29.938Z",
+  "checkedAt": "2026-12-02T02:28:29.938Z",
+  "source": "D:\\ClaudeLocalExperiments\\carbon-ds",
   "checkProfile": "simple-ds",
   "foundationsFileKey": "tb6xrgqtemqZobLxnZw1Dd",
   "componentsFileKey": "c4gC14LDU788zhrMOZQk35",
@@ -29,44 +29,32 @@
     "required": false
   },
   "lanes": {
-    "contracts": "pass",
-    "lintTokens": "pass",
-    "docs": "pass",
-    "storybookLinks": "pass",
-    "interactions": "pass",
-    "accessibility": "pass",
-    "figma": "pass"
+    "accessibility": "not-run"
   },
   "summary": {
-    "total": 98,
-    "agreeCount": 98,
+    "total": 65,
+    "agreeCount": 65,
     "driftCount": 0,
     "notMirroredCount": 0,
-    "notCheckedCount": 0,
+    "notCheckedCount": 61,
     "byArea": {
       "Foundations": {
         "total": 7,
         "agreeCount": 7,
         "driftCount": 0,
-        "notCheckedCount": 0
-      },
-      "Components": {
-        "total": 33,
-        "agreeCount": 33,
-        "driftCount": 0,
-        "notCheckedCount": 0
+        "notCheckedCount": 7
       },
       "Patterns": {
         "total": 27,
         "agreeCount": 27,
         "driftCount": 0,
-        "notCheckedCount": 0
+        "notCheckedCount": 27
       },
       "Recipes": {
         "total": 27,
         "agreeCount": 27,
         "driftCount": 0,
-        "notCheckedCount": 0
+        "notCheckedCount": 27
       },
       "Guidelines": {
         "total": 4,
@@ -77,7 +65,6 @@
     },
     "areaOrder": [
       "Foundations",
-      "Components",
       "Patterns",
       "Recipes",
       "Guidelines"
@@ -97,14 +84,12 @@
         {
           "id": "generated-tokens",
           "label": "Generated tokens",
-          "status": "Agree",
-          "detail": "check:lint-tokens passed · 2026-12-01T20:11:23.219Z"
+          "status": "Not checked"
         },
         {
           "id": "live-parity",
           "label": "Live Figma parity",
-          "status": "Agree",
-          "detail": "Offline token lint passed · 2026-12-01T20:11:23.219Z. Live Figma Console parity set on Check! when Bridge results are present."
+          "status": "Not checked"
         }
       ]
     },
@@ -120,14 +105,12 @@
         {
           "id": "generated-tokens",
           "label": "Generated tokens",
-          "status": "Agree",
-          "detail": "check:lint-tokens passed · 2026-12-01T20:11:23.219Z"
+          "status": "Not checked"
         },
         {
           "id": "live-parity",
           "label": "Live Figma parity",
-          "status": "Agree",
-          "detail": "Offline token lint passed · 2026-12-01T20:11:23.219Z. Live Figma Console parity set on Check! when Bridge results are present."
+          "status": "Not checked"
         }
       ]
     },
@@ -143,14 +126,12 @@
         {
           "id": "generated-tokens",
           "label": "Generated tokens",
-          "status": "Agree",
-          "detail": "check:lint-tokens passed · 2026-12-01T20:11:23.219Z"
+          "status": "Not checked"
         },
         {
           "id": "live-parity",
           "label": "Live Figma parity",
-          "status": "Agree",
-          "detail": "Offline token lint passed · 2026-12-01T20:11:23.219Z. Live Figma Console parity set on Check! when Bridge results are present."
+          "status": "Not checked"
         }
       ]
     },
@@ -166,14 +147,12 @@
         {
           "id": "generated-tokens",
           "label": "Generated tokens",
-          "status": "Agree",
-          "detail": "check:lint-tokens passed · 2026-12-01T20:11:23.219Z"
+          "status": "Not checked"
         },
         {
           "id": "live-parity",
           "label": "Live Figma parity",
-          "status": "Agree",
-          "detail": "Offline token lint passed · 2026-12-01T20:11:23.219Z. Live Figma Console parity set on Check! when Bridge results are present."
+          "status": "Not checked"
         }
       ]
     },
@@ -189,14 +168,12 @@
         {
           "id": "generated-tokens",
           "label": "Generated tokens",
-          "status": "Agree",
-          "detail": "check:lint-tokens passed · 2026-12-01T20:11:23.219Z"
+          "status": "Not checked"
         },
         {
           "id": "live-parity",
           "label": "Live Figma parity",
-          "status": "Agree",
-          "detail": "Offline token lint passed · 2026-12-01T20:11:23.219Z. Live Figma Console parity set on Check! when Bridge results are present."
+          "status": "Not checked"
         }
       ]
     },
@@ -212,14 +189,12 @@
         {
           "id": "generated-tokens",
           "label": "Generated tokens",
-          "status": "Agree",
-          "detail": "check:lint-tokens passed · 2026-12-01T20:11:23.219Z"
+          "status": "Not checked"
         },
         {
           "id": "live-parity",
           "label": "Live Figma parity",
-          "status": "Agree",
-          "detail": "Offline token lint passed · 2026-12-01T20:11:23.219Z. Live Figma Console parity set on Check! when Bridge results are present."
+          "status": "Not checked"
         }
       ]
     },
@@ -235,971 +210,12 @@
         {
           "id": "generated-tokens",
           "label": "Generated tokens",
-          "status": "Agree",
-          "detail": "check:lint-tokens passed · 2026-12-01T20:11:23.219Z"
+          "status": "Not checked"
         },
         {
           "id": "live-parity",
           "label": "Live Figma parity",
-          "status": "Agree",
-          "detail": "Offline token lint passed · 2026-12-01T20:11:23.219Z. Live Figma Console parity set on Check! when Bridge results are present."
-        }
-      ]
-    },
-    {
-      "area": "Components",
-      "name": "Accordion",
-      "storybookTitle": "Components/Accordion",
-      "fileKey": "c4gC14LDU788zhrMOZQk35",
-      "nodeId": "7753:4779",
-      "source": "figma",
-      "agrees": true,
-      "checks": [
-        {
-          "id": "figma-node",
-          "label": "Figma node",
-          "status": "Agree",
-          "detail": "Lint 0 · 7753:4779"
-        },
-        {
-          "id": "property-names",
-          "label": "Property names",
-          "status": "Agree",
-          "detail": "Every prop has pairWith or omit."
-        },
-        {
-          "id": "storybook-title",
-          "label": "Storybook title",
-          "status": "Agree",
-          "detail": "Components/Accordion · check:storybook-links pass"
-        }
-      ]
-    },
-    {
-      "area": "Components",
-      "name": "Button",
-      "storybookTitle": "Components/Button",
-      "fileKey": "c4gC14LDU788zhrMOZQk35",
-      "nodeId": "4185:3778",
-      "source": "figma",
-      "agrees": true,
-      "checks": [
-        {
-          "id": "figma-node",
-          "label": "Figma node",
-          "status": "Agree",
-          "detail": "Lint 0 · 4185:3778"
-        },
-        {
-          "id": "property-names",
-          "label": "Property names",
-          "status": "Agree",
-          "detail": "Every prop has pairWith or omit."
-        },
-        {
-          "id": "storybook-title",
-          "label": "Storybook title",
-          "status": "Agree",
-          "detail": "Components/Button · check:storybook-links pass"
-        }
-      ]
-    },
-    {
-      "area": "Components",
-      "name": "ButtonDanger",
-      "storybookTitle": "Components/ButtonDanger",
-      "fileKey": "c4gC14LDU788zhrMOZQk35",
-      "nodeId": "185:852",
-      "source": "figma",
-      "agrees": true,
-      "checks": [
-        {
-          "id": "figma-node",
-          "label": "Figma node",
-          "status": "Agree",
-          "detail": "Lint 0 · 185:852"
-        },
-        {
-          "id": "property-names",
-          "label": "Property names",
-          "status": "Agree",
-          "detail": "Every prop has pairWith or omit."
-        },
-        {
-          "id": "storybook-title",
-          "label": "Storybook title",
-          "status": "Agree",
-          "detail": "Components/ButtonDanger · check:storybook-links pass"
-        }
-      ]
-    },
-    {
-      "area": "Components",
-      "name": "ButtonGroup",
-      "storybookTitle": "Components/ButtonGroup",
-      "fileKey": "c4gC14LDU788zhrMOZQk35",
-      "nodeId": "2072:9432",
-      "source": "figma",
-      "agrees": true,
-      "checks": [
-        {
-          "id": "figma-node",
-          "label": "Figma node",
-          "status": "Agree",
-          "detail": "Lint 0 · 2072:9432"
-        },
-        {
-          "id": "property-names",
-          "label": "Property names",
-          "status": "Agree",
-          "detail": "Every prop has pairWith or omit."
-        },
-        {
-          "id": "storybook-title",
-          "label": "Storybook title",
-          "status": "Agree",
-          "detail": "Components/ButtonGroup · check:storybook-links pass"
-        }
-      ]
-    },
-    {
-      "area": "Components",
-      "name": "Calendar",
-      "storybookTitle": "Components/Calendar",
-      "fileKey": "c4gC14LDU788zhrMOZQk35",
-      "nodeId": "4333:9262",
-      "source": "figma",
-      "agrees": true,
-      "checks": [
-        {
-          "id": "figma-node",
-          "label": "Figma node",
-          "status": "Agree",
-          "detail": "Lint 0 · 4333:9262"
-        },
-        {
-          "id": "property-names",
-          "label": "Property names",
-          "status": "Agree",
-          "detail": "Every prop has pairWith or omit."
-        },
-        {
-          "id": "storybook-title",
-          "label": "Storybook title",
-          "status": "Agree",
-          "detail": "Components/Calendar · check:storybook-links pass"
-        }
-      ]
-    },
-    {
-      "area": "Components",
-      "name": "Card",
-      "storybookTitle": "Components/Card",
-      "fileKey": "c4gC14LDU788zhrMOZQk35",
-      "nodeId": "2142:11380",
-      "source": "figma",
-      "agrees": true,
-      "checks": [
-        {
-          "id": "figma-node",
-          "label": "Figma node",
-          "status": "Agree",
-          "detail": "Lint 0 · 2142:11380"
-        },
-        {
-          "id": "property-names",
-          "label": "Property names",
-          "status": "Agree",
-          "detail": "Every prop has pairWith or omit."
-        },
-        {
-          "id": "storybook-title",
-          "label": "Storybook title",
-          "status": "Agree",
-          "detail": "Components/Card · check:storybook-links pass"
-        }
-      ]
-    },
-    {
-      "area": "Components",
-      "name": "CheckboxField",
-      "storybookTitle": "Components/CheckboxField",
-      "fileKey": "c4gC14LDU788zhrMOZQk35",
-      "nodeId": "9762:1441",
-      "source": "figma",
-      "agrees": true,
-      "checks": [
-        {
-          "id": "figma-node",
-          "label": "Figma node",
-          "status": "Agree",
-          "detail": "Lint 0 · 9762:1441"
-        },
-        {
-          "id": "property-names",
-          "label": "Property names",
-          "status": "Agree",
-          "detail": "Every prop has pairWith or omit."
-        },
-        {
-          "id": "storybook-title",
-          "label": "Storybook title",
-          "status": "Agree",
-          "detail": "Components/CheckboxField · check:storybook-links pass"
-        }
-      ]
-    },
-    {
-      "area": "Components",
-      "name": "DateInputField",
-      "storybookTitle": "Components/DateInputField",
-      "fileKey": "c4gC14LDU788zhrMOZQk35",
-      "nodeId": "4302:7505",
-      "source": "figma",
-      "agrees": true,
-      "checks": [
-        {
-          "id": "figma-node",
-          "label": "Figma node",
-          "status": "Agree",
-          "detail": "Lint 0 · 4302:7505"
-        },
-        {
-          "id": "property-names",
-          "label": "Property names",
-          "status": "Agree",
-          "detail": "Every prop has pairWith or omit."
-        },
-        {
-          "id": "storybook-title",
-          "label": "Storybook title",
-          "status": "Agree",
-          "detail": "Components/DateInputField · check:storybook-links pass"
-        }
-      ]
-    },
-    {
-      "area": "Components",
-      "name": "DatePickerField",
-      "storybookTitle": "Components/DatePickerField",
-      "fileKey": "c4gC14LDU788zhrMOZQk35",
-      "nodeId": "4300:6892",
-      "source": "figma",
-      "agrees": true,
-      "checks": [
-        {
-          "id": "figma-node",
-          "label": "Figma node",
-          "status": "Agree",
-          "detail": "Lint 0 · 4300:6892"
-        },
-        {
-          "id": "property-names",
-          "label": "Property names",
-          "status": "Agree",
-          "detail": "Every prop has pairWith or omit."
-        },
-        {
-          "id": "storybook-title",
-          "label": "Storybook title",
-          "status": "Agree",
-          "detail": "Components/DatePickerField · check:storybook-links pass"
-        }
-      ]
-    },
-    {
-      "area": "Components",
-      "name": "Dialog",
-      "storybookTitle": "Components/Dialog",
-      "fileKey": "c4gC14LDU788zhrMOZQk35",
-      "nodeId": "192:31534",
-      "source": "figma",
-      "agrees": true,
-      "checks": [
-        {
-          "id": "figma-node",
-          "label": "Figma node",
-          "status": "Agree",
-          "detail": "Lint 0 · 192:31534"
-        },
-        {
-          "id": "property-names",
-          "label": "Property names",
-          "status": "Agree",
-          "detail": "Every prop has pairWith or omit."
-        },
-        {
-          "id": "storybook-title",
-          "label": "Storybook title",
-          "status": "Agree",
-          "detail": "Components/Dialog · check:storybook-links pass"
-        }
-      ]
-    },
-    {
-      "area": "Components",
-      "name": "Flex",
-      "storybookTitle": "Components/Flex",
-      "fileKey": "c4gC14LDU788zhrMOZQk35",
-      "nodeId": "3051:11887",
-      "source": "figma",
-      "agrees": true,
-      "checks": [
-        {
-          "id": "figma-node",
-          "label": "Figma node",
-          "status": "Agree",
-          "detail": "Lint 0 · 3051:11887"
-        },
-        {
-          "id": "property-names",
-          "label": "Property names",
-          "status": "Agree",
-          "detail": "Every prop has pairWith or omit."
-        },
-        {
-          "id": "storybook-title",
-          "label": "Storybook title",
-          "status": "Agree",
-          "detail": "Components/Flex · check:storybook-links pass"
-        }
-      ]
-    },
-    {
-      "area": "Components",
-      "name": "FlexItem",
-      "storybookTitle": "Components/FlexItem",
-      "fileKey": "c4gC14LDU788zhrMOZQk35",
-      "nodeId": "3051:11890",
-      "source": "figma",
-      "agrees": true,
-      "checks": [
-        {
-          "id": "figma-node",
-          "label": "Figma node",
-          "status": "Agree",
-          "detail": "Lint 0 · 3051:11890"
-        },
-        {
-          "id": "property-names",
-          "label": "Property names",
-          "status": "Agree",
-          "detail": "Every prop has pairWith or omit."
-        },
-        {
-          "id": "storybook-title",
-          "label": "Storybook title",
-          "status": "Agree",
-          "detail": "Components/FlexItem · check:storybook-links pass"
-        }
-      ]
-    },
-    {
-      "area": "Components",
-      "name": "Footer",
-      "storybookTitle": "Components/Footer",
-      "fileKey": "c4gC14LDU788zhrMOZQk35",
-      "nodeId": "321:11357",
-      "source": "figma",
-      "agrees": true,
-      "checks": [
-        {
-          "id": "figma-node",
-          "label": "Figma node",
-          "status": "Agree",
-          "detail": "Lint 0 · 321:11357"
-        },
-        {
-          "id": "property-names",
-          "label": "Property names",
-          "status": "Agree",
-          "detail": "Every prop has pairWith or omit."
-        },
-        {
-          "id": "storybook-title",
-          "label": "Storybook title",
-          "status": "Agree",
-          "detail": "Components/Footer · check:storybook-links pass"
-        }
-      ]
-    },
-    {
-      "area": "Components",
-      "name": "Header",
-      "storybookTitle": "Components/Header",
-      "fileKey": "c4gC14LDU788zhrMOZQk35",
-      "nodeId": "2287:22651",
-      "source": "figma",
-      "agrees": true,
-      "checks": [
-        {
-          "id": "figma-node",
-          "label": "Figma node",
-          "status": "Agree",
-          "detail": "Lint 0 · mobile closed pad 24; open vertical gap 64 pad 32/24; drawer auth fill · 2287:22651"
-        },
-        {
-          "id": "property-names",
-          "label": "Property names",
-          "status": "Agree",
-          "detail": "Every prop has pairWith or omit."
-        },
-        {
-          "id": "storybook-title",
-          "label": "Storybook title",
-          "status": "Agree",
-          "detail": "Components/Header · check:storybook-links pass"
-        }
-      ]
-    },
-    {
-      "area": "Components",
-      "name": "IconButton",
-      "storybookTitle": "Components/IconButton",
-      "fileKey": "c4gC14LDU788zhrMOZQk35",
-      "nodeId": "11:11508",
-      "source": "figma",
-      "agrees": true,
-      "checks": [
-        {
-          "id": "figma-node",
-          "label": "Figma node",
-          "status": "Agree",
-          "detail": "Lint 0 · 11:11508"
-        },
-        {
-          "id": "property-names",
-          "label": "Property names",
-          "status": "Agree",
-          "detail": "Every prop has pairWith or omit."
-        },
-        {
-          "id": "storybook-title",
-          "label": "Storybook title",
-          "status": "Agree",
-          "detail": "Components/IconButton · check:storybook-links pass"
-        }
-      ]
-    },
-    {
-      "area": "Components",
-      "name": "Icons",
-      "storybookTitle": "Components/Icons",
-      "fileKey": "c4gC14LDU788zhrMOZQk35",
-      "nodeId": "3051:11902",
-      "source": "figma",
-      "agrees": true,
-      "checks": [
-        {
-          "id": "figma-node",
-          "label": "Figma node",
-          "status": "Agree",
-          "detail": "Lint 0 · 3051:11902"
-        },
-        {
-          "id": "property-names",
-          "label": "Property names",
-          "status": "Agree",
-          "detail": "Every prop has pairWith or omit."
-        },
-        {
-          "id": "storybook-title",
-          "label": "Storybook title",
-          "status": "Agree",
-          "detail": "Components/Icons · check:storybook-links pass"
-        }
-      ]
-    },
-    {
-      "area": "Components",
-      "name": "Image",
-      "storybookTitle": "Components/Image",
-      "fileKey": "c4gC14LDU788zhrMOZQk35",
-      "nodeId": "3051:11901",
-      "source": "figma",
-      "agrees": true,
-      "checks": [
-        {
-          "id": "figma-node",
-          "label": "Figma node",
-          "status": "Agree",
-          "detail": "Lint 0 · 3051:11901"
-        },
-        {
-          "id": "property-names",
-          "label": "Property names",
-          "status": "Agree",
-          "detail": "Every prop has pairWith or omit."
-        },
-        {
-          "id": "storybook-title",
-          "label": "Storybook title",
-          "status": "Agree",
-          "detail": "Components/Image · check:storybook-links pass"
-        }
-      ]
-    },
-    {
-      "area": "Components",
-      "name": "InputField",
-      "storybookTitle": "Components/InputField",
-      "fileKey": "c4gC14LDU788zhrMOZQk35",
-      "nodeId": "2136:2263",
-      "source": "figma",
-      "agrees": true,
-      "checks": [
-        {
-          "id": "figma-node",
-          "label": "Figma node",
-          "status": "Agree",
-          "detail": "Lint 0 · 2136:2263"
-        },
-        {
-          "id": "property-names",
-          "label": "Property names",
-          "status": "Agree",
-          "detail": "Every prop has pairWith or omit."
-        },
-        {
-          "id": "storybook-title",
-          "label": "Storybook title",
-          "status": "Agree",
-          "detail": "Components/InputField · check:storybook-links pass"
-        }
-      ]
-    },
-    {
-      "area": "Components",
-      "name": "Menu",
-      "storybookTitle": "Components/Menu",
-      "fileKey": "c4gC14LDU788zhrMOZQk35",
-      "nodeId": "9762:720",
-      "source": "figma",
-      "agrees": true,
-      "checks": [
-        {
-          "id": "figma-node",
-          "label": "Figma node",
-          "status": "Agree",
-          "detail": "Lint 0 · 9762:720"
-        },
-        {
-          "id": "property-names",
-          "label": "Property names",
-          "status": "Agree",
-          "detail": "Every prop has pairWith or omit."
-        },
-        {
-          "id": "storybook-title",
-          "label": "Storybook title",
-          "status": "Agree",
-          "detail": "Components/Menu · check:storybook-links pass"
-        }
-      ]
-    },
-    {
-      "area": "Components",
-      "name": "MenuItem",
-      "storybookTitle": "Components/MenuItem",
-      "fileKey": "c4gC14LDU788zhrMOZQk35",
-      "nodeId": "9762:743",
-      "source": "figma",
-      "agrees": true,
-      "checks": [
-        {
-          "id": "figma-node",
-          "label": "Figma node",
-          "status": "Agree",
-          "detail": "Lint 0 · 9762:743"
-        },
-        {
-          "id": "property-names",
-          "label": "Property names",
-          "status": "Agree",
-          "detail": "Every prop has pairWith or omit."
-        },
-        {
-          "id": "storybook-title",
-          "label": "Storybook title",
-          "status": "Agree",
-          "detail": "Components/MenuItem · check:storybook-links pass"
-        }
-      ]
-    },
-    {
-      "area": "Components",
-      "name": "Navigation",
-      "storybookTitle": "Components/Navigation",
-      "fileKey": "c4gC14LDU788zhrMOZQk35",
-      "nodeId": "2194:14984",
-      "source": "figma",
-      "agrees": true,
-      "checks": [
-        {
-          "id": "figma-node",
-          "label": "Figma node",
-          "status": "Agree",
-          "detail": "Lint 0 · 2194:14984"
-        },
-        {
-          "id": "property-names",
-          "label": "Property names",
-          "status": "Agree",
-          "detail": "Every prop has pairWith or omit."
-        },
-        {
-          "id": "storybook-title",
-          "label": "Storybook title",
-          "status": "Agree",
-          "detail": "Components/Navigation · check:storybook-links pass"
-        }
-      ]
-    },
-    {
-      "area": "Components",
-      "name": "Notification",
-      "storybookTitle": "Components/Notification",
-      "fileKey": "c4gC14LDU788zhrMOZQk35",
-      "nodeId": "124:8256",
-      "source": "figma",
-      "agrees": true,
-      "checks": [
-        {
-          "id": "figma-node",
-          "label": "Figma node",
-          "status": "Agree",
-          "detail": "Lint 0 · 124:8256"
-        },
-        {
-          "id": "property-names",
-          "label": "Property names",
-          "status": "Agree",
-          "detail": "Every prop has pairWith or omit."
-        },
-        {
-          "id": "storybook-title",
-          "label": "Storybook title",
-          "status": "Agree",
-          "detail": "Components/Notification · check:storybook-links pass"
-        }
-      ]
-    },
-    {
-      "area": "Components",
-      "name": "Pagination",
-      "storybookTitle": "Components/Pagination",
-      "fileKey": "c4gC14LDU788zhrMOZQk35",
-      "nodeId": "9762:899",
-      "source": "figma",
-      "agrees": true,
-      "checks": [
-        {
-          "id": "figma-node",
-          "label": "Figma node",
-          "status": "Agree",
-          "detail": "Lint 0 · 9762:899"
-        },
-        {
-          "id": "property-names",
-          "label": "Property names",
-          "status": "Agree",
-          "detail": "Every prop has pairWith or omit."
-        },
-        {
-          "id": "storybook-title",
-          "label": "Storybook title",
-          "status": "Agree",
-          "detail": "Components/Pagination · check:storybook-links pass"
-        }
-      ]
-    },
-    {
-      "area": "Components",
-      "name": "RadioField",
-      "storybookTitle": "Components/RadioField",
-      "fileKey": "c4gC14LDU788zhrMOZQk35",
-      "nodeId": "9762:1412",
-      "source": "figma",
-      "agrees": true,
-      "checks": [
-        {
-          "id": "figma-node",
-          "label": "Figma node",
-          "status": "Agree",
-          "detail": "Lint 0 · 9762:1412"
-        },
-        {
-          "id": "property-names",
-          "label": "Property names",
-          "status": "Agree",
-          "detail": "Every prop has pairWith or omit."
-        },
-        {
-          "id": "storybook-title",
-          "label": "Storybook title",
-          "status": "Agree",
-          "detail": "Components/RadioField · check:storybook-links pass"
-        }
-      ]
-    },
-    {
-      "area": "Components",
-      "name": "Search",
-      "storybookTitle": "Components/Search",
-      "fileKey": "c4gC14LDU788zhrMOZQk35",
-      "nodeId": "2236:14989",
-      "source": "figma",
-      "agrees": true,
-      "checks": [
-        {
-          "id": "figma-node",
-          "label": "Figma node",
-          "status": "Agree",
-          "detail": "Lint 0 · 2236:14989"
-        },
-        {
-          "id": "property-names",
-          "label": "Property names",
-          "status": "Agree",
-          "detail": "Every prop has pairWith or omit."
-        },
-        {
-          "id": "storybook-title",
-          "label": "Storybook title",
-          "status": "Agree",
-          "detail": "Components/Search · check:storybook-links pass"
-        }
-      ]
-    },
-    {
-      "area": "Components",
-      "name": "SelectField",
-      "storybookTitle": "Components/SelectField",
-      "fileKey": "c4gC14LDU788zhrMOZQk35",
-      "nodeId": "2136:2336",
-      "source": "figma",
-      "agrees": true,
-      "checks": [
-        {
-          "id": "figma-node",
-          "label": "Figma node",
-          "status": "Agree",
-          "detail": "Lint 0 · 2136:2336"
-        },
-        {
-          "id": "property-names",
-          "label": "Property names",
-          "status": "Agree",
-          "detail": "Every prop has pairWith or omit."
-        },
-        {
-          "id": "storybook-title",
-          "label": "Storybook title",
-          "status": "Agree",
-          "detail": "Components/SelectField · check:storybook-links pass"
-        }
-      ]
-    },
-    {
-      "area": "Components",
-      "name": "SliderField",
-      "storybookTitle": "Components/SliderField",
-      "fileKey": "c4gC14LDU788zhrMOZQk35",
-      "nodeId": "589:17676",
-      "source": "figma",
-      "agrees": true,
-      "checks": [
-        {
-          "id": "figma-node",
-          "label": "Figma node",
-          "status": "Agree",
-          "detail": "Lint 0 · 589:17676"
-        },
-        {
-          "id": "property-names",
-          "label": "Property names",
-          "status": "Agree",
-          "detail": "Every prop has pairWith or omit."
-        },
-        {
-          "id": "storybook-title",
-          "label": "Storybook title",
-          "status": "Agree",
-          "detail": "Components/SliderField · check:storybook-links pass"
-        }
-      ]
-    },
-    {
-      "area": "Components",
-      "name": "SwitchField",
-      "storybookTitle": "Components/SwitchField",
-      "fileKey": "c4gC14LDU788zhrMOZQk35",
-      "nodeId": "9762:1902",
-      "source": "figma",
-      "agrees": true,
-      "checks": [
-        {
-          "id": "figma-node",
-          "label": "Figma node",
-          "status": "Agree",
-          "detail": "Lint 0 · 9762:1902"
-        },
-        {
-          "id": "property-names",
-          "label": "Property names",
-          "status": "Agree",
-          "detail": "Every prop has pairWith or omit."
-        },
-        {
-          "id": "storybook-title",
-          "label": "Storybook title",
-          "status": "Agree",
-          "detail": "Components/SwitchField · check:storybook-links pass"
-        }
-      ]
-    },
-    {
-      "area": "Components",
-      "name": "Tabs",
-      "storybookTitle": "Components/Tabs",
-      "fileKey": "c4gC14LDU788zhrMOZQk35",
-      "nodeId": "3729:13362",
-      "source": "figma",
-      "agrees": true,
-      "checks": [
-        {
-          "id": "figma-node",
-          "label": "Figma node",
-          "status": "Agree",
-          "detail": "Lint 0 · 3729:13362"
-        },
-        {
-          "id": "property-names",
-          "label": "Property names",
-          "status": "Agree",
-          "detail": "Every prop has pairWith or omit."
-        },
-        {
-          "id": "storybook-title",
-          "label": "Storybook title",
-          "status": "Agree",
-          "detail": "Components/Tabs · check:storybook-links pass"
-        }
-      ]
-    },
-    {
-      "area": "Components",
-      "name": "Tag",
-      "storybookTitle": "Components/Tag",
-      "fileKey": "c4gC14LDU788zhrMOZQk35",
-      "nodeId": "56:8830",
-      "source": "figma",
-      "agrees": true,
-      "checks": [
-        {
-          "id": "figma-node",
-          "label": "Figma node",
-          "status": "Agree",
-          "detail": "Lint 0 · 56:8830"
-        },
-        {
-          "id": "property-names",
-          "label": "Property names",
-          "status": "Agree",
-          "detail": "Every prop has pairWith or omit."
-        },
-        {
-          "id": "storybook-title",
-          "label": "Storybook title",
-          "status": "Agree",
-          "detail": "Components/Tag · check:storybook-links pass"
-        }
-      ]
-    },
-    {
-      "area": "Components",
-      "name": "TextareaField",
-      "storybookTitle": "Components/TextareaField",
-      "fileKey": "c4gC14LDU788zhrMOZQk35",
-      "nodeId": "9762:3088",
-      "source": "figma",
-      "agrees": true,
-      "checks": [
-        {
-          "id": "figma-node",
-          "label": "Figma node",
-          "status": "Agree",
-          "detail": "Lint 0 · 9762:3088"
-        },
-        {
-          "id": "property-names",
-          "label": "Property names",
-          "status": "Agree",
-          "detail": "Every prop has pairWith or omit."
-        },
-        {
-          "id": "storybook-title",
-          "label": "Storybook title",
-          "status": "Agree",
-          "detail": "Components/TextareaField · check:storybook-links pass"
-        }
-      ]
-    },
-    {
-      "area": "Components",
-      "name": "TextLink",
-      "storybookTitle": "Components/TextLink",
-      "fileKey": "c4gC14LDU788zhrMOZQk35",
-      "nodeId": "2087:8483",
-      "source": "figma",
-      "agrees": true,
-      "checks": [
-        {
-          "id": "figma-node",
-          "label": "Figma node",
-          "status": "Agree",
-          "detail": "Lint 0 · 2087:8483"
-        },
-        {
-          "id": "property-names",
-          "label": "Property names",
-          "status": "Agree",
-          "detail": "Every prop has pairWith or omit."
-        },
-        {
-          "id": "storybook-title",
-          "label": "Storybook title",
-          "status": "Agree",
-          "detail": "Components/TextLink · check:storybook-links pass"
-        }
-      ]
-    },
-    {
-      "area": "Components",
-      "name": "Tooltip",
-      "storybookTitle": "Components/Tooltip",
-      "fileKey": "c4gC14LDU788zhrMOZQk35",
-      "nodeId": "315:32700",
-      "source": "figma",
-      "agrees": true,
-      "checks": [
-        {
-          "id": "figma-node",
-          "label": "Figma node",
-          "status": "Agree",
-          "detail": "Lint 0 · 315:32700"
-        },
-        {
-          "id": "property-names",
-          "label": "Property names",
-          "status": "Agree",
-          "detail": "Every prop has pairWith or omit."
-        },
-        {
-          "id": "storybook-title",
-          "label": "Storybook title",
-          "status": "Agree",
-          "detail": "Components/Tooltip · check:storybook-links pass"
+          "status": "Not checked"
         }
       ]
     },
@@ -1232,8 +248,7 @@
         {
           "id": "composition-parity",
           "label": "Composition parity",
-          "status": "Agree",
-          "detail": "Patterns masters · docs pass · interactions pass · 2026-12-01T20:11:23.219Z"
+          "status": "Not checked"
         }
       ]
     },
@@ -1266,8 +281,7 @@
         {
           "id": "composition-parity",
           "label": "Composition parity",
-          "status": "Agree",
-          "detail": "Patterns masters · docs pass · interactions pass · 2026-12-01T20:11:23.219Z"
+          "status": "Not checked"
         }
       ]
     },
@@ -1300,8 +314,7 @@
         {
           "id": "composition-parity",
           "label": "Composition parity",
-          "status": "Agree",
-          "detail": "Patterns masters · docs pass · interactions pass · 2026-12-01T20:11:23.219Z"
+          "status": "Not checked"
         }
       ]
     },
@@ -1334,8 +347,7 @@
         {
           "id": "composition-parity",
           "label": "Composition parity",
-          "status": "Agree",
-          "detail": "Patterns masters · docs pass · interactions pass · 2026-12-01T20:11:23.219Z"
+          "status": "Not checked"
         }
       ]
     },
@@ -1368,8 +380,7 @@
         {
           "id": "composition-parity",
           "label": "Composition parity",
-          "status": "Agree",
-          "detail": "Patterns masters · docs pass · interactions pass · 2026-12-01T20:11:23.219Z"
+          "status": "Not checked"
         }
       ]
     },
@@ -1402,8 +413,7 @@
         {
           "id": "composition-parity",
           "label": "Composition parity",
-          "status": "Agree",
-          "detail": "Patterns masters · docs pass · interactions pass · 2026-12-01T20:11:23.219Z"
+          "status": "Not checked"
         }
       ]
     },
@@ -1436,8 +446,7 @@
         {
           "id": "composition-parity",
           "label": "Composition parity",
-          "status": "Agree",
-          "detail": "Patterns masters · docs pass · interactions pass · 2026-12-01T20:11:23.219Z"
+          "status": "Not checked"
         }
       ]
     },
@@ -1470,8 +479,7 @@
         {
           "id": "composition-parity",
           "label": "Composition parity",
-          "status": "Agree",
-          "detail": "Patterns masters · docs pass · interactions pass · 2026-12-01T20:11:23.219Z"
+          "status": "Not checked"
         }
       ]
     },
@@ -1504,8 +512,7 @@
         {
           "id": "composition-parity",
           "label": "Composition parity",
-          "status": "Agree",
-          "detail": "Patterns masters · docs pass · interactions pass · 2026-12-01T20:11:23.219Z"
+          "status": "Not checked"
         }
       ]
     },
@@ -1538,8 +545,7 @@
         {
           "id": "composition-parity",
           "label": "Composition parity",
-          "status": "Agree",
-          "detail": "Patterns masters · docs pass · interactions pass · 2026-12-01T20:11:23.219Z"
+          "status": "Not checked"
         }
       ]
     },
@@ -1572,8 +578,7 @@
         {
           "id": "composition-parity",
           "label": "Composition parity",
-          "status": "Agree",
-          "detail": "Patterns masters · docs pass · interactions pass · 2026-12-01T20:11:23.219Z"
+          "status": "Not checked"
         }
       ]
     },
@@ -1606,8 +611,7 @@
         {
           "id": "composition-parity",
           "label": "Composition parity",
-          "status": "Agree",
-          "detail": "Patterns masters · docs pass · interactions pass · 2026-12-01T20:11:23.219Z"
+          "status": "Not checked"
         }
       ]
     },
@@ -1640,8 +644,7 @@
         {
           "id": "composition-parity",
           "label": "Composition parity",
-          "status": "Agree",
-          "detail": "Patterns masters · docs pass · interactions pass · 2026-12-01T20:11:23.219Z"
+          "status": "Not checked"
         }
       ]
     },
@@ -1674,8 +677,7 @@
         {
           "id": "composition-parity",
           "label": "Composition parity",
-          "status": "Agree",
-          "detail": "Patterns masters · docs pass · interactions pass · 2026-12-01T20:11:23.219Z"
+          "status": "Not checked"
         }
       ]
     },
@@ -1708,8 +710,7 @@
         {
           "id": "composition-parity",
           "label": "Composition parity",
-          "status": "Agree",
-          "detail": "Patterns masters · docs pass · interactions pass · 2026-12-01T20:11:23.219Z"
+          "status": "Not checked"
         }
       ]
     },
@@ -1742,8 +743,7 @@
         {
           "id": "composition-parity",
           "label": "Composition parity",
-          "status": "Agree",
-          "detail": "Patterns masters · docs pass · interactions pass · 2026-12-01T20:11:23.219Z"
+          "status": "Not checked"
         }
       ]
     },
@@ -1776,8 +776,7 @@
         {
           "id": "composition-parity",
           "label": "Composition parity",
-          "status": "Agree",
-          "detail": "Patterns masters · docs pass · interactions pass · 2026-12-01T20:11:23.219Z"
+          "status": "Not checked"
         }
       ]
     },
@@ -1810,8 +809,7 @@
         {
           "id": "composition-parity",
           "label": "Composition parity",
-          "status": "Agree",
-          "detail": "Patterns masters · docs pass · interactions pass · 2026-12-01T20:11:23.219Z"
+          "status": "Not checked"
         }
       ]
     },
@@ -1844,8 +842,7 @@
         {
           "id": "composition-parity",
           "label": "Composition parity",
-          "status": "Agree",
-          "detail": "Patterns masters · docs pass · interactions pass · 2026-12-01T20:11:23.219Z"
+          "status": "Not checked"
         }
       ]
     },
@@ -1878,8 +875,7 @@
         {
           "id": "composition-parity",
           "label": "Composition parity",
-          "status": "Agree",
-          "detail": "Patterns masters · docs pass · interactions pass · 2026-12-01T20:11:23.219Z"
+          "status": "Not checked"
         }
       ]
     },
@@ -1912,8 +908,7 @@
         {
           "id": "composition-parity",
           "label": "Composition parity",
-          "status": "Agree",
-          "detail": "Patterns masters · docs pass · interactions pass · 2026-12-01T20:11:23.219Z"
+          "status": "Not checked"
         }
       ]
     },
@@ -1946,8 +941,7 @@
         {
           "id": "composition-parity",
           "label": "Composition parity",
-          "status": "Agree",
-          "detail": "Patterns masters · docs pass · interactions pass · 2026-12-01T20:11:23.219Z"
+          "status": "Not checked"
         }
       ]
     },
@@ -1980,8 +974,7 @@
         {
           "id": "composition-parity",
           "label": "Composition parity",
-          "status": "Agree",
-          "detail": "Patterns masters · docs pass · interactions pass · 2026-12-01T20:11:23.219Z"
+          "status": "Not checked"
         }
       ]
     },
@@ -2014,8 +1007,7 @@
         {
           "id": "composition-parity",
           "label": "Composition parity",
-          "status": "Agree",
-          "detail": "Patterns masters · docs pass · interactions pass · 2026-12-01T20:11:23.219Z"
+          "status": "Not checked"
         }
       ]
     },
@@ -2048,8 +1040,7 @@
         {
           "id": "composition-parity",
           "label": "Composition parity",
-          "status": "Agree",
-          "detail": "Patterns masters · docs pass · interactions pass · 2026-12-01T20:11:23.219Z"
+          "status": "Not checked"
         }
       ]
     },
@@ -2082,8 +1073,7 @@
         {
           "id": "composition-parity",
           "label": "Composition parity",
-          "status": "Agree",
-          "detail": "Patterns masters · docs pass · interactions pass · 2026-12-01T20:11:23.219Z"
+          "status": "Not checked"
         }
       ]
     },
@@ -2116,8 +1106,7 @@
         {
           "id": "composition-parity",
           "label": "Composition parity",
-          "status": "Agree",
-          "detail": "Patterns masters · docs pass · interactions pass · 2026-12-01T20:11:23.219Z"
+          "status": "Not checked"
         }
       ]
     },
@@ -2150,8 +1139,7 @@
         {
           "id": "composition-parity",
           "label": "Composition parity",
-          "status": "Agree",
-          "detail": "Recipes gallery · docs pass · interactions pass · 2026-12-01T20:11:23.219Z"
+          "status": "Not checked"
         }
       ]
     },
@@ -2184,8 +1172,7 @@
         {
           "id": "composition-parity",
           "label": "Composition parity",
-          "status": "Agree",
-          "detail": "Recipes gallery · docs pass · interactions pass · 2026-12-01T20:11:23.219Z"
+          "status": "Not checked"
         }
       ]
     },
@@ -2218,8 +1205,7 @@
         {
           "id": "composition-parity",
           "label": "Composition parity",
-          "status": "Agree",
-          "detail": "Recipes gallery · docs pass · interactions pass · 2026-12-01T20:11:23.219Z"
+          "status": "Not checked"
         }
       ]
     },
@@ -2252,8 +1238,7 @@
         {
           "id": "composition-parity",
           "label": "Composition parity",
-          "status": "Agree",
-          "detail": "Recipes gallery · docs pass · interactions pass · 2026-12-01T20:11:23.219Z"
+          "status": "Not checked"
         }
       ]
     },
@@ -2286,8 +1271,7 @@
         {
           "id": "composition-parity",
           "label": "Composition parity",
-          "status": "Agree",
-          "detail": "Recipes gallery · docs pass · interactions pass · 2026-12-01T20:11:23.219Z"
+          "status": "Not checked"
         }
       ]
     },
@@ -2320,8 +1304,7 @@
         {
           "id": "composition-parity",
           "label": "Composition parity",
-          "status": "Agree",
-          "detail": "Recipes gallery · docs pass · interactions pass · 2026-12-01T20:11:23.219Z"
+          "status": "Not checked"
         }
       ]
     },
@@ -2354,8 +1337,7 @@
         {
           "id": "composition-parity",
           "label": "Composition parity",
-          "status": "Agree",
-          "detail": "Recipes gallery · docs pass · interactions pass · 2026-12-01T20:11:23.219Z"
+          "status": "Not checked"
         }
       ]
     },
@@ -2388,8 +1370,7 @@
         {
           "id": "composition-parity",
           "label": "Composition parity",
-          "status": "Agree",
-          "detail": "Recipes gallery · docs pass · interactions pass · 2026-12-01T20:11:23.219Z"
+          "status": "Not checked"
         }
       ]
     },
@@ -2422,8 +1403,7 @@
         {
           "id": "composition-parity",
           "label": "Composition parity",
-          "status": "Agree",
-          "detail": "Recipes gallery · docs pass · interactions pass · 2026-12-01T20:11:23.219Z"
+          "status": "Not checked"
         }
       ]
     },
@@ -2456,8 +1436,7 @@
         {
           "id": "composition-parity",
           "label": "Composition parity",
-          "status": "Agree",
-          "detail": "Recipes gallery · docs pass · interactions pass · 2026-12-01T20:11:23.219Z"
+          "status": "Not checked"
         }
       ]
     },
@@ -2490,8 +1469,7 @@
         {
           "id": "composition-parity",
           "label": "Composition parity",
-          "status": "Agree",
-          "detail": "Recipes gallery · docs pass · interactions pass · 2026-12-01T20:11:23.219Z"
+          "status": "Not checked"
         }
       ]
     },
@@ -2524,8 +1502,7 @@
         {
           "id": "composition-parity",
           "label": "Composition parity",
-          "status": "Agree",
-          "detail": "Recipes gallery · docs pass · interactions pass · 2026-12-01T20:11:23.219Z"
+          "status": "Not checked"
         }
       ]
     },
@@ -2558,8 +1535,7 @@
         {
           "id": "composition-parity",
           "label": "Composition parity",
-          "status": "Agree",
-          "detail": "Recipes gallery · docs pass · interactions pass · 2026-12-01T20:11:23.219Z"
+          "status": "Not checked"
         }
       ]
     },
@@ -2592,8 +1568,7 @@
         {
           "id": "composition-parity",
           "label": "Composition parity",
-          "status": "Agree",
-          "detail": "Recipes gallery · docs pass · interactions pass · 2026-12-01T20:11:23.219Z"
+          "status": "Not checked"
         }
       ]
     },
@@ -2626,8 +1601,7 @@
         {
           "id": "composition-parity",
           "label": "Composition parity",
-          "status": "Agree",
-          "detail": "Recipes gallery · docs pass · interactions pass · 2026-12-01T20:11:23.219Z"
+          "status": "Not checked"
         }
       ]
     },
@@ -2660,8 +1634,7 @@
         {
           "id": "composition-parity",
           "label": "Composition parity",
-          "status": "Agree",
-          "detail": "Recipes gallery · docs pass · interactions pass · 2026-12-01T20:11:23.219Z"
+          "status": "Not checked"
         }
       ]
     },
@@ -2694,8 +1667,7 @@
         {
           "id": "composition-parity",
           "label": "Composition parity",
-          "status": "Agree",
-          "detail": "Recipes gallery · docs pass · interactions pass · 2026-12-01T20:11:23.219Z"
+          "status": "Not checked"
         }
       ]
     },
@@ -2728,8 +1700,7 @@
         {
           "id": "composition-parity",
           "label": "Composition parity",
-          "status": "Agree",
-          "detail": "Recipes gallery · docs pass · interactions pass · 2026-12-01T20:11:23.219Z"
+          "status": "Not checked"
         }
       ]
     },
@@ -2762,8 +1733,7 @@
         {
           "id": "composition-parity",
           "label": "Composition parity",
-          "status": "Agree",
-          "detail": "Recipes gallery · docs pass · interactions pass · 2026-12-01T20:11:23.219Z"
+          "status": "Not checked"
         }
       ]
     },
@@ -2796,8 +1766,7 @@
         {
           "id": "composition-parity",
           "label": "Composition parity",
-          "status": "Agree",
-          "detail": "Recipes gallery · docs pass · interactions pass · 2026-12-01T20:11:23.219Z"
+          "status": "Not checked"
         }
       ]
     },
@@ -2830,8 +1799,7 @@
         {
           "id": "composition-parity",
           "label": "Composition parity",
-          "status": "Agree",
-          "detail": "Recipes gallery · docs pass · interactions pass · 2026-12-01T20:11:23.219Z"
+          "status": "Not checked"
         }
       ]
     },
@@ -2864,8 +1832,7 @@
         {
           "id": "composition-parity",
           "label": "Composition parity",
-          "status": "Agree",
-          "detail": "Recipes gallery · docs pass · interactions pass · 2026-12-01T20:11:23.219Z"
+          "status": "Not checked"
         }
       ]
     },
@@ -2898,8 +1865,7 @@
         {
           "id": "composition-parity",
           "label": "Composition parity",
-          "status": "Agree",
-          "detail": "Recipes gallery · docs pass · interactions pass · 2026-12-01T20:11:23.219Z"
+          "status": "Not checked"
         }
       ]
     },
@@ -2932,8 +1898,7 @@
         {
           "id": "composition-parity",
           "label": "Composition parity",
-          "status": "Agree",
-          "detail": "Recipes gallery · docs pass · interactions pass · 2026-12-01T20:11:23.219Z"
+          "status": "Not checked"
         }
       ]
     },
@@ -2966,8 +1931,7 @@
         {
           "id": "composition-parity",
           "label": "Composition parity",
-          "status": "Agree",
-          "detail": "Recipes gallery · docs pass · interactions pass · 2026-12-01T20:11:23.219Z"
+          "status": "Not checked"
         }
       ]
     },
@@ -3000,8 +1964,7 @@
         {
           "id": "composition-parity",
           "label": "Composition parity",
-          "status": "Agree",
-          "detail": "Recipes gallery · docs pass · interactions pass · 2026-12-01T20:11:23.219Z"
+          "status": "Not checked"
         }
       ]
     },
@@ -3034,8 +1997,7 @@
         {
           "id": "composition-parity",
           "label": "Composition parity",
-          "status": "Agree",
-          "detail": "Recipes gallery · docs pass · interactions pass · 2026-12-01T20:11:23.219Z"
+          "status": "Not checked"
         }
       ]
     },
@@ -3051,8 +2013,7 @@
         {
           "id": "design-code-intent",
           "label": "Design ↔ code intent",
-          "status": "Agree",
-          "detail": "Guidelines docs · docs pass · storybook-links pass · 2026-12-01T20:11:23.219Z"
+          "status": "Agree"
         }
       ]
     },
@@ -3068,8 +2029,7 @@
         {
           "id": "design-code-intent",
           "label": "Design ↔ code intent",
-          "status": "Agree",
-          "detail": "Guidelines docs · docs pass · storybook-links pass · 2026-12-01T20:11:23.219Z"
+          "status": "Agree"
         }
       ]
     },
@@ -3085,8 +2045,7 @@
         {
           "id": "design-code-intent",
           "label": "Design ↔ code intent",
-          "status": "Agree",
-          "detail": "Guidelines docs · docs pass · storybook-links pass · 2026-12-01T20:11:23.219Z"
+          "status": "Agree"
         }
       ]
     },
@@ -3102,8 +2061,7 @@
         {
           "id": "design-code-intent",
           "label": "Design ↔ code intent",
-          "status": "Agree",
-          "detail": "Guidelines docs · docs pass · storybook-links pass · 2026-12-01T20:11:23.219Z"
+          "status": "Agree"
         }
       ]
     }
@@ -3111,45 +2069,45 @@
   "purpose": "Catch drift between Figma design and code/Storybook/docs — same gate vocabulary as Check!. Fixture pack sourced from the Simple DS test repo.",
   "fixture": "simple-ds",
   "inspection": {
-    "date": "2026-08-01",
-    "overall": 74,
-    "status": "needs-work",
+    "date": "2026-12-01",
+    "overall": 88,
+    "status": "good",
     "stations": [
       {
         "id": "01-coverage",
         "label": "Coverage gaps",
-        "score": 7,
-        "status": "yellow"
+        "score": 9,
+        "status": "green"
       },
       {
         "id": "02-best-practices",
         "label": "Best practices",
-        "score": 8,
+        "score": 9,
         "status": "green"
       },
       {
         "id": "03-accessibility",
         "label": "Accessibility",
-        "score": 7,
-        "status": "yellow"
+        "score": 9,
+        "status": "green"
       },
       {
         "id": "04-shared-language",
         "label": "Shared language",
-        "score": 8,
+        "score": 9,
         "status": "green"
       },
       {
         "id": "05-testing",
         "label": "Testing / validation",
-        "score": 6,
-        "status": "yellow"
+        "score": 9,
+        "status": "green"
       },
       {
         "id": "06-orchestration",
         "label": "Orchestration",
-        "score": 7,
-        "status": "yellow"
+        "score": 8,
+        "status": "green"
       },
       {
         "id": "07-governance",
@@ -3160,8 +2118,8 @@
       {
         "id": "08-feedback",
         "label": "Feedback / adoption",
-        "score": 5,
-        "status": "yellow"
+        "score": 9,
+        "status": "green"
       },
       {
         "id": "09-machine-docs",
@@ -3176,15 +2134,18 @@
         "status": "green"
       }
     ],
-    "workOrderPath": "ds-inspection/work-orders/2026-08-01-work-order.md",
-    "reportPath": "ds-inspection/reports/2026-08-01-inspection.md",
-    "source": "fixture",
+    "workOrderPath": "ds-inspection/work-orders/2026-12-01-work-order.md",
+    "reportPath": "ds-inspection/reports/2026-12-01-inspection.md",
+    "source": "check-evidence",
+    "placeholder": false,
     "cadenceDays": 90,
-    "due": true
+    "ageDays": 1,
+    "due": false,
+    "daysOverdue": 0
   },
   "gapPolicy": {
     "uncovered": "extend",
-    "notes": "Compose from the catalog first. Local extensions need an exception note until contributed upstream. Fixture policy for Simple DS QA only.",
-    "updatedAt": "2026-08-01T18:00:00.000Z"
+    "notes": "Compose from the catalog and contracts first. Local extensions need an exception note until contributed upstream.",
+    "updatedAt": "2026-12-01T21:37:00.000Z"
   }
 }

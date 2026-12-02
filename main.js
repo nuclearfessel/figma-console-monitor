@@ -21,6 +21,7 @@ const {
 const {
   maybeAutoSwitch,
   designSystemInfo,
+  ensureBridgeObservedProfiles,
   setActiveProfile,
   getActiveState,
 } = require('./lib/check/registry');
@@ -63,16 +64,27 @@ function notifyDesignSystem(info) {
   }
 }
 
-/** Auto-switch status pack when Bridge active file belongs to another Check! profile. */
-function considerDesignSystemSwitch(fileKey) {
+/**
+ * Register Bridge-observed libraries that lack a Check! profile, then auto-switch
+ * when the active file maps to another profile.
+ */
+function considerDesignSystemSwitch(fileKey, snapshot = null) {
+  let observed = { created: [] };
+  try {
+    if (snapshot) observed = ensureBridgeObservedProfiles(snapshot) || { created: [] };
+  } catch (err) {
+    console.error('ensureBridgeObservedProfiles failed', err);
+  }
   const result = maybeAutoSwitch(fileKey);
   const state = getActiveState();
-  if (result.switched || state.profileId !== lastDesignSystemProfileId) {
+  const switched = !!result.switched || state.profileId !== lastDesignSystemProfileId;
+  if (switched || (observed.created && observed.created.length)) {
     lastDesignSystemProfileId = state.profileId;
     notifyDesignSystem({
       ...designSystemInfo(),
       switched: !!result.switched,
-      reason: result.reason || null,
+      reason: result.reason || (observed.created?.length ? 'bridge-observed' : null),
+      observedCreated: observed.created || [],
     });
   }
   return result;
@@ -233,7 +245,7 @@ async function followForegroundFigmaFile(title) {
           fileName: match.fileName,
         },
       };
-      considerDesignSystemSwitch(match.fileKey);
+      considerDesignSystemSwitch(match.fileKey, lastMonitorSnapshot);
     }
   } catch {
     // MCP may be restarting
@@ -465,7 +477,7 @@ async function refreshDiscovery() {
         persistBridgeSnapshot(mon.body);
         if (mon.body.activeFile?.fileKey) {
           lastFollowedFileKey = mon.body.activeFile.fileKey;
-          considerDesignSystemSwitch(mon.body.activeFile.fileKey);
+          considerDesignSystemSwitch(mon.body.activeFile.fileKey, mon.body);
         }
         setTrayState(mon.body.bridgeConnected ? 'green' : 'yellow');
       } else setTrayState('yellow');
@@ -544,7 +556,7 @@ function persistBridgeSnapshot(snapshot) {
 
 function statusWithDismissals(snapshot) {
   const fileKey = snapshot?.activeFile?.fileKey || null;
-  if (fileKey) considerDesignSystemSwitch(fileKey);
+  if (snapshot || fileKey) considerDesignSystemSwitch(fileKey, snapshot || null);
   if (snapshot) persistBridgeSnapshot(snapshot);
   const status = publicStatus(loadPack(), snapshot || null, {
     dismissedUntracked: loadDismissedSet(dismissedStorePath()),
@@ -746,7 +758,7 @@ ipcMain.handle('design-system:set', async (_e, payload) => {
       lastMonitorSnapshot?.activeFile?.fileKey ||
       payload?.fileKey ||
       null;
-    if (fileKey) considerDesignSystemSwitch(fileKey);
+    if (fileKey) considerDesignSystemSwitch(fileKey, lastMonitorSnapshot);
     const info = designSystemInfo();
     notifyDesignSystem({ ...info, switched: true, reason: 'settings-auto' });
     return info;

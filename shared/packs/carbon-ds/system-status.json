@@ -1,0 +1,1384 @@
+{
+  "generatedAt": "2026-12-02T02:32:41.135Z",
+  "checkedAt": "2026-12-02T02:36:00.000Z",
+  "source": "D:\\ClaudeLocalExperiments\\carbon-ds",
+  "checkProfile": "carbon-ds",
+  "foundationsFileKey": null,
+  "componentsFileKey": null,
+  "componentStorybookPrefix": "Carbon/",
+  "libraries": [
+    {
+      "id": "library",
+      "name": "Carbon Design System",
+      "fileKey": "bVNLdbxEcwIfUdWWHHNzUs",
+      "role": "publisher",
+      "dependsOn": []
+    }
+  ],
+  "health": {
+    "foundationsLibraryId": "library",
+    "tokensOnly": true,
+    "required": false,
+    "externalKit": true,
+    "muteOwnershipFindings": true,
+    "muteFindingIds": [
+      "naming-variable-semantic",
+      "naming-path-style",
+      "consistency-delimiter",
+      "consistency-numeric-tokens"
+    ]
+  },
+  "liveAudit": {
+    "omitUntracked": true
+  },
+  "lanes": {
+    "accessibility": "not-run"
+  },
+  "summary": {
+    "total": 45,
+    "agreeCount": 45,
+    "driftCount": 0,
+    "notMirroredCount": 0,
+    "notCheckedCount": 0,
+    "byArea": {
+      "Components": {
+        "total": 45,
+        "agreeCount": 45,
+        "driftCount": 0,
+        "notCheckedCount": 0
+      }
+    },
+    "areaOrder": [
+      "Components"
+    ],
+    "drifts": []
+  },
+  "surfaces": [
+    {
+      "area": "Components",
+      "name": "Accordion",
+      "storybookTitle": "Carbon/Accordion",
+      "fileKey": "bVNLdbxEcwIfUdWWHHNzUs",
+      "nodeId": "2154:8478",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "bVNLdbxEcwIfUdWWHHNzUs · 2154:8478"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Carbon/Accordion"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "AIExplainability",
+      "storybookTitle": "Carbon/AIExplainability",
+      "fileKey": "bVNLdbxEcwIfUdWWHHNzUs",
+      "nodeId": "57561:3508",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "bVNLdbxEcwIfUdWWHHNzUs · 57561:3508"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Carbon/AIExplainability"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "AILabel",
+      "storybookTitle": "Carbon/AILabel",
+      "fileKey": "bVNLdbxEcwIfUdWWHHNzUs",
+      "nodeId": "51447:1916",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "bVNLdbxEcwIfUdWWHHNzUs · 51447:1916"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Carbon/AILabel"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "AILayer",
+      "storybookTitle": "Carbon/AILayer",
+      "fileKey": "bVNLdbxEcwIfUdWWHHNzUs",
+      "nodeId": "51447:122453",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "bVNLdbxEcwIfUdWWHHNzUs · 51447:122453"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Carbon/AILayer"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "Breadcrumb",
+      "storybookTitle": "Carbon/Breadcrumb",
+      "fileKey": "bVNLdbxEcwIfUdWWHHNzUs",
+      "nodeId": "104376:11673",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "bVNLdbxEcwIfUdWWHHNzUs · 104376:11673"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Carbon/Breadcrumb"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "Button",
+      "storybookTitle": "Carbon/Button",
+      "fileKey": "bVNLdbxEcwIfUdWWHHNzUs",
+      "nodeId": "1854:1776",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "bVNLdbxEcwIfUdWWHHNzUs · 1854:1776"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Carbon/Button"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "Checkbox",
+      "storybookTitle": "Carbon/Checkbox",
+      "fileKey": "bVNLdbxEcwIfUdWWHHNzUs",
+      "nodeId": "3193:29303",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "bVNLdbxEcwIfUdWWHHNzUs · 3193:29303"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Carbon/Checkbox"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "CodeSnippet",
+      "storybookTitle": "Carbon/CodeSnippet",
+      "fileKey": "bVNLdbxEcwIfUdWWHHNzUs",
+      "nodeId": "4266:103999",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "bVNLdbxEcwIfUdWWHHNzUs · 4266:103999"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Carbon/CodeSnippet"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "ContainedList",
+      "storybookTitle": "Carbon/ContainedList",
+      "fileKey": "bVNLdbxEcwIfUdWWHHNzUs",
+      "nodeId": "16193:272726",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "bVNLdbxEcwIfUdWWHHNzUs · 16193:272726"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Carbon/ContainedList"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "ContentSwitcher",
+      "storybookTitle": "Carbon/ContentSwitcher",
+      "fileKey": "bVNLdbxEcwIfUdWWHHNzUs",
+      "nodeId": "10151:402486",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "bVNLdbxEcwIfUdWWHHNzUs · 10151:402486"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Carbon/ContentSwitcher"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "DataTable",
+      "storybookTitle": "Carbon/DataTable",
+      "fileKey": "bVNLdbxEcwIfUdWWHHNzUs",
+      "nodeId": "4630:268268",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "bVNLdbxEcwIfUdWWHHNzUs · 4630:268268"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Carbon/DataTable"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "DatePicker",
+      "storybookTitle": "Carbon/DatePicker",
+      "fileKey": "bVNLdbxEcwIfUdWWHHNzUs",
+      "nodeId": "17544:266985",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "bVNLdbxEcwIfUdWWHHNzUs · 17544:266985"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Carbon/DatePicker"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "Dropdown",
+      "storybookTitle": "Carbon/Dropdown",
+      "fileKey": "bVNLdbxEcwIfUdWWHHNzUs",
+      "nodeId": "14032:290635",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "bVNLdbxEcwIfUdWWHHNzUs · 14032:290635"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Carbon/Dropdown"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "FileUploader",
+      "storybookTitle": "Carbon/FileUploader",
+      "fileKey": "bVNLdbxEcwIfUdWWHHNzUs",
+      "nodeId": "5465:294860",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "bVNLdbxEcwIfUdWWHHNzUs · 5465:294860"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Carbon/FileUploader"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "Form",
+      "storybookTitle": "Carbon/Form",
+      "fileKey": "bVNLdbxEcwIfUdWWHHNzUs",
+      "nodeId": "3897:51336",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "bVNLdbxEcwIfUdWWHHNzUs · 3897:51336"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Carbon/Form"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "Link",
+      "storybookTitle": "Carbon/Link",
+      "fileKey": "bVNLdbxEcwIfUdWWHHNzUs",
+      "nodeId": "50111:991",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "bVNLdbxEcwIfUdWWHHNzUs · 50111:991"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Carbon/Link"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "List",
+      "storybookTitle": "Carbon/List",
+      "fileKey": "bVNLdbxEcwIfUdWWHHNzUs",
+      "nodeId": "3284:27553",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "bVNLdbxEcwIfUdWWHHNzUs · 3284:27553"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Carbon/List"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "Loading",
+      "storybookTitle": "Carbon/Loading",
+      "fileKey": "bVNLdbxEcwIfUdWWHHNzUs",
+      "nodeId": "78017:897920",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "bVNLdbxEcwIfUdWWHHNzUs · 78017:897920"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Carbon/Loading"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "Menu",
+      "storybookTitle": "Carbon/Menu",
+      "fileKey": "bVNLdbxEcwIfUdWWHHNzUs",
+      "nodeId": "31131:96397",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "bVNLdbxEcwIfUdWWHHNzUs · 31131:96397"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Carbon/Menu"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "MenuButton",
+      "storybookTitle": "Carbon/MenuButton",
+      "fileKey": "bVNLdbxEcwIfUdWWHHNzUs",
+      "nodeId": "31420:317548",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "bVNLdbxEcwIfUdWWHHNzUs · 31420:317548"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Carbon/MenuButton"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "Modal",
+      "storybookTitle": "Carbon/Modal",
+      "fileKey": "bVNLdbxEcwIfUdWWHHNzUs",
+      "nodeId": "4080:55366",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "bVNLdbxEcwIfUdWWHHNzUs · 4080:55366"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Carbon/Modal"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "Notification",
+      "storybookTitle": "Carbon/Notification",
+      "fileKey": "bVNLdbxEcwIfUdWWHHNzUs",
+      "nodeId": "84336:35011",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "bVNLdbxEcwIfUdWWHHNzUs · 84336:35011"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Carbon/Notification"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "NumberInput",
+      "storybookTitle": "Carbon/NumberInput",
+      "fileKey": "bVNLdbxEcwIfUdWWHHNzUs",
+      "nodeId": "19893:290998",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "bVNLdbxEcwIfUdWWHHNzUs · 19893:290998"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Carbon/NumberInput"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "Pagination",
+      "storybookTitle": "Carbon/Pagination",
+      "fileKey": "bVNLdbxEcwIfUdWWHHNzUs",
+      "nodeId": "3889:50204",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "bVNLdbxEcwIfUdWWHHNzUs · 3889:50204"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Carbon/Pagination"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "PasswordInput",
+      "storybookTitle": "Carbon/PasswordInput",
+      "fileKey": "bVNLdbxEcwIfUdWWHHNzUs",
+      "nodeId": "5621:280380",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "bVNLdbxEcwIfUdWWHHNzUs · 5621:280380"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Carbon/PasswordInput"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "Popover",
+      "storybookTitle": "Carbon/Popover",
+      "fileKey": "bVNLdbxEcwIfUdWWHHNzUs",
+      "nodeId": "9125:400576",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "bVNLdbxEcwIfUdWWHHNzUs · 9125:400576"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Carbon/Popover"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "ProgressBar",
+      "storybookTitle": "Carbon/ProgressBar",
+      "fileKey": "bVNLdbxEcwIfUdWWHHNzUs",
+      "nodeId": "9506:402924",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "bVNLdbxEcwIfUdWWHHNzUs · 9506:402924"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Carbon/ProgressBar"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "ProgressIndicator",
+      "storybookTitle": "Carbon/ProgressIndicator",
+      "fileKey": "bVNLdbxEcwIfUdWWHHNzUs",
+      "nodeId": "3925:58667",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "bVNLdbxEcwIfUdWWHHNzUs · 3925:58667"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Carbon/ProgressIndicator"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "RadioButton",
+      "storybookTitle": "Carbon/RadioButton",
+      "fileKey": "bVNLdbxEcwIfUdWWHHNzUs",
+      "nodeId": "2930:23442",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "bVNLdbxEcwIfUdWWHHNzUs · 2930:23442"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Carbon/RadioButton"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "Search",
+      "storybookTitle": "Carbon/Search",
+      "fileKey": "bVNLdbxEcwIfUdWWHHNzUs",
+      "nodeId": "2805:21056",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "bVNLdbxEcwIfUdWWHHNzUs · 2805:21056"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Carbon/Search"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "Select",
+      "storybookTitle": "Carbon/Select",
+      "fileKey": "bVNLdbxEcwIfUdWWHHNzUs",
+      "nodeId": "17650:274860",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "bVNLdbxEcwIfUdWWHHNzUs · 17650:274860"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Carbon/Select"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "Slider",
+      "storybookTitle": "Carbon/Slider",
+      "fileKey": "bVNLdbxEcwIfUdWWHHNzUs",
+      "nodeId": "3673:40574",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "bVNLdbxEcwIfUdWWHHNzUs · 3673:40574"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Carbon/Slider"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "StructuredList",
+      "storybookTitle": "Carbon/StructuredList",
+      "fileKey": "bVNLdbxEcwIfUdWWHHNzUs",
+      "nodeId": "11797:285083",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "bVNLdbxEcwIfUdWWHHNzUs · 11797:285083"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Carbon/StructuredList"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "Tabs",
+      "storybookTitle": "Carbon/Tabs",
+      "fileKey": "bVNLdbxEcwIfUdWWHHNzUs",
+      "nodeId": "3890:50605",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "bVNLdbxEcwIfUdWWHHNzUs · 3890:50605"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Carbon/Tabs"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "Tag",
+      "storybookTitle": "Carbon/Tag",
+      "fileKey": "bVNLdbxEcwIfUdWWHHNzUs",
+      "nodeId": "16031:269750",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "bVNLdbxEcwIfUdWWHHNzUs · 16031:269750"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Carbon/Tag"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "TextArea",
+      "storybookTitle": "Carbon/TextArea",
+      "fileKey": "bVNLdbxEcwIfUdWWHHNzUs",
+      "nodeId": "14494:263111",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "bVNLdbxEcwIfUdWWHHNzUs · 14494:263111"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Carbon/TextArea"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "TextInput",
+      "storybookTitle": "Carbon/TextInput",
+      "fileKey": "bVNLdbxEcwIfUdWWHHNzUs",
+      "nodeId": "15784:271032",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "bVNLdbxEcwIfUdWWHHNzUs · 15784:271032"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Carbon/TextInput"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "Tile",
+      "storybookTitle": "Carbon/Tile",
+      "fileKey": "bVNLdbxEcwIfUdWWHHNzUs",
+      "nodeId": "20125:279432",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "bVNLdbxEcwIfUdWWHHNzUs · 20125:279432"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Carbon/Tile"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "Toggle",
+      "storybookTitle": "Carbon/Toggle",
+      "fileKey": "bVNLdbxEcwIfUdWWHHNzUs",
+      "nodeId": "3038:25739",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "bVNLdbxEcwIfUdWWHHNzUs · 3038:25739"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Carbon/Toggle"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "Toggletip",
+      "storybookTitle": "Carbon/Toggletip",
+      "fileKey": "bVNLdbxEcwIfUdWWHHNzUs",
+      "nodeId": "9384:402406",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "bVNLdbxEcwIfUdWWHHNzUs · 9384:402406"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Carbon/Toggletip"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "Tooltip",
+      "storybookTitle": "Carbon/Tooltip",
+      "fileKey": "bVNLdbxEcwIfUdWWHHNzUs",
+      "nodeId": "3684:40507",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "bVNLdbxEcwIfUdWWHHNzUs · 3684:40507"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Carbon/Tooltip"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "TreeView",
+      "storybookTitle": "Carbon/TreeView",
+      "fileKey": "bVNLdbxEcwIfUdWWHHNzUs",
+      "nodeId": "11948:286738",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "bVNLdbxEcwIfUdWWHHNzUs · 11948:286738"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Carbon/TreeView"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "UIShellHeader",
+      "storybookTitle": "Carbon/UIShellHeader",
+      "fileKey": "bVNLdbxEcwIfUdWWHHNzUs",
+      "nodeId": "92123:1663",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "bVNLdbxEcwIfUdWWHHNzUs · 92123:1663"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Carbon/UIShellHeader"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "UIShellHeaderPanel",
+      "storybookTitle": "Carbon/UIShellHeaderPanel",
+      "fileKey": "bVNLdbxEcwIfUdWWHHNzUs",
+      "nodeId": "2282:13907",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "bVNLdbxEcwIfUdWWHHNzUs · 2282:13907"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Carbon/UIShellHeaderPanel"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "UIShellSideNav",
+      "storybookTitle": "Carbon/UIShellSideNav",
+      "fileKey": "bVNLdbxEcwIfUdWWHHNzUs",
+      "nodeId": "6227:297201",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "bVNLdbxEcwIfUdWWHHNzUs · 6227:297201"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Carbon/UIShellSideNav"
+        }
+      ]
+    }
+  ],
+  "purpose": "Monitor contracted Carbon playground surfaces in carbon-ds. Do not treat upstream Carbon Figma kit conventions as local debt.",
+  "inspection": {
+    "date": "2026-12-02",
+    "overall": null,
+    "status": "unavailable",
+    "stations": [],
+    "workOrderPath": null,
+    "reportPath": null,
+    "source": "placeholder",
+    "placeholder": true,
+    "cadenceDays": 90,
+    "ageDays": 0,
+    "due": false,
+    "daysOverdue": 0
+  },
+  "gapPolicy": {
+    "uncovered": "exception",
+    "notes": "Carbon Community kit ownership — unmapped masters and kit naming/description/structure findings are never local DS debt.",
+    "updatedAt": "2026-12-02T02:36:00.000Z",
+    "omitUntracked": true
+  }
+}
