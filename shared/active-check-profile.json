@@ -1,6 +1,6 @@
 {
-  "profile": "shared/profiles/simple-ds.check.json",
-  "profileId": "simple-ds",
+  "profile": "shared/profiles/carbon-ds.check.json",
+  "profileId": "carbon-ds",
   "mode": "auto",
-  "note": "mode=auto switches from Bridge fileKey; mode=locked holds Settings picker until Auto is chosen again."
+  "note": "Switched by carbon-ds check:report-monitor"
 }
