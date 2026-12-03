@@ -606,8 +606,9 @@ npm run apply-inspection-mcp-tool</code></pre>
 
           <h5 id="agents-skills-ops-link">How they link</h5>
           <p>
-            Three pieces, three jobs. The Monitor stays the continuous board; ops owns the
-            work loop on your design system; Console MCP is the live Figma evidence chain.
+            Authority split (from design-system-ops): <strong>AI authors</strong> contracts;
+            <strong>Check! refuses</strong>; <strong>Monitor only displays</strong>. Packs are
+            receipts for the board — never Agree truth. Three pieces, three jobs:
           </p>
           <table>
             <thead>
@@ -621,8 +622,8 @@ npm run apply-inspection-mcp-tool</code></pre>
                 <td>design-system-ops</td>
                 <td>
                   Runs Check! / contracts against live Bridge when you ask. After a gate it
-                  <strong>may report</strong> a status pack into the Monitor so the board
-                  matches what just ran.
+                  <strong>may report</strong> a status pack into this shipping Monitor
+                  <em>or</em> the private Lab board so the UI matches what just ran.
                 </td>
               </tr>
               <tr>
@@ -633,18 +634,18 @@ npm run apply-inspection-mcp-tool</code></pre>
                 </td>
               </tr>
               <tr>
-                <td>Monitor</td>
+                <td>Monitor (shipping or Lab)</td>
                 <td>
                   Observes packs and live drifts. Packs are a <strong>report</strong>, not
                   pass/fail truth and not a substitute for live Figma. Ops never edits or
-                  ships this app.
+                  ships either app.
                 </td>
               </tr>
             </tbody>
           </table>
           <p>
             Ops keeps contracts and a <code>ds.profile.json</code> in shape so packs and
-            drifts stay meaningful. If the Monitor isn’t installed, reporting
+            drifts stay meaningful. If neither Monitor is installed, reporting
             <strong>soft-skips</strong> — Check! can still finish; nothing claims “Monitor
             updated.”
           </p>
@@ -658,15 +659,18 @@ npm run apply-inspection-mcp-tool</code></pre>
             </li>
             <li>
               Put <strong>design-system-ops</strong> next to your target design system
-              (Node.js ≥ 20). For pack reporting, either:
+              (Node.js ≥ 20). For pack reporting into <em>this shipping</em> board, either:
               <ul>
                 <li>
-                  Keep this repo as a sibling folder named
-                  <code>figma-console-monitor</code>, or
+                  Keep this repo as a sibling named
+                  <code>figma-console-monitor</code> (ops prefers shipping when both this and
+                  <code>figma-console-monitor-lab</code> exist, unless Lab env/profile wins), or
                 </li>
                 <li>
-                  Set <code>FIGMA_CONSOLE_MONITOR_ROOT</code> to this repo (or whatever
-                  <code>ds.profile.json</code> → <code>monitor.rootEnv</code> names).
+                  Set <code>FIGMA_CONSOLE_MONITOR_ROOT</code> to this repo
+                  (Lab uses <code>FIGMA_CONSOLE_MONITOR_LAB_ROOT</code>; see
+                  <code>ds.profile.json</code> → <code>monitor.rootEnv</code> /
+                  <code>monitor.labRootEnv</code>).
                 </li>
               </ul>
             </li>
@@ -684,13 +688,14 @@ npm run apply-inspection-mcp-tool</code></pre>
             <li>
               <strong>New!</strong> / <strong>Go!</strong> in an ops session ship the
               <em>design system</em> (or the ops kit itself when that is the task) —
-              <strong>never</strong> this Monitor. Monitor releases stay a separate Go! here.
+              <strong>never</strong> this Monitor or the Lab. Monitor releases stay a separate
+              Go! here.
             </li>
           </ol>
           <div class="callout">
             Ops may write pack outputs the Monitor reads. It must not edit Monitor source,
-            run New!/Go! on this repo, or “fix” Electron / scoring / packaging as part of a
-            DS ops session.
+            run New!/Go! on this repo (or Lab), or “fix” Electron / scoring / packaging as
+            part of a DS ops session.
           </div>
           <p>
             Deeper ops-side detail:
@@ -701,6 +706,11 @@ npm run apply-inspection-mcp-tool</code></pre>
             <a
               href="https://github.com/nuclearfessel/design-system-ops/blob/master/playbook/reference/monitor.md"
               >monitor.md</a
+            >
+            ·
+            <a
+              href="https://github.com/nuclearfessel/design-system-ops/blob/master/playbook/reference/determinism.md"
+              >determinism.md</a
             >
             ·
             <a href="https://nuclearfessel.github.io/design-system-ops/cheatsheet.html"

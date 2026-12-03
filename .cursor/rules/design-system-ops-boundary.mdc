@@ -1,0 +1,14 @@
+---
+description: design-system-ops reports packs here; never edits or ships this Monitor from a DS session
+alwaysApply: true
+---
+
+# design-system-ops ↔ Monitor boundary
+
+Ops kit authority: **AI authors** contracts; **Check! refuses**; **Monitor only displays**.
+
+- Ops may report into this shipping board (`FIGMA_CONSOLE_MONITOR_ROOT` / sibling `figma-console-monitor`) or the private Lab (`FIGMA_CONSOLE_MONITOR_LAB_ROOT` / `figma-console-monitor-lab`). Prefer this shipping sibling when both resolve unless Lab env/profile wins.
+- Keep `lib/sync-system-status.js` accepting `dsRoot`, `sdsRoot`, and `dsRootLegacy` so `report-monitor` needs one call site.
+- Packs are **display receipts** — never invent Agree from them.
+- A DS ops **New!** / **Go!** never commits, merges, pushes, or releases this Monitor (or Lab). Monitor changes are a separate task.
+- Guide copy should stay aligned with ops `playbook/reference/monitor.md` and `determinism.md`.
