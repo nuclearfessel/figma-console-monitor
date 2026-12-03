@@ -25,4 +25,4 @@ Apple platforms are built on GitHub Actions macOS runners and, **where applicabl
 
 - Windows Release notes: portable / single-launch — not “installers.”
 - Mac/iOS Release notes: TestFlight / App Store Connect when that path is active.
-- **Go!** never packs platforms locally — CI only; then pulls Win + Android from the GitHub Release for the desk/phone.
+- **Go!** never packs platforms locally — CI only; then pulls Win + Android from the GitHub Release for the desktop/phone.

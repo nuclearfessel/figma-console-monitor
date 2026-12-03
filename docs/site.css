@@ -19,6 +19,19 @@ html[data-theme="light"] {
   /* Text links (a:link / a:visited / hover) — darker than sky fill for AA on --bg */
   --link: #025a8c;
   --healthy: #4ade80;
+  /* Guide TOC row fills — light: soft gray steps on white panel */
+  --toc-hover-fill: #f0f0f0;
+  --toc-nested-bg: #f5f5f5;
+  --toc-nested-hover: #ebebeb;
+  --toc-nested2-bg: #efefef;
+  --toc-nested2-hover: #e4e4e4;
+  /* Active TOC row — stronger than hover */
+  --toc-active-fill: #e4e4e4;
+  /* Phone stage matte + CSS device chrome (rim + shadow) */
+  --shot-phone-matte: #d8d8d8;
+  --shot-phone-chrome: #111111;
+  --shot-phone-rim: rgba(0, 0, 0, 0.12);
+  --shot-phone-shadow: 0 14px 28px rgba(0, 0, 0, 0.2), 0 4px 10px rgba(0, 0, 0, 0.1);
   --radius: 8px;
   --measure: 68ch;
   --shell: min(100% - 48px, 1180px);
@@ -43,6 +56,19 @@ html[data-theme="dark"] {
   --on-primary: #111111;
   /* Keep --sky for filled buttons (white-on-sky). Bright --link for text/nav. */
   --link: #5ec8f0;
+  /* Guide TOC row fills — dark: lifted surfaces on panel */
+  --toc-hover-fill: #2c2c2c;
+  --toc-nested-bg: #252525;
+  --toc-nested-hover: #333333;
+  --toc-nested2-bg: #2a2a2a;
+  --toc-nested2-hover: #383838;
+  /* Active TOC row (dark only) — stronger than hover */
+  --toc-active-fill: #3a3a3a;
+  /* Phone stage matte + deeper chrome (light rim so bezel reads on charcoal) */
+  --shot-phone-matte: #2a2a2a;
+  --shot-phone-chrome: #0a0a0a;
+  --shot-phone-rim: rgba(255, 255, 255, 0.1);
+  --shot-phone-shadow: 0 16px 34px rgba(0, 0, 0, 0.65), 0 6px 14px rgba(0, 0, 0, 0.4);
 }
 
 *,
@@ -600,23 +626,58 @@ html[data-theme="dark"] .hero-visual.app-board {
 }
 
 .shot.shot-phone {
-  /* Same block width as desktop Guide shots; gray is in the PNG only. */
+  /* Square matte block (caption sits below) */
   width: 100%;
   max-width: 680px;
   margin-inline: auto;
+  background: var(--shot-phone-matte);
+  /* Keep card radius; stage padding gives the drop-shadow room in both themes */
+  overflow: hidden;
 }
 
-.shot.shot-phone img {
+.shot.shot-phone .phone-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 100%;
-  height: auto;
-  max-height: none;
-  object-fit: contain;
-  margin-inline: auto;
-  background: transparent;
+  max-width: 680px;
+  aspect-ratio: 1;
+  box-sizing: border-box;
+  /* 8px top/bottom to chrome; side inset so theme shadows aren’t clipped */
+  padding: 8px 28px;
+}
+
+.shot.shot-phone .phone-device {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+  aspect-ratio: 1272 / 2772;
+  background: var(--shot-phone-chrome);
+  border-radius: 16px; /* match prior framed chrome */
+  padding: 5px;
+  box-sizing: border-box;
+  /* Rim + shadow — both theme tokens */
+  box-shadow: var(--shot-phone-shadow), inset 0 0 0 1px var(--shot-phone-rim);
+}
+
+.shot.shot-phone .phone-device img {
+  display: block;
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  object-fit: fill;
+  border-radius: 12px;
+  /* App screenshots are light-mode captures in both site themes */
+  background: #fff;
+  filter: none;
 }
 
 .shot.shot-phone figcaption {
   background: var(--panel);
+  color: var(--muted);
+  border-top-color: var(--line);
 }
 
 .shot.shot-wide {
@@ -674,7 +735,7 @@ html[data-theme="dark"] .hero-visual.app-board {
   padding: 0;
   list-style: none;
   display: grid;
-  gap: 0.28rem;
+  gap: 0;
   font-size: 0.88rem;
   font-weight: 600;
 }
@@ -692,11 +753,216 @@ html[data-theme="dark"] .hero-visual.app-board {
   background: var(--chrome);
 }
 
-/* Long version lists scroll inside the sticky rail (same rail chrome as Guide) */
+/* Guide + Changelog side nav chrome (flush rows, dividers, theme hover fills) */
+.guide-page .guide-toc,
 .changelog-page .changelog-toc {
+  --toc-inline: 0.95rem;
+  --toc-row-height: calc(2rem + 4px); /* +2px top and bottom */
   max-height: calc(100vh - 2rem);
   overflow-y: auto;
   overscroll-behavior: contain;
+  /* No padding — dividers + rows go edge-to-edge (avoids empty bands at ends) */
+  padding: 0;
+}
+
+/* Row dividers: full nav width; first has below, last has above, middle both. */
+.guide-page .guide-toc > ul > li,
+.changelog-page .changelog-toc > ul > li {
+  border-bottom: 1px solid var(--line);
+  padding-block: 0;
+}
+
+.guide-page .guide-toc > ul > li:last-child,
+.changelog-page .changelog-toc > ul > li:last-child {
+  border-bottom: none;
+}
+
+/* Top-level rows share one grid + height so labels form a straight column */
+.guide-page .guide-toc > ul > li > a,
+.guide-page .guide-toc-acc > summary,
+.changelog-page .changelog-toc > ul > li > a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 1.1rem;
+  align-items: center;
+  column-gap: 0.15rem;
+  height: var(--toc-row-height);
+  min-height: var(--toc-row-height);
+  padding-inline: var(--toc-inline);
+  padding-block: 0;
+  box-sizing: border-box;
+  line-height: 1.2;
+  color: var(--text);
+  border-radius: 0; /* full-bleed hover; no white corner bands */
+}
+
+/* Hover: row fill only — text color stays put (light + dark) */
+.guide-page .guide-toc a:hover,
+.changelog-page .changelog-toc a:hover {
+  color: inherit;
+}
+
+.guide-page .guide-toc > ul > li > a:hover,
+.changelog-page .changelog-toc > ul > li > a:hover {
+  background: var(--toc-hover-fill);
+  color: var(--text);
+}
+
+/* Active section/version — both themes (hash → aria-current) */
+.guide-page .guide-toc a[aria-current="location"],
+.changelog-page .changelog-toc a[aria-current="location"] {
+  background: var(--toc-active-fill);
+  color: var(--text);
+}
+
+.guide-page .guide-toc-acc > summary:has(> a[aria-current="location"]) {
+  background: var(--toc-active-fill);
+}
+
+.guide-page .guide-toc-acc > summary:has(> a[aria-current="location"]) > a {
+  background: transparent;
+  color: var(--text);
+}
+
+.guide-page .guide-toc-acc > summary > a {
+  padding: 0;
+  min-width: 0;
+  line-height: inherit;
+  border-radius: 0;
+  background: transparent;
+}
+
+.guide-page .guide-toc-acc > summary > a:hover {
+  background: transparent;
+  color: inherit;
+}
+
+.guide-page .guide-toc-acc {
+  margin: 0;
+  interpolate-size: allow-keywords;
+}
+
+/* Subtle expand/collapse (supported browsers); caret still eases everywhere */
+.guide-page .guide-toc-acc::details-content {
+  block-size: 0;
+  opacity: 0;
+  overflow: hidden;
+  transition:
+    block-size 200ms ease,
+    opacity 160ms ease,
+    content-visibility 200ms allow-discrete;
+}
+
+.guide-page .guide-toc-acc[open]::details-content {
+  block-size: auto;
+  opacity: 1;
+}
+
+.guide-page .guide-toc-acc > summary {
+  list-style: none;
+  cursor: pointer;
+  border-radius: 0;
+  color: var(--text);
+}
+
+.guide-page .guide-toc-acc > summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Classic accordion caret: right side; down when closed, up when open */
+.guide-page .guide-toc-acc > summary::after {
+  content: "";
+  width: 0.35rem;
+  height: 0.35rem;
+  justify-self: center;
+  border-right: 2px solid var(--muted);
+  border-bottom: 2px solid var(--muted);
+  transform: rotate(45deg); /* ↓ closed */
+  transition: transform 160ms ease;
+}
+
+.guide-page .guide-toc-acc[open] > summary::after {
+  transform: rotate(-135deg); /* ↑ open */
+}
+
+.guide-page .guide-toc-acc > summary:hover {
+  background: var(--toc-hover-fill);
+}
+
+.guide-page .guide-toc-acc > summary:hover,
+.guide-page .guide-toc-acc > summary:hover > a {
+  color: inherit;
+}
+
+/* Nested rows: theme tokens for tint + hover (light/dark each define their own) */
+.guide-page .guide-toc-acc > ul {
+  --toc-hover-fill: var(--toc-nested-hover);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0;
+  font-size: 0.8rem;
+  font-weight: 500;
+  background: var(--toc-nested-bg);
+}
+
+.guide-page .guide-toc-acc .guide-toc-acc > ul {
+  --toc-hover-fill: var(--toc-nested2-hover);
+  background: var(--toc-nested2-bg);
+}
+
+.guide-page .guide-toc-acc .guide-toc-acc > ul {
+  font-size: 0.76rem;
+}
+
+.guide-page .guide-toc-acc > ul > li {
+  border-bottom: 1px solid var(--line);
+  padding-block: 0;
+}
+
+.guide-page .guide-toc-acc > ul > li:last-child {
+  border-bottom: none;
+}
+
+.guide-page .guide-toc-acc > ul > li > a,
+.guide-page .guide-toc-acc .guide-toc-acc > summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 1.1rem;
+  align-items: center;
+  height: var(--toc-row-height);
+  min-height: var(--toc-row-height);
+  padding-block: 0;
+  padding-inline: var(--toc-inline);
+  padding-left: calc(var(--toc-inline) + 0.65rem);
+  box-sizing: border-box;
+  line-height: 1.2;
+  color: var(--muted);
+  border-radius: 0;
+}
+
+.guide-page .guide-toc-acc .guide-toc-acc > ul > li > a {
+  padding-left: calc(var(--toc-inline) + 1.15rem);
+  color: var(--muted);
+}
+
+.guide-page .guide-toc-acc > ul > li > a:hover {
+  background: var(--toc-hover-fill);
+  color: var(--muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guide-page .guide-toc-acc > summary::after,
+  .guide-page .guide-toc-acc::details-content {
+    transition: none;
+  }
+}
+
+/* Changelog: flat version list (same chrome as Guide; mono labels) */
+.changelog-page .changelog-toc > ul {
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
 }
 
 .changelog-list {
@@ -987,6 +1253,7 @@ html[data-theme="dark"] .hero-visual.app-board {
     position: static;
   }
 
+  .guide-page .guide-toc,
   .changelog-page .changelog-toc {
     max-height: none;
   }
