@@ -584,7 +584,10 @@ npm run apply-inspection-mcp-tool</code></pre>
           <h3 id="agents-skills">Optional agent skills</h3>
           <p>
             The Monitor does not ship agent skills. If you want extra help beside Console MCP,
-            these are optional.
+            these are optional add-ons you install <strong>in the agent</strong> (for example
+            Cursor) — not inside the Monitor app. The agent runs the skill sessions; Console MCP
+            stays the live Figma evidence chain; the Monitor stays the continuous Status /
+            Health / drifts board.
           </p>
 
           <h4 id="agents-skills-ops">design-system-ops (optional)</h4>
@@ -706,12 +709,91 @@ npm run apply-inspection-mcp-tool</code></pre>
 
           <h4 id="agents-skills-brad">Brad Frost skills (optional)</h4>
           <p>
-            For episodic station-style <code>ds-inspection</code> (separate from
-            design-system-ops). Monitor installers do not ship Brad’s repo:
+            A free set of agent skills from
+            <a href="https://github.com/bradfrost/skills">Brad Frost</a>
+            that help an agent do deeper design-system work in chat — inspections,
+            adoption plans, token reviews, and keeping AI on your system’s rails.
+            They are separate from
+            <a href="#agents-skills-ops">design-system-ops</a>. Like any optional skills,
+            you install them in the agent (see above) — Monitor installers do not ship them.
           </p>
+          <p>
+            Think of the split this way:
+          </p>
+          <ul>
+            <li>
+              <strong>Monitor</strong> — the always-on board. Status, Health, and live
+              drifts while you design in Figma.
+            </li>
+            <li>
+              <strong>Brad Frost skills</strong> — sit-down sessions with the agent.
+              You ask for a full-system check, a migration plan, or a token deep-dive;
+              you get a report and a work order you can act on.
+            </li>
+          </ul>
+          <p>What the main skills do:</p>
+          <table>
+            <thead>
+              <tr>
+                <th>Skill</th>
+                <th>What you get</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>ds-inspection</code></td>
+                <td>
+                  A multi-point “service inspection” of your design system across ten
+                  stations (coverage, a11y, tokens, docs, governance, and more) with a
+                  red / yellow / green report and a prioritized work order.
+                </td>
+              </tr>
+              <tr>
+                <td><code>ds-ai-rails</code></td>
+                <td>
+                  Sets up and checks how coding agents stay on your real design system —
+                  components, tokens, and reuse rules — instead of inventing UI.
+                </td>
+              </tr>
+              <tr>
+                <td><code>ds-adoption-plan</code></td>
+                <td>
+                  Maps a product’s bespoke UI to system replacements and hands back a
+                  phased adoption schedule (what to rebuild, in what order, roughly how
+                  hard).
+                </td>
+              </tr>
+              <tr>
+                <td><code>ds-token-architecture</code></td>
+                <td>
+                  Goes deep on the token layer alone — tiering, semantics, theming —
+                  and returns findings plus a Monday-morning work order.
+                </td>
+              </tr>
+              <tr>
+                <td><code>ds-ascii</code></td>
+                <td>
+                  Sketches page wireframes in labeled ASCII using your system’s real
+                  component names — handy in chat, PRs, or issues without opening Figma.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          <p>
+            How they complement the Monitor: the board watches continuously; these skills
+            dig in when you want a deliberate assessment. After a
+            <code>ds-inspection</code>, you can write
+            <code>ds-inspection/monitor-summary.json</code> (or run
+            <code>npm run sync-inspection</code>) so the Monitor’s
+            <strong>Last inspection</strong> strip shows that report date — without
+            changing live Health.
+          </p>
+          <p>Install into the agent (Cursor example):</p>
           <pre><code>npx skills add bradfrost/skills -g -a cursor</code></pre>
           <p>
-            Details:
+            Repo:
+            <a href="https://github.com/bradfrost/skills">github.com/bradfrost/skills</a>.
+            Monitor-specific pairing notes:
             <a href="inspection-station-matrix.md">Inspection station matrix</a>,
             <a href="console-mcp-inspection.md">Console MCP inspection</a>.
           </p>

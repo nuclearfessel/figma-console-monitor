@@ -14,6 +14,7 @@
     "apply-monitor-api": "node scripts/apply-monitor-api.mjs --build",
     "apply-inspection-mcp-tool": "node scripts/apply-inspection-mcp-tool.mjs --build",
     "check": "node scripts/check.mjs",
+    "qa:docs": "node scripts/qa-docs-site.mjs",
     "sync-system-status": "node scripts/sync-simple-ds-status.mjs",
     "sync-inspection": "node scripts/sync-inspection-to-pack.mjs",
     "export-inspection-snapshot": "node scripts/export-inspection-snapshot.mjs",

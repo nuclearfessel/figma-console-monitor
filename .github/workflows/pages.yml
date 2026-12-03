@@ -6,6 +6,10 @@ on:
     branches: [main]
     paths:
       - 'docs/**'
+      - 'scripts/qa-docs-site.mjs'
+      - 'scripts/qa-docs-toc-electron.cjs'
+      - 'package.json'
+      - 'package-lock.json'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
@@ -24,6 +28,18 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Docs site QA (static + Guide TOC prune)
+        run: npm run qa:docs
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
