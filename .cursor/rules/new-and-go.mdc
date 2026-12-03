@@ -27,7 +27,7 @@ When the user says **Go!**, that is an explicit request to finish the current wo
 
 **Do not pack apps locally.** Windows, Android, macOS, and iOS build on GitHub Actions only (`.github/workflows/release.yml`).
 
-1. On `updates-fixes`, commit the work for this session. Do not commit secrets or unrelated dirty files. Do not create an empty commit. Write **user-facing** commit message(s) — what a Monitor user would notice — because CI turns those into GitHub Release **Highlights** (`scripts/release-notes.mjs`). Skip chore noise in the subject when a clearer user line exists.
+1. On `updates-fixes`, commit the work for this session. Do not commit secrets or unrelated dirty files. Do not create an empty commit. Write **user-facing** commit messages for Release notes (`scripts/release-notes.mjs`): a short scannable **subject** (bold lead) plus a **1–2 sentence body** explaining what changed for a Monitor user. CI groups them as Added / Changed / Deprecated / Removed / Fixed / Security. Skip chore noise when a clearer user line exists.
 2. Merge `updates-fixes` into `main`. Do not force-push `main`.
 3. Push `main`.
 4. **GitHub Release builds** (same skip rules: docs-only / `no release builds`, or push only changes `README.md` / `docs/**` / `.cursor/**`):

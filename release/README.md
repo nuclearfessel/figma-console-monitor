@@ -10,7 +10,7 @@ Desktop, Android, and iOS share one version (`package.json` + Android `versionNa
 - Patch goes **0.0.1 → … → 0.0.9**, then minor **0.1.0**
 - Same through **0.9.9 → 1.0.0 → 1.0.1 → … → 1.9.9 → 2.0.0**, and so on
 - Each ship creates a **new** GitHub Release (`v0.0.1`, `v0.0.2`, …); CI then bumps the repo for the next ship (`[skip ci]`)
-- **All Releases are kept** on GitHub (never pruned). Each Release includes short human **Highlights** (from ship commits) plus the download blurb
+- **All Releases are kept** on GitHub (never pruned). Each Release title is `version — headline`; the body uses Keep a Changelog sections (**Added / Changed / Deprecated / Removed / Fixed / Security**) with **bold lead + short prose** bullets (scannable, not a commit dump), plus a compact Downloads list
 - This laptop still holds **one** current Windows portable + **one** Android APK under `release/windows/` and `release/android/`
 
 | Platform | Where it ships |

@@ -7,7 +7,8 @@ name: Release
 # Shared version (desktop + Android + iOS): 0.0.1…0.0.9→0.1.0…→0.9.9→1.0.0→…
 # Each ship creates a new GitHub Release tag; then bumps package.json for next time.
 # README / docs / .cursor-only pushes are not a new release.
-# All GitHub Releases are retained (never pruned). Notes are human highlights + download blurb.
+# All GitHub Releases are retained (never pruned). Notes use Keep a Changelog
+# sections (Added/Changed/Deprecated/Removed/Fixed/Security) + download blurb.
 on:
   workflow_dispatch:
   push:
@@ -311,7 +312,10 @@ jobs:
           git fetch --tags --force origin || true
 
           notes_file="${RUNNER_TEMP:-/tmp}/release-notes-${VERSION}.md"
-          node scripts/release-notes.mjs --version "$VERSION" --out "$notes_file"
+          title_file="${RUNNER_TEMP:-/tmp}/release-title-${VERSION}.txt"
+          node scripts/release-notes.mjs --version "$VERSION" --out "$notes_file" --title-out "$title_file"
+          RELEASE_TITLE=$(tr -d '\r' < "$title_file" | head -n 1)
+          echo "Release title: $RELEASE_TITLE"
           echo "----- release notes -----"
           cat "$notes_file"
           echo "-------------------------"
@@ -355,7 +359,7 @@ jobs:
 
           gh release create "$TAG" \
             "${assets[@]}" \
-            --title "$VERSION" \
+            --title "$RELEASE_TITLE" \
             --notes-file "$notes_file"
 
       - name: Bump shared version for next ship

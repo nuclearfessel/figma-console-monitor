@@ -1,14 +1,14 @@
 /**
  * Build human-scannable GitHub Release notes for a version.
  *
+ * Style: Keep a Changelog sections; each bullet is a bold lead + short prose
+ * (southleft-like fill, but scan-friendly — one tight paragraph, no walls of text).
+ *
  * Usage:
  *   node scripts/release-notes.mjs --version 0.5.1
  *   node scripts/release-notes.mjs --version 0.5.1 --print
- *   node scripts/release-notes.mjs --version 0.5.1 --since v0.5.0
- *   node scripts/release-notes.mjs --version 0.5.1 --out notes.md
- *
- * Bullets come from commits since the previous v* tag (or --since).
- * Skips chore version bumps, [skip ci], and empty merges.
+ *   node scripts/release-notes.mjs --version 0.5.0 --since v0.4.9 --until v0.5.0
+ *   node scripts/release-notes.mjs --version 0.5.1 --out notes.md --title-out title.txt
  */
 import { execFileSync } from 'child_process';
 import fs from 'fs';
@@ -17,17 +17,32 @@ import { fileURLToPath } from 'url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const MAX_BULLETS = 12;
+const MAX_PROSE_CHARS = 280;
+
+/** Keep a Changelog section order. */
+const CHANGELOG_SECTIONS = ['Added', 'Changed', 'Deprecated', 'Removed', 'Fixed', 'Security'];
 
 function parseArgs(argv) {
-  const out = { version: null, since: null, outPath: null, print: false };
+  const out = {
+    version: null,
+    since: null,
+    until: null,
+    outPath: null,
+    titleOut: null,
+    print: false,
+  };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--version') out.version = argv[++i];
     else if (a === '--since') out.since = argv[++i];
+    else if (a === '--until') out.until = argv[++i];
     else if (a === '--out') out.outPath = argv[++i];
+    else if (a === '--title-out') out.titleOut = argv[++i];
     else if (a === '--print') out.print = true;
     else if (a === '--help' || a === '-h') {
-      console.log(`Usage: node scripts/release-notes.mjs --version X.Y.Z [--since vA.B.C] [--out file] [--print]`);
+      console.log(
+        `Usage: node scripts/release-notes.mjs --version X.Y.Z [--since vA.B.C] [--until vX.Y.Z] [--out file] [--title-out file] [--print]`
+      );
       process.exit(0);
     }
   }
@@ -67,7 +82,6 @@ function previousTag(currentVersion, explicitSince) {
   if (explicitSince) return explicitSince;
   const cur = parseSemver(currentVersion);
   if (!cur) return null;
-  // Greatest v* tag strictly older than this version (ignore stray newer local tags).
   const older = listVersionTags()
     .map((tag) => ({ tag, v: parseSemver(tag) }))
     .filter((x) => x.v && cmpSemver(x.v, cur) < 0)
@@ -87,80 +101,179 @@ function shouldSkipSubject(subject) {
 
 function cleanSubject(subject) {
   let s = subject.trim();
-  // Drop conventional type prefix for display when we group by section.
-  s = s.replace(/^(feat|fix|docs|style|refactor|perf|test|build|ci|chore)(\([^)]*\))?!?:\s*/i, '');
-  // Capitalize first letter.
+  s = s.replace(
+    /^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|security)(\([^)]*\))?!?:\s*/i,
+    ''
+  );
   if (s) s = s.charAt(0).toUpperCase() + s.slice(1);
-  // Drop trailing period for bullet consistency.
   s = s.replace(/\.\s*$/, '');
   return s;
 }
 
+/** Bold lead: keep it short for scanning (≈ one line). */
+function leadFromSubject(cleaned) {
+  let lead = cleaned;
+  // Prefer the clause before the first ", and " when the subject is a laundry list.
+  const andIdx = lead.search(/,\s+and\s+/i);
+  if (andIdx > 20 && andIdx < 90) {
+    lead = lead.slice(0, andIdx);
+  }
+  if (lead.length > 88) {
+    const cut = lead.slice(0, 85);
+    const sp = cut.lastIndexOf(' ');
+    lead = `${sp > 40 ? cut.slice(0, sp) : cut}…`;
+  }
+  return lead;
+}
+
+function cleanBody(body) {
+  if (!body) return '';
+  const lines = body
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter((l) => l && !/^co-authored-by:/i.test(l) && !/^signed-off-by:/i.test(l));
+  let prose = lines.join(' ').replace(/\s+/g, ' ').trim();
+  if (!prose) return '';
+  // Cap length for scan-friendliness; break on a sentence end when possible.
+  if (prose.length > MAX_PROSE_CHARS) {
+    const slice = prose.slice(0, MAX_PROSE_CHARS);
+    const stop = Math.max(slice.lastIndexOf('. '), slice.lastIndexOf('! '), slice.lastIndexOf('? '));
+    prose = stop > 80 ? slice.slice(0, stop + 1) : `${slice.replace(/\s+\S*$/, '')}…`;
+  }
+  if (prose && !/[.!?]$/.test(prose)) prose += '.';
+  return prose;
+}
+
+/**
+ * Map a commit subject into a Keep a Changelog type.
+ * Unclassified user-facing work lands in Changed.
+ */
 function classify(rawSubject) {
   const s = rawSubject.trim();
-  const conv = s.match(/^(feat|fix|docs|style|refactor|perf|test|build|ci|chore)(\([^)]*\))?!?:/i);
+  const lower = s.toLowerCase();
+
+  const conv = s.match(
+    /^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|security)(\([^)]*\))?!?:/i
+  );
   if (conv) {
     const type = conv[1].toLowerCase();
     if (type === 'feat') return 'Added';
     if (type === 'fix') return 'Fixed';
+    if (type === 'security') return 'Security';
     return 'Changed';
   }
-  if (/^(add|added|introduce|introduces|new)\b/i.test(s)) return 'Added';
-  if (/^(fix|fixed|fixes|repair|repairs)\b/i.test(s)) return 'Fixed';
-  if (/^(remove|removed|drop|dropped|delete|deleted)\b/i.test(s)) return 'Changed';
-  if (/^(update|updated|change|changed|improve|improved|ship|ships)\b/i.test(s)) return 'Changed';
-  return 'Highlights';
+
+  const isSecurity = /\b(cve-\d+|security|vulnerabilit|xss|csrf|rce)\b/i.test(s);
+  const isDeprecated = /\b(deprecat(e|ed|es|ing)|sunset)\b/i.test(s);
+  const isRemoved =
+    /^(remove|removed|removes|drop|dropped|drops|delete|deleted|deletes)\b/i.test(s) ||
+    /\b(drop|remove|delete)s?\s+(linux|support)\b/i.test(s);
+  const isFixed =
+    /^(fix|fixed|fixes|repair|repairs|correct|corrects)\b/i.test(s) ||
+    /\b(bugfix|hotfix|regression)\b/i.test(s);
+  const isAdded =
+    /^(add|added|adds|introduce|introduces|new|create|creates|enable|enables)\b/i.test(s) ||
+    /^(document|documents|documented)\b/i.test(s) ||
+    /^(show|shows|bring|brings)\b/i.test(s) ||
+    /\band add(s|ed)?\b/i.test(s);
+  const isChangedVerb =
+    /^(update|updated|updates|change|changed|changes|improve|improved|improves|ship|ships|rebuild|rebuilds|replace|replaces|flatten|flattens|tighten|tightens|restack|move|moves|align|aligns|keep|lets?|let)\b/i.test(
+      s
+    ) || /\b(polish|layout|refactor|rename)\b/i.test(lower);
+
+  const hits = [isSecurity, isDeprecated, isRemoved, isFixed, isAdded].filter(Boolean).length;
+  if (hits >= 2 || (isChangedVerb && (isRemoved || isAdded || isFixed))) {
+    return 'Changed';
+  }
+
+  if (isSecurity) return 'Security';
+  if (isDeprecated) return 'Deprecated';
+  if (isRemoved) return 'Removed';
+  if (isFixed) return 'Fixed';
+  if (isAdded) return 'Added';
+  return 'Changed';
 }
 
-function collectCommits(sinceTag) {
-  const range = sinceTag ? `${sinceTag}..HEAD` : 'HEAD';
+function collectCommits(sinceTag, untilRef) {
+  const end = untilRef || 'HEAD';
+  const range = sinceTag ? `${sinceTag}..${end}` : end;
+  // Subject + body separated by form-feed so bodies may contain newlines.
   let log;
   try {
-    log = git(['log', range, '--pretty=format:%s', '--no-merges']);
+    log = git(['log', range, '--pretty=format:%s%x0c%b%x0c', '--no-merges']);
   } catch {
-    // Shallow clone or missing tag — fall back to recent commits.
-    log = git(['log', '-20', '--pretty=format:%s', '--no-merges']);
+    log = git(['log', '-20', '--pretty=format:%s%x0c%b%x0c', '--no-merges']);
   }
   if (!log) return [];
-  const seen = new Set();
+
+  const chunks = log.split('\f').map((c) => c.replace(/^\n+|\n+$/g, ''));
   const items = [];
-  for (const line of log.split(/\r?\n/)) {
-    if (shouldSkipSubject(line)) continue;
-    const cleaned = cleanSubject(line);
+  const seen = new Set();
+
+  for (let i = 0; i + 1 < chunks.length; i += 2) {
+    const subject = chunks[i];
+    const body = chunks[i + 1] || '';
+    if (shouldSkipSubject(subject)) continue;
+    const cleaned = cleanSubject(subject);
     if (!cleaned) continue;
     const key = cleaned.toLowerCase();
     if (seen.has(key)) continue;
     seen.add(key);
-    items.push({ raw: line.trim(), text: cleaned, section: classify(line) });
+    const lead = leadFromSubject(cleaned);
+    const prose = cleanBody(body);
+    items.push({
+      raw: subject.trim(),
+      lead,
+      prose,
+      section: classify(subject),
+    });
   }
   return items;
 }
 
 function sectionOrder(items) {
-  const hasTyped = items.some((i) => i.section !== 'Highlights');
-  if (!hasTyped) return ['Highlights'];
-  // Prefer Keep-a-Changelog sections when we can classify anything.
-  const order = ['Added', 'Fixed', 'Changed', 'Highlights'];
-  return order.filter((name) => items.some((i) => i.section === name));
+  return CHANGELOG_SECTIONS.filter((name) => items.some((i) => i.section === name));
+}
+
+/** Scan-friendly bullet: bold lead, optional one short prose paragraph. */
+function formatBullet(item) {
+  if (item.prose) {
+    // Avoid repeating the lead if body already starts with it.
+    const prose =
+      item.prose.toLowerCase().startsWith(item.lead.toLowerCase().slice(0, 24))
+        ? item.prose
+        : item.prose;
+    return `- **${item.lead}.** ${prose}`;
+  }
+  return `- **${item.lead}.**`;
 }
 
 function downloadBlurb(version) {
   return [
-    'Built entirely on GitHub Actions.',
+    '### Downloads',
     '',
-    '**Windows (portable — download and run):**',
-    `- \`FigmaConsoleMonitor-Portable-${version}.exe\``,
-    '',
-    `**Android (sideload):** \`FigmaConsoleMonitor-${version}.apk\` (also \`FigmaConsoleMonitor-debug.apk\`).`,
-    '',
-    '**macOS:** portable zip on this Release when attached; **TestFlight / App Store Connect** is the intended team install path once Mac signing is configured (see `MAC-TESTFLIGHT-STATUS.txt`).',
-    '',
-    '**iOS:** **TestFlight** via App Store Connect (see `IOS-TESTFLIGHT-STATUS.txt` and `ios/README.md`). Install from TestFlight — not from the Releases tab.',
+    `- **Windows** — portable: \`FigmaConsoleMonitor-Portable-${version}.exe\` (download and run)`,
+    `- **Android** — sideload: \`FigmaConsoleMonitor-${version}.apk\``,
+    `- **macOS** — portable zip on this Release when attached; otherwise TestFlight`,
+    '- **iOS** — TestFlight (not sideloaded from this page)',
   ].join('\n');
 }
 
+function buildTitle(version, items) {
+  if (!items.length) return String(version);
+  let headline = items[0].lead;
+  // Title line: lowercase after the em dash (southleft pattern), keep short.
+  headline = headline.charAt(0).toLowerCase() + headline.slice(1);
+  if (headline.length > 72) {
+    const cut = headline.slice(0, 69);
+    const sp = cut.lastIndexOf(' ');
+    headline = `${sp > 30 ? cut.slice(0, sp) : cut}…`;
+  }
+  return `${version} — ${headline}`;
+}
+
 function buildNotes(version, items) {
-  const lines = [`Figma Console Monitor **${version}**`, ''];
+  const lines = [];
 
   let list = items;
   let overflow = 0;
@@ -170,14 +283,13 @@ function buildNotes(version, items) {
   }
 
   if (list.length === 0) {
-    lines.push('### Highlights', '', '- Maintenance and packaging updates.', '');
+    lines.push('### Changed', '', '- **No user-facing changes noted.**', '');
   } else {
-    const sections = sectionOrder(list);
-    for (const name of sections) {
+    for (const name of sectionOrder(list)) {
       const bullets = list.filter((i) => i.section === name);
       if (!bullets.length) continue;
       lines.push(`### ${name}`, '');
-      for (const b of bullets) lines.push(`- ${b.text}`);
+      for (const b of bullets) lines.push(formatBullet(b));
       lines.push('');
     }
     if (overflow > 0) {
@@ -203,20 +315,23 @@ function main() {
   }
 
   const since = previousTag(version, args.since);
-  const items = collectCommits(since);
+  const until = args.until || null;
+  const items = collectCommits(since, until);
   const notes = buildNotes(version, items);
+  const title = buildTitle(version, items);
 
   if (args.outPath) {
     fs.writeFileSync(path.resolve(ROOT, args.outPath), notes, 'utf8');
   }
+  if (args.titleOut) {
+    fs.writeFileSync(path.resolve(ROOT, args.titleOut), `${title}\n`, 'utf8');
+  }
   if (args.print || !args.outPath) {
     process.stdout.write(notes);
   }
-  if (since) {
-    console.error(`# release-notes: version=${version} since=${since} bullets=${items.length}`);
-  } else {
-    console.error(`# release-notes: version=${version} since=(none) bullets=${items.length}`);
-  }
+  console.error(
+    `# release-notes: version=${version} title=${JSON.stringify(title)} since=${since || '(none)'} until=${until || 'HEAD'} bullets=${items.length}`
+  );
 }
 
 main();
