@@ -16,6 +16,10 @@
       href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
       rel="stylesheet"
     />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=dark_mode,light_mode"
+      rel="stylesheet"
+    />
     <link rel="stylesheet" href="site.css" />
     <script src="theme.js"></script>
   </head>
@@ -34,7 +38,10 @@
           <a href="changelog.html">Changelog</a>
           <a href="https://github.com/nuclearfessel/figma-console-monitor">GitHub</a>
           <button type="button" class="theme-toggle" data-theme-toggle>
-            <span data-theme-label>Light</span>
+            <span class="theme-icon-stack" aria-hidden="true">
+              <span class="material-symbols-outlined theme-icon theme-icon--light">light_mode</span>
+              <span class="material-symbols-outlined theme-icon theme-icon--dark">dark_mode</span>
+            </span>
           </button>
         </nav>
       </header>

@@ -26,10 +26,7 @@
         theme === "light" ? "Theme: light. Switch to dark." : "Theme: dark. Switch to light."
       );
       button.dataset.nextTheme = next;
-      var label = button.querySelector("[data-theme-label]");
-      if (label) {
-        label.textContent = theme === "light" ? "Light" : "Dark";
-      }
+      button.dataset.theme = theme;
     });
   }
 

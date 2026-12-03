@@ -117,11 +117,17 @@ function versionOf(rel) {
   return String(rel.tagName || '').replace(/^v/, '');
 }
 
+/** Anchor id — must start with a letter so #fragment scroll works (0.5.0 does not). */
+function anchorId(version) {
+  return `v${String(version).replace(/^v/, '')}`;
+}
+
 function buildToc(releases) {
   return releases
     .map((rel) => {
       const version = versionOf(rel);
-      return `            <li><a href="#${escapeHtml(version)}">${escapeHtml(version)}</a></li>`;
+      const id = anchorId(version);
+      return `            <li><a href="#${escapeHtml(id)}">${escapeHtml(version)}</a></li>`;
     })
     .join('\n');
 }
@@ -131,26 +137,28 @@ function buildEntries(releases, repo) {
   for (const rel of releases) {
     const tag = rel.tagName;
     const version = versionOf(rel);
+    const id = anchorId(version);
     const title = (rel.name || tag).trim();
     const date = formatDate(rel.publishedAt);
     const url = `https://github.com/${repo}/releases/tag/${encodeURIComponent(tag)}`;
     const body = notesToHtml(rel.body || '');
+    // Same shape as Guide sections: h2#id + body (Guide CSS owns the rules).
     blocks.push(
       [
-        `<article class="changelog-release" id="${escapeHtml(version)}">`,
-        `  <header class="changelog-release-head">`,
-        `    <h2><a href="${escapeHtml(url)}">${escapeHtml(title)}</a></h2>`,
+        `<section class="changelog-release" aria-labelledby="${escapeHtml(id)}">`,
+        `  <h2 id="${escapeHtml(id)}">`,
+        `    <a href="${escapeHtml(url)}">${escapeHtml(title)}</a>`,
+        `  </h2>`,
         date
-          ? `    <p class="changelog-date"><time datetime="${escapeHtml(date)}">${escapeHtml(date)}</time></p>`
+          ? `  <p class="changelog-date"><time datetime="${escapeHtml(date)}">${escapeHtml(date)}</time></p>`
           : '',
-        `  </header>`,
         `  <div class="changelog-body">`,
         body
           .split('\n')
           .map((l) => `    ${l}`)
           .join('\n'),
         `  </div>`,
-        `</article>`,
+        `</section>`,
       ]
         .filter(Boolean)
         .join('\n')
