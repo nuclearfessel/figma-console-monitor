@@ -5,10 +5,36 @@ alwaysApply: true
 
 # design-system-ops ↔ Monitor boundary
 
-Ops kit authority: **AI authors** contracts; **Check! refuses**; **Monitor only displays**.
+Published kit authority ([determinism.md](https://github.com/nuclearfessel/design-system-ops/blob/master/playbook/reference/determinism.md)):
 
-- Ops may report into this shipping board (`FIGMA_CONSOLE_MONITOR_ROOT` / sibling `figma-console-monitor`) or the private Lab (`FIGMA_CONSOLE_MONITOR_LAB_ROOT` / `figma-console-monitor-lab`). Prefer this shipping sibling when both resolve unless Lab env/profile wins.
-- Keep `lib/sync-system-status.js` accepting `dsRoot`, `sdsRoot`, and `dsRootLegacy` so `report-monitor` needs one call site.
-- Packs are **display receipts** — never invent Agree from them.
-- A DS ops **New!** / **Go!** never commits, merges, pushes, or releases this Monitor (or Lab). Monitor changes are a separate task.
-- Guide copy should stay aligned with ops `playbook/reference/monitor.md` and `determinism.md`.
+**AI authors contracts; Check! refuses; Monitor only displays.**
+
+## How ops interfaces with this repo
+
+After **Check!** on a target design system, ops may:
+
+1. Write `.tmp/check-status-pack.json` (lane receipt on the DS — not Agree truth).
+2. Merge lanes into the system-status snapshot.
+3. Report into a Monitor board via `lib/sync-system-status.js`:
+
+```js
+sync({ dsRoot, sdsRoot, dsRootLegacy })
+```
+
+Keep accepting all three aliases so shipping and Lab share one `report-monitor` call site. Env fallbacks: `DS_ROOT`, `SIMPLE_DS_ROOT`, `QA_FIXTURE_ROOT`.
+
+## Board resolution (ops side)
+
+1. `FIGMA_CONSOLE_MONITOR_ROOT` / `monitor.rootEnv` → **this shipping board**
+2. `FIGMA_CONSOLE_MONITOR_LAB_ROOT` / `monitor.labRootEnv` → Lab
+3. Sibling `figma-console-monitor`, then `figma-console-monitor-lab`
+
+Shipping wins when both folders exist unless Lab is selected via env/profile. Soft-skip if neither resolves — never claim “Monitor updated.”
+
+Spawn fallbacks ops may use: `scripts/sync-simple-ds-status.mjs` → `scripts/sync-fixture-status.mjs` → `npm run sync-system-status`.
+
+## Hard boundary
+
+A DS ops **Check!** / **New!** / **Go!** session must **not** edit, commit, merge, push, release, or branch-clean this Monitor (or Lab). Monitor changes are a separate task.
+
+Guide / README copy should stay aligned with ops Pages: [Shipping vs Lab](https://nuclearfessel.github.io/design-system-ops/guide.html#companions-boards) and [monitor.md](https://github.com/nuclearfessel/design-system-ops/blob/master/playbook/reference/monitor.md).

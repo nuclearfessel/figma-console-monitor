@@ -10,6 +10,8 @@ It sits next to your design file and shows whether the system is healthy — **w
 
 It **depends on [Figma Console MCP](https://github.com/southleft/figma-console-mcp)** (MIT, [Southleft](https://southleft.com) & contributors) for Desktop Bridge and agent tools. Pair an agent via their [Setup Guide](https://docs.figma-console-mcp.southleft.com/setup); the Monitor stays the continuous Status / Health / drifts board. Docs: [docs.figma-console-mcp.southleft.com](https://docs.figma-console-mcp.southleft.com/) · Monitor walkthrough: [`docs/guide.html`](docs/guide.html).
 
+Optional **[design-system-ops](https://nuclearfessel.github.io/design-system-ops/)** owns Check! / contracts on your design system and may **report** a status pack into this board afterward. Authority split: **AI authors contracts; Check! refuses; Monitor only displays.** Packs are receipts — never Agree truth. Ops never edits or ships this app (see [`docs/guide.html#agents-skills-ops`](docs/guide.html#agents-skills-ops)).
+
 **Simple DS** is only a local **test fixture** (sample status pack / sync script) used to develop and QA the monitor — not the product model.
 
 This is **team tooling** — not an App Store product. Desktop builds are **portable single-launch apps** (download and run — no installer). Phone apps are sideloaded / TestFlight.
@@ -118,24 +120,32 @@ Then fully quit/reopen the agent. In the Monitor UI use **Copy preflight** under
 `npm run update-local` pulls Windows + Android onto this machine (CI builds platforms; this laptop does not pack).
 
 **Status pack + Check! + System Health**
-The monitor runs a **generalized Check!** against whichever design system it’s hooked into via a profile (`shared/active-check-profile.json`, or `CHECK_PROFILE` / `DS_ROOT`):
+
+Two different “Check!” paths:
+
+| Who | Job |
+|---|---|
+| **design-system-ops Check!** (on the target DS) | Author/refuse gate: contracts + live Bridge; writes `.tmp/check-status-pack.json`; may **report** into this Monitor via `lib/sync-system-status.js` (`report-monitor`). Soft-skips if no board. Never invents Agree from packs. |
+| **Monitor local check** (this repo) | Observe-only rebuild of the loaded pack / Health for the board. |
+
+Ops resolves boards in order: `FIGMA_CONSOLE_MONITOR_ROOT` → `FIGMA_CONSOLE_MONITOR_LAB_ROOT` → sibling `figma-console-monitor` → sibling `figma-console-monitor-lab`. This shipping repo is the default board. Sync accepts `dsRoot` / `sdsRoot` / `dsRootLegacy` so one ops call works for shipping and Lab.
 
 ```bash
 npm run check                 # lanes + System Health + rewrite shared/system-status.json
-npm run sync-system-status    # pack sync only (fixture helper)
+npm run sync-system-status    # pack sync only (also the ops report entry / spawn fallback)
 npm run sync-inspection       # merge Brad-style ds-inspection → pack inspection/gapPolicy
-npm run sync-inspection -- --fixture-only   # Simple DS fixture summary only
+npm run sync-inspection -- --fixture-only   # fixture summary only
 npm run export-inspection-snapshot          # agent preflight JSON (.tmp/inspection-snapshot.json)
 node scripts/qa-health.mjs    # synthetic Bridge → health scorer regression
 ```
 
 - **Monitor Check!** = observe: profile lanes + live catalog drifts + **System Health** gauges from Desktop Bridge inventories (detect only).
 - **Last inspection** = optional episodic deep pass (Brad `ds-inspection` / Console MCP). Cadence/due on the pack; **Copy preflight** for agents. Not blended into live Health — see [`docs/inspection-station-matrix.md`](docs/inspection-station-matrix.md) and [`docs/console-mcp-inspection.md`](docs/console-mcp-inspection.md).
-- **DS-repo agent Check!** (e.g. Simple DS) = full gate that can burn/fix findings. Same vocabulary; different job.
+- **DS-repo / ops Check!** = full gate that can burn/fix findings, then optionally report a pack here. Same vocabulary; different job.
 
 Profile knobs under `health` (e.g. `tokensOnly`, `foundationsLibraryId`) keep scoring stack-agnostic. Missing Bridge variables mark categories **unavailable** — never fake zeros. Phones get slim health chips on `/system-status`.
 
-Simple DS ships as the fixture profile (`shared/profiles/simple-ds.check.json`). Packs land in `shared/packs/{id}/` and mirror to `shared/system-status.json` for the active system. With **Auto from Figma** (Settings), focusing a Bridge library file switches the active Check! pack by `fileKey`. Lock a system in Settings to stop auto-switching. SDS’s own `npm run check` still pushes here via `report-monitor` after its gate.
+Packs land in `shared/packs/{id}/` and mirror to `shared/system-status.json` for the active system. With **Auto from Figma** (Settings), focusing a Bridge library file switches the active Check! pack by `fileKey`. Lock a system in Settings to stop auto-switching. A target DS’s ops **Check!** can push here via `report-monitor` after its gate.
 
 More detail for builders lives in [`release/README.md`](release/README.md) and [`android/README.md`](android/README.md).
 

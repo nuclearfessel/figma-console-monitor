@@ -101,11 +101,12 @@
                       <ul>
                         <li>
                           <details class="guide-toc-acc guide-toc-acc--nested">
-                            <summary><a href="#agents-skills-ops">design-system-ops</a></summary>
-                            <ul>
-                              <li><a href="#agents-skills-ops-link">How they link</a></li>
-                              <li><a href="#agents-skills-ops-use">Use with the Monitor</a></li>
-                            </ul>
+                <summary><a href="#agents-skills-ops">design-system-ops</a></summary>
+                <ul>
+                  <li><a href="#agents-skills-ops-link">How they link</a></li>
+                  <li><a href="#agents-skills-ops-report">What Check! reports</a></li>
+                  <li><a href="#agents-skills-ops-use">Use with the Monitor</a></li>
+                </ul>
                           </details>
                         </li>
                         <li><a href="#agents-skills-brad">Brad Frost skills</a></li>
@@ -650,6 +651,68 @@ npm run apply-inspection-mcp-tool</code></pre>
             updated.”
           </p>
 
+          <h5 id="agents-skills-ops-report">What Check! reports into this board</h5>
+          <p>
+            On the <em>target design system</em>, ops <strong>Check!</strong> (not this app’s
+            local <code>npm run check</code>):
+          </p>
+          <ol>
+            <li>
+              Writes a lane receipt to
+              <code>.tmp/check-status-pack.json</code> on the DS (display receipt — not Agree
+              truth).
+            </li>
+            <li>Merges lane results into the system-status snapshot the Monitor already reads.</li>
+            <li>
+              Calls this repo’s report API
+              <code>lib/sync-system-status.js</code>
+              <code>sync({ dsRoot, sdsRoot, dsRootLegacy })</code>
+              when a board resolves (all three aliases so shipping and Lab share one call site).
+            </li>
+            <li>
+              If no board is found → <strong>soft-skip</strong>. Check! still finishes; nothing
+              claims “Monitor updated.”
+            </li>
+          </ol>
+          <p>How ops picks a board (first hit wins):</p>
+          <table>
+            <thead>
+              <tr>
+                <th>Order</th>
+                <th>Board</th>
+                <th>Env / sibling</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1</td>
+                <td>Shipping (this repo)</td>
+                <td>
+                  <code>FIGMA_CONSOLE_MONITOR_ROOT</code> or sibling
+                  <code>figma-console-monitor</code>
+                </td>
+              </tr>
+              <tr>
+                <td>2</td>
+                <td>Lab</td>
+                <td>
+                  <code>FIGMA_CONSOLE_MONITOR_LAB_ROOT</code> or sibling
+                  <code>figma-console-monitor-lab</code>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          <p>
+            Both folders present → shipping wins unless Lab is selected via env or
+            <code>ds.profile.json</code> monitor knobs. Chosen root must expose
+            <code>lib/sync-system-status.js</code>. Spawn fallbacks on the board:
+            <code>scripts/sync-simple-ds-status.mjs</code> (shipping) →
+            <code>scripts/sync-fixture-status.mjs</code> (Lab) →
+            <code>npm run sync-system-status</code>, with
+            <code>DS_ROOT</code> / <code>SIMPLE_DS_ROOT</code> / <code>QA_FIXTURE_ROOT</code>
+            set to the target DS.
+          </p>
+
           <h5 id="agents-skills-ops-use">Use with the Monitor</h5>
           <ol>
             <li>
@@ -670,7 +733,8 @@ npm run apply-inspection-mcp-tool</code></pre>
                   Set <code>FIGMA_CONSOLE_MONITOR_ROOT</code> to this repo
                   (Lab uses <code>FIGMA_CONSOLE_MONITOR_LAB_ROOT</code>; see
                   <code>ds.profile.json</code> → <code>monitor.rootEnv</code> /
-                  <code>monitor.labRootEnv</code>).
+                  <code>monitor.labRootEnv</code> /
+                  <code>monitor.siblingNames</code>).
                 </li>
               </ul>
             </li>
@@ -681,9 +745,11 @@ npm run apply-inspection-mcp-tool</code></pre>
             </li>
             <li>
               When you mean it, tell the agent <strong>Check!</strong> on the target DS.
-              Ops burns findings it can fix, then may sync a status pack into the Monitor
-              (<code>report-monitor</code> / monitor sync). Watch Status / agree·drift on
-              the board update — do not treat that pack as live Figma authority.
+              Ops may propose contract stubs (<code>opsStatus: proposed</code>) that
+              <strong>fail</strong> until a human sets <code>accepted</code> and pairs
+              <code>figma.nodeId</code>. After the gate it may sync a pack here
+              (<code>report-monitor</code>). Watch Status / agree·drift on the board — do not
+              treat that pack as live Figma authority.
             </li>
             <li>
               <strong>New!</strong> / <strong>Go!</strong> in an ops session ship the
@@ -695,14 +761,22 @@ npm run apply-inspection-mcp-tool</code></pre>
           <div class="callout">
             Ops may write pack outputs the Monitor reads. It must not edit Monitor source,
             run New!/Go! on this repo (or Lab), or “fix” Electron / scoring / packaging as
-            part of a DS ops session.
+            part of a DS ops session. Changing this app is a separate Monitor task.
           </div>
           <p>
-            Deeper ops-side detail:
+            Deeper ops-side detail (published kit):
             <a href="https://nuclearfessel.github.io/design-system-ops/guide.html#companions"
               >MCP &amp; Monitor</a
             >
-            on their Guide ·
+            ·
+            <a href="https://nuclearfessel.github.io/design-system-ops/guide.html#companions-boards"
+              >Shipping vs Lab</a
+            >
+            ·
+            <a href="https://nuclearfessel.github.io/design-system-ops/guide.html#authority"
+              >Who does what</a
+            >
+            ·
             <a
               href="https://github.com/nuclearfessel/design-system-ops/blob/master/playbook/reference/monitor.md"
               >monitor.md</a
@@ -1148,12 +1222,14 @@ npm run apply-inspection-mcp-tool</code></pre>
                 ></strong
               >
               <span
-                >Optional ops kit for Check! / contracts; may report packs here after gates.
+                >Optional ops kit: AI authors / Check! refuses / Monitor displays. May report
+                <code>.tmp/check-status-pack.json</code> receipts here after gates (never Agree
+                truth; never ships this app).
                 <a href="https://nuclearfessel.github.io/design-system-ops/">Docs site</a>
                 ·
                 <a href="https://github.com/nuclearfessel/design-system-ops">GitHub</a>
                 ·
-                <a href="#agents-skills-ops">How they link / use together</a>
+                <a href="#agents-skills-ops">How they link / report into this board</a>
                 in this Guide.</span
               >
             </li>
