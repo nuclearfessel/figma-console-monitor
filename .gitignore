@@ -3,7 +3,7 @@ node_modules/
 *.log
 .DS_Store
 
-# Built installs (all platforms land under release/)
+# Built installs (Windows / macOS / Android / iOS land under release/)
 /release/*
 !/release/README.md
 

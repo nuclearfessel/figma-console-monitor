@@ -15,7 +15,6 @@ Desktop, Android, and iOS share one version (`package.json` + Android `versionNa
 | Platform | Where it ships |
 |---|---|
 | **Windows** | GitHub Release — portable `FigmaConsoleMonitor-Portable-<version>.exe` |
-| **Linux** | GitHub Release — portable AppImage |
 | **Android** | GitHub Release — sideload `FigmaConsoleMonitor-<version>.apk` |
 | **macOS** | App Store Connect / **TestFlight** when signing is ready; portable zip also on the Release |
 | **iOS** | App Store Connect / **TestFlight** (see `ios/README.md` + `IOS-TESTFLIGHT-STATUS.txt`) |

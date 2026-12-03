@@ -41,6 +41,17 @@
                 android:textSize="14sp"
                 android:textStyle="bold" />
             <ImageButton
+                android:id="@+id/btnSettings"
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:layout_marginEnd="4dp"
+                android:background="@drawable/bg_title_icon_btn"
+                android:contentDescription="Settings"
+                android:padding="5dp"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_settings_title"
+                android:visibility="gone" />
+            <ImageButton
                 android:id="@+id/btnRefresh"
                 android:layout_width="28dp"
                 android:layout_height="28dp"
@@ -132,6 +143,7 @@
             android:clipToPadding="false"
             android:fillViewport="true">
             <LinearLayout
+                android:id="@+id/phoneStatusColumn"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical">
@@ -166,6 +178,7 @@
                 </LinearLayout>
 
                 <LinearLayout
+                    android:id="@+id/sectionSystem"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="@color/sds_surface"
@@ -327,11 +340,13 @@
                 </LinearLayout>
 
                 <View
+                    android:id="@+id/phoneSpacerFile"
                     android:layout_width="match_parent"
                     android:layout_height="8dp"
                     android:background="@color/sds_bg" />
 
                 <LinearLayout
+                    android:id="@+id/sectionFile"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="@color/sds_surface"
@@ -371,11 +386,13 @@
                 </LinearLayout>
 
                 <View
+                    android:id="@+id/phoneSpacerSelection"
                     android:layout_width="match_parent"
                     android:layout_height="8dp"
                     android:background="@color/sds_bg" />
 
                 <LinearLayout
+                    android:id="@+id/sectionSelection"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="@color/sds_surface"
@@ -407,10 +424,12 @@
             android:fillViewport="true"
             android:visibility="gone">
             <LinearLayout
+                android:id="@+id/phoneActivityColumn"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical">
                 <LinearLayout
+                    android:id="@+id/phoneActivityHeader"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="@color/sds_surface"
@@ -441,10 +460,12 @@
                         android:visibility="invisible" />
                 </LinearLayout>
                 <View
+                    android:id="@+id/phoneActivityDivider"
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
                     android:background="@color/sds_gray_200" />
                 <LinearLayout
+                    android:id="@+id/sectionEdits"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="@color/sds_surface"
@@ -476,10 +497,12 @@
             android:fillViewport="true"
             android:visibility="gone">
             <LinearLayout
+                android:id="@+id/phoneMessagesColumn"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical">
                 <LinearLayout
+                    android:id="@+id/phoneMessagesHeader"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="@color/sds_surface"
@@ -510,10 +533,12 @@
                         android:visibility="invisible" />
                 </LinearLayout>
                 <View
+                    android:id="@+id/phoneMessagesDivider"
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
                     android:background="@color/sds_gray_200" />
                 <LinearLayout
+                    android:id="@+id/sectionMessages"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="@color/sds_surface"
@@ -535,6 +560,106 @@
                 </LinearLayout>
             </LinearLayout>
         </ScrollView>
+
+        <!-- Wide (≥960dp): desktop-style multi-pane board. Sections are reparented at runtime. -->
+        <LinearLayout
+            android:id="@+id/wideDashboard"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@color/sds_bg"
+            android:orientation="horizontal"
+            android:padding="12dp"
+            android:visibility="gone">
+
+            <ScrollView
+                android:id="@+id/wideLeftScroll"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginEnd="12dp"
+                android:layout_weight="1.2"
+                android:background="@color/sds_surface"
+                android:clipToPadding="false"
+                android:fillViewport="true">
+                <LinearLayout
+                    android:id="@+id/wideLeftColumn"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+            </ScrollView>
+
+            <LinearLayout
+                android:id="@+id/wideRightColumn"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="2"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_marginBottom="12dp"
+                    android:layout_weight="1"
+                    android:orientation="horizontal">
+                    <ScrollView
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_marginEnd="12dp"
+                        android:layout_weight="1"
+                        android:background="@color/sds_surface"
+                        android:fillViewport="true">
+                        <LinearLayout
+                            android:id="@+id/wideFileHost"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical" />
+                    </ScrollView>
+                    <ScrollView
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:background="@color/sds_surface"
+                        android:fillViewport="true">
+                        <LinearLayout
+                            android:id="@+id/wideSelectionHost"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical" />
+                    </ScrollView>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:orientation="horizontal">
+                    <ScrollView
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_marginEnd="12dp"
+                        android:layout_weight="1"
+                        android:background="@color/sds_surface"
+                        android:fillViewport="true">
+                        <LinearLayout
+                            android:id="@+id/wideEditsHost"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical" />
+                    </ScrollView>
+                    <ScrollView
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:background="@color/sds_surface"
+                        android:fillViewport="true">
+                        <LinearLayout
+                            android:id="@+id/wideMessagesHost"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical" />
+                    </ScrollView>
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
 
         <!-- Settings -->
         <ScrollView
@@ -749,6 +874,7 @@
     </FrameLayout>
 
     <View
+        android:id="@+id/bottomNavDivider"
         android:layout_width="match_parent"
         android:layout_height="1dp"
         android:background="@color/sds_gray_200" />

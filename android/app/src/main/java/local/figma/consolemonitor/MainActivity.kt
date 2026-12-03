@@ -9,6 +9,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.content.res.ColorStateList
+import android.content.res.Configuration
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
@@ -31,6 +32,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import java.util.concurrent.Executors
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
@@ -52,6 +54,12 @@ class MainActivity : AppCompatActivity() {
     private val mainHandler = Handler(Looper.getMainLooper())
     /** True after the phone is receiving live monitor snapshots from the PC. */
     private var liveConnected = false
+    /** Last Bridge share flag from /monitor — drives offline Status/File heroes. */
+    private var lastBridgeConnected = false
+
+    private val bridgeOfflineTitle = "Nothing connected via Desktop Bridge."
+    private val bridgeOfflineBody =
+        "Open a Figma file, run Desktop Bridge, then press refresh. There is nothing to monitor until Bridge is sharing."
     /** Last connection-dot color; restored across theme recreate. */
     private var lastDotState = DotState.YELLOW
     /** Hide activity / message items at or before these wall-clock millis after Clear. */
@@ -59,6 +67,10 @@ class MainActivity : AppCompatActivity() {
     private var messagesClearedAtMs = 0L
     /** Bottom-nav page to show; restored after theme recreate. */
     private var currentNavId = R.id.nav_status
+    /** True when window width ≥960dp — desktop multi-pane board (tablet landscape). */
+    private var wideLayoutActive = false
+    /** Wide-mode settings overlay open (pageSettings on top of the dashboard). */
+    private var wideSettingsOpen = false
     private val actionExecutor = Executors.newSingleThreadExecutor()
     private var lastUntracked: List<JSONObject> = emptyList()
     private var lastLiveFixable: List<JSONObject> = emptyList()
@@ -76,6 +88,7 @@ class MainActivity : AppCompatActivity() {
         private const val STATE_PORT = "port_label"
         private const val STATE_HELPER = "helper_label"
         private const val STATE_SETUP_DETAIL = "setup_detail"
+        private const val STATE_WIDE_SETTINGS = "wide_settings_open"
     }
 
     private val notifPermission = registerForActivityResult(
@@ -208,8 +221,9 @@ class MainActivity : AppCompatActivity() {
         currentNavId = savedInstanceState?.getInt(STATE_NAV_ID, R.id.nav_status) ?: R.id.nav_status
         activityClearedAtMs = savedInstanceState?.getLong(STATE_ACTIVITY_CLEARED, 0L) ?: 0L
         messagesClearedAtMs = savedInstanceState?.getLong(STATE_MESSAGES_CLEARED, 0L) ?: 0L
+        wideSettingsOpen = savedInstanceState?.getBoolean(STATE_WIDE_SETTINGS, false) ?: false
         binding.bottomNav.selectedItemId = currentNavId
-        showPage(currentNavId)
+        applyLayoutMode(force = true)
         if (savedInstanceState != null && prefs.isPaired()) {
             liveConnected = savedInstanceState.getBoolean(STATE_LIVE, false)
             val dots = DotState.values()
@@ -229,6 +243,9 @@ class MainActivity : AppCompatActivity() {
         } else {
             setConnectionChrome(DotState.RED, "Not connected", "PC link —", "Helper —")
         }
+        if (!liveConnected || !lastBridgeConnected) {
+            showBridgeOfflineBoard()
+        }
         refreshSetupVisibility()
 
         binding.bottomNav.setOnItemSelectedListener { item ->
@@ -247,12 +264,35 @@ class MainActivity : AppCompatActivity() {
         binding.btnScanQrSettings.setOnClickListener { openScanner() }
         binding.btnClearActivity.setOnClickListener { clearActivity() }
         binding.btnClearMessages.setOnClickListener { clearMessages() }
+        binding.btnSettings.setOnClickListener {
+            if (wideLayoutActive) {
+                if (wideSettingsOpen) closeWideSettings() else openWideSettings()
+            }
+        }
+        onBackPressedDispatcher.addCallback(
+            this,
+            object : OnBackPressedCallback(true) {
+                override fun handleOnBackPressed() {
+                    if (wideLayoutActive && wideSettingsOpen) {
+                        closeWideSettings()
+                    } else {
+                        isEnabled = false
+                        onBackPressedDispatcher.onBackPressed()
+                        isEnabled = true
+                    }
+                }
+            },
+        )
         binding.btnRefresh.setOnClickListener {
             if (prefs.isPaired()) {
                 // Silent: keep chrome, pills, and status content; soft-resync in the background.
                 MonitorService.refreshQuiet(this)
             } else {
-                binding.bottomNav.selectedItemId = R.id.nav_status
+                if (wideLayoutActive) {
+                    openWideSettings()
+                } else {
+                    binding.bottomNav.selectedItemId = R.id.nav_status
+                }
                 refreshSetupVisibility()
                 Toast.makeText(this, "Scan the QR from the desktop monitor first", Toast.LENGTH_SHORT).show()
             }
@@ -260,18 +300,24 @@ class MainActivity : AppCompatActivity() {
         binding.btnSaveStart.setOnClickListener {
             val saved = saveFromFields() ?: return@setOnClickListener
             beginPairing(saved, fromScan = false)
-            binding.bottomNav.selectedItemId = R.id.nav_status
+            if (wideLayoutActive) {
+                closeWideSettings()
+            } else {
+                binding.bottomNav.selectedItemId = R.id.nav_status
+            }
         }
         binding.btnStop.setOnClickListener {
             MonitorService.stop(this)
             pendingPairing = null
             liveConnected = false
+            lastBridgeConnected = false
             setConnectionChrome(
                 state = DotState.RED,
                 bridge = "Stopped watching",
                 port = if (prefs.isPaired()) "PC link ready" else "PC link —",
                 helper = binding.versionLabel.text?.toString() ?: "Helper —",
             )
+            showBridgeOfflineBoard()
             refreshSetupVisibility()
         }
 
@@ -289,10 +335,120 @@ class MainActivity : AppCompatActivity() {
         outState.putString(STATE_PORT, binding.portLabel.text?.toString())
         outState.putString(STATE_HELPER, binding.versionLabel.text?.toString())
         outState.putString(STATE_SETUP_DETAIL, binding.setupDetail.text?.toString())
+        outState.putBoolean(STATE_WIDE_SETTINGS, wideSettingsOpen)
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        applyLayoutMode(force = false)
+    }
+
+    private fun applyLayoutMode(force: Boolean) {
+        val wantWide = MonitorLayout.prefersWideDashboard(resources.configuration)
+        if (!force && wantWide == wideLayoutActive) return
+        if (wantWide) enterWideLayout() else enterPhoneLayout()
+        if (wideLayoutActive && (wideSettingsOpen || currentNavId == R.id.nav_settings)) {
+            openWideSettings()
+        } else if (wideLayoutActive) {
+            closeWideSettings()
+        }
+    }
+
+    private fun enterWideLayout() {
+        if (!wideLayoutActive) {
+            moveChild(binding.setupPanel, binding.wideLeftColumn)
+            moveChild(binding.sectionSystem, binding.wideLeftColumn)
+            moveChild(binding.sectionFile, binding.wideFileHost)
+            moveChild(binding.sectionSelection, binding.wideSelectionHost)
+            moveChild(binding.phoneActivityHeader, binding.wideEditsHost)
+            moveChild(binding.phoneActivityDivider, binding.wideEditsHost)
+            moveChild(binding.sectionEdits, binding.wideEditsHost)
+            moveChild(binding.phoneMessagesHeader, binding.wideMessagesHost)
+            moveChild(binding.phoneMessagesDivider, binding.wideMessagesHost)
+            moveChild(binding.sectionMessages, binding.wideMessagesHost)
+            binding.phoneSpacerFile.visibility = View.GONE
+            binding.phoneSpacerSelection.visibility = View.GONE
+        }
+        wideLayoutActive = true
+        binding.pageStatus.visibility = View.GONE
+        binding.pageActivity.visibility = View.GONE
+        binding.pageMessages.visibility = View.GONE
+        binding.wideDashboard.visibility = View.VISIBLE
+        binding.bottomNav.visibility = View.GONE
+        binding.bottomNavDivider.visibility = View.GONE
+        binding.btnSettings.visibility = View.VISIBLE
+        if (!wideSettingsOpen) {
+            binding.pageSettings.visibility = View.GONE
+        }
+    }
+
+    private fun enterPhoneLayout() {
+        if (wideLayoutActive) {
+            moveChild(binding.setupPanel, binding.phoneStatusColumn)
+            moveChild(binding.sectionSystem, binding.phoneStatusColumn)
+            moveChild(binding.phoneSpacerFile, binding.phoneStatusColumn)
+            moveChild(binding.sectionFile, binding.phoneStatusColumn)
+            moveChild(binding.phoneSpacerSelection, binding.phoneStatusColumn)
+            moveChild(binding.sectionSelection, binding.phoneStatusColumn)
+            moveChild(binding.phoneActivityHeader, binding.phoneActivityColumn)
+            moveChild(binding.phoneActivityDivider, binding.phoneActivityColumn)
+            moveChild(binding.sectionEdits, binding.phoneActivityColumn)
+            moveChild(binding.phoneMessagesHeader, binding.phoneMessagesColumn)
+            moveChild(binding.phoneMessagesDivider, binding.phoneMessagesColumn)
+            moveChild(binding.sectionMessages, binding.phoneMessagesColumn)
+            binding.phoneSpacerFile.visibility = View.VISIBLE
+            binding.phoneSpacerSelection.visibility = View.VISIBLE
+        }
+        wideLayoutActive = false
+        wideSettingsOpen = false
+        binding.wideDashboard.visibility = View.GONE
+        binding.bottomNav.visibility = View.VISIBLE
+        binding.bottomNavDivider.visibility = View.VISIBLE
+        binding.btnSettings.visibility = View.GONE
+        // Keep Settings tab if that was the restored page; otherwise Status for dashboard context.
+        if (currentNavId != R.id.nav_settings) {
+            currentNavId = R.id.nav_status
+            binding.bottomNav.selectedItemId = R.id.nav_status
+        }
+        showPage(currentNavId)
+    }
+
+    private fun openWideSettings() {
+        if (!wideLayoutActive) return
+        wideSettingsOpen = true
+        currentNavId = R.id.nav_settings
+        binding.wideDashboard.visibility = View.GONE
+        binding.pageSettings.visibility = View.VISIBLE
+        binding.themeToggle.post { syncThemeThumb(animate = false) }
+    }
+
+    private fun closeWideSettings() {
+        wideSettingsOpen = false
+        if (!wideLayoutActive) return
+        binding.pageSettings.visibility = View.GONE
+        binding.wideDashboard.visibility = View.VISIBLE
+        currentNavId = R.id.nav_status
+    }
+
+    private fun moveChild(child: View, newParent: ViewGroup) {
+        val oldParent = child.parent as? ViewGroup
+        if (oldParent === newParent) return
+        oldParent?.removeView(child)
+        newParent.addView(
+            child,
+            ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+            ),
+        )
     }
 
     private fun showPage(itemId: Int) {
         currentNavId = itemId
+        if (wideLayoutActive) {
+            if (itemId == R.id.nav_settings) openWideSettings() else closeWideSettings()
+            return
+        }
         binding.pageStatus.visibility = if (itemId == R.id.nav_status) View.VISIBLE else View.GONE
         binding.pageActivity.visibility = if (itemId == R.id.nav_activity) View.VISIBLE else View.GONE
         binding.pageMessages.visibility = if (itemId == R.id.nav_messages) View.VISIBLE else View.GONE
@@ -591,30 +747,99 @@ class MainActivity : AppCompatActivity() {
         // Accept expected API and one prior — not app marketing version.
         if (!MonitorContract.isCompatible(api, BuildConfig.MONITOR_API_VERSION)) {
             liveConnected = false
+            lastBridgeConnected = false
             setConnectionChrome(
                 DotState.RED,
                 "Phone app is out of date",
                 "PC link ready",
                 "Helper $helper · API $api (phone expects ${MonitorContract.EXPECTED_API_VERSION})",
             )
+            showBridgeOfflineBoard()
             refreshSetupVisibility()
             return
         }
         liveConnected = true
         refreshSetupVisibility()
         val bridge = json.optBoolean("bridgeConnected", false)
+        val bridgeWasLive = lastBridgeConnected
+        lastBridgeConnected = bridge
         if (bridge) {
             setConnectionChrome(DotState.GREEN, "Connected to Figma", "PC link ready", "Helper $helper")
         } else {
             setConnectionChrome(DotState.YELLOW, "Waiting on Figma", "PC link ready", "Helper $helper")
         }
 
-        renderActiveFile(json)
+        if (!bridge) {
+            showBridgeOfflineBoard()
+        } else {
+            if (!bridgeWasLive) {
+                // Force System Status to redraw after leaving the offline hero.
+                lastRenderedSystemStatusJson = null
+                MonitorUiBus.lastSystemStatusJson?.let { raw ->
+                    try {
+                        renderSystemStatus(JSONObject(raw))
+                    } catch (_: Exception) {
+                        // next fetch will fill in
+                    }
+                }
+            }
+            binding.activeFileName.textSize = 16f
+            binding.systemImpactTitle.textSize = 13f
+            renderActiveFile(json)
+        }
         renderSelection(json)
         val hasChanges = renderChanges(json)
         val hasConsole = renderConsole(json)
         refreshClearVisibility(binding.btnClearActivity, hasContent = hasChanges)
         refreshClearVisibility(binding.btnClearMessages, hasContent = hasConsole)
+    }
+
+    private fun showBridgeOfflineBoard() {
+        binding.activeFileName.text = bridgeOfflineTitle
+        binding.activeFileName.textSize = 18f
+        binding.activeFileName.typeface = weightTypeface(600)
+        binding.activeFileMeta.visibility = View.VISIBLE
+        binding.activeFileMeta.text = bridgeOfflineBody
+        showSystemStatusOffline()
+    }
+
+    private fun showSystemStatusOffline() {
+        lastRenderedSystemStatusJson = "bridge-offline"
+        binding.systemImpactCard.setBackgroundResource(R.drawable.bg_impact_default)
+        binding.systemImpactTitle.typeface = weightTypeface(600)
+        binding.systemImpactTitle.textSize = 18f
+        binding.systemImpactTitle.text = bridgeOfflineTitle
+        binding.systemImpactWhere.visibility = View.GONE
+        binding.systemImpactBody.visibility = View.VISIBLE
+        binding.systemImpactBody.text = bridgeOfflineBody
+        binding.systemImpactNextLabel.visibility = View.GONE
+        binding.systemImpactNext.visibility = View.GONE
+        setSystemDetailsVisible(false)
+    }
+
+    private fun setSystemDetailsVisible(visible: Boolean) {
+        val v = if (visible) View.VISIBLE else View.GONE
+        binding.systemHealthMeta.visibility = View.GONE
+        binding.systemHealth.visibility = v
+        binding.systemHealthExtra.visibility = v
+        binding.systemInspectionMeta.visibility = View.GONE
+        binding.systemDriftsMeta.visibility = v
+        binding.systemDrifts.visibility = v
+        binding.systemCatalogLabel.visibility = v
+        binding.systemSummary.visibility = v
+        binding.systemLanes.visibility = v
+        binding.systemAreas.visibility = v
+        binding.systemCatalogDrifts.visibility = v
+        if (!visible) {
+            binding.systemHealth.removeAllViews()
+            binding.systemHealthExtra.removeAllViews()
+            binding.systemLanes.removeAllViews()
+            binding.systemAreas.removeAllViews()
+            binding.systemDrifts.removeAllViews()
+            binding.systemCatalogDrifts.removeAllViews()
+            binding.systemDriftsMeta.text = ""
+            binding.systemSummary.text = ""
+        }
     }
 
     private fun weightTypeface(weight: Int): Typeface {
@@ -862,9 +1087,15 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun renderSystemStatus(json: JSONObject) {
+        if (!liveConnected || !lastBridgeConnected) {
+            showSystemStatusOffline()
+            return
+        }
         val raw = json.toString()
         if (raw == lastRenderedSystemStatusJson) return
         lastRenderedSystemStatusJson = raw
+        binding.systemImpactTitle.textSize = 13f
+        setSystemDetailsVisible(true)
         if (!json.optBoolean("ok", false)) {
             binding.systemImpactCard.setBackgroundResource(R.drawable.bg_impact_default)
             binding.systemImpactTitle.typeface = weightTypeface(600)

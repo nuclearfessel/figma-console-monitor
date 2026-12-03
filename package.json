@@ -9,7 +9,6 @@
     "pack:portable": "npm run pack:windows",
     "pack:windows": "powershell -ExecutionPolicy Bypass -File scripts/pack-windows.ps1",
     "pack:mac": "electron-builder --mac zip --publish never --config.directories.output=release/mac",
-    "pack:linux": "powershell -ExecutionPolicy Bypass -File scripts/pack-linux.ps1",
     "pack:android": "powershell -ExecutionPolicy Bypass -File scripts/pack-android.ps1",
     "update-local": "powershell -ExecutionPolicy Bypass -File scripts/update-local-clients.ps1",
     "apply-monitor-api": "node scripts/apply-monitor-api.mjs --build",
@@ -62,14 +61,6 @@
       "icon": "assets/app.png",
       "category": "public.app-category.developer-tools",
       "artifactName": "FigmaConsoleMonitor-Portable-${version}-mac.${ext}"
-    },
-    "linux": {
-      "target": [
-        "AppImage"
-      ],
-      "icon": "assets/app.png",
-      "category": "Utility",
-      "artifactName": "FigmaConsoleMonitor-Portable-${version}.AppImage"
     },
     "portable": {
       "artifactName": "FigmaConsoleMonitor-Portable-${version}.exe"

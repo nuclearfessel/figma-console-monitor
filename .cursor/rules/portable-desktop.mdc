@@ -1,18 +1,18 @@
 ---
-description: Win/Linux desktop apps are portable single-launch; Apple platforms ship via TestFlight when applicable
+description: Windows desktop app is portable single-launch; Apple platforms ship via TestFlight when applicable
 alwaysApply: true
 ---
 
 # Desktop & Apple distribution
 
-## Windows + Linux (GitHub Releases)
+## Windows (GitHub Releases)
 
-Windows and Linux desktop builds are **not installer-based**. They are **downloadable portable single-launch apps** on the GitHub **Releases** tab:
+The Windows desktop build is **not installer-based**. It is a **downloadable portable single-launch app** on the GitHub **Releases** tab:
 
-- Download → run (no Setup wizard, no system install, no Start Menu / Applications installer package as the ship artifact).
-- Prefer one self-contained launchable artifact per OS (portable `.exe`, AppImage / equivalent).
-- Do **not** configure or ship NSIS/MSI/Squirrel or Linux deb/rpm as the primary desktop release.
-- electron-builder targets: Windows `portable`, Linux `AppImage` (or similar portable form).
+- Download → run (no Setup wizard, no system install, no Start Menu installer package as the ship artifact).
+- Prefer one self-contained launchable artifact (portable `.exe`).
+- Do **not** configure or ship NSIS/MSI/Squirrel as the primary desktop release.
+- electron-builder target: Windows `portable`.
 
 ## macOS + iOS (App Store Connect / TestFlight)
 
@@ -23,6 +23,6 @@ Apple platforms are built on GitHub Actions macOS runners and, **where applicabl
 
 ## Go! / docs language
 
-- Win/Linux Release notes: portable / single-launch — not “installers.”
+- Windows Release notes: portable / single-launch — not “installers.”
 - Mac/iOS Release notes: TestFlight / App Store Connect when that path is active.
 - **Go!** never packs platforms locally — CI only; then pulls Win + Android from the GitHub Release for the desk/phone.

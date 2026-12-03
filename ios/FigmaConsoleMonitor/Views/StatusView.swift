@@ -43,6 +43,26 @@ struct StatusView: View {
     }
 }
 
+struct BridgeOfflineHero: View {
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Nothing connected via Desktop Bridge.")
+                .font(.system(size: 18, weight: .semibold))
+                .tracking(-0.32)
+                .foregroundStyle(Sds.text(scheme))
+            Text(
+                "Open a Figma file, run Desktop Bridge, then press refresh. There is nothing to monitor until Bridge is sharing."
+            )
+            .font(.system(size: 12, weight: .medium))
+            .foregroundStyle(Sds.muted(scheme))
+            .lineSpacing(3)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
 struct SystemStatusContent: View {
     @ObservedObject var client: MonitorClient
     var onScan: () -> Void
@@ -55,6 +75,10 @@ struct SystemStatusContent: View {
     @State private var liveSelectAll = false
     @State private var untrackedSelectAll = false
 
+    private var bridgeLive: Bool {
+        client.liveConnected && client.snapshot.bridgeConnected
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             if showGetStartedInline, !client.liveConnected {
@@ -66,6 +90,9 @@ struct SystemStatusContent: View {
                     .buttonStyle(PrimaryButtonStyle())
             }
 
+            if !bridgeLive {
+                BridgeOfflineHero()
+            } else {
             VStack(alignment: .leading, spacing: 8) {
                 Text(client.systemStatus.impactTitle)
                     .font(.system(size: 13, weight: .semibold))
@@ -310,6 +337,7 @@ struct SystemStatusContent: View {
                 }
             }
             } // client.systemStatus.ok
+            } // bridgeLive
         }
         .onChange(of: client.systemStatus.liveFixable.map(\.id).joined(separator: "|")) { _ in
             selectedLive = []
@@ -402,17 +430,25 @@ struct ActiveFileContent: View {
     @ObservedObject var client: MonitorClient
     @Environment(\.colorScheme) private var scheme
 
+    private var bridgeLive: Bool {
+        client.liveConnected && client.snapshot.bridgeConnected
+    }
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(client.snapshot.fileName)
-                .font(.system(size: 16, weight: .semibold))
-                .tracking(-0.32)
-                .foregroundStyle(Sds.text(scheme))
-            if !client.snapshot.fileMeta.isEmpty {
-                Text(client.snapshot.fileMeta)
-                    .font(.system(size: 12))
-                    .foregroundStyle(Sds.muted(scheme))
-                    .lineSpacing(3)
+        if !bridgeLive {
+            BridgeOfflineHero()
+        } else {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(client.snapshot.fileName)
+                    .font(.system(size: 16, weight: .semibold))
+                    .tracking(-0.32)
+                    .foregroundStyle(Sds.text(scheme))
+                if !client.snapshot.fileMeta.isEmpty {
+                    Text(client.snapshot.fileMeta)
+                        .font(.system(size: 12))
+                        .foregroundStyle(Sds.muted(scheme))
+                        .lineSpacing(3)
+                }
             }
         }
     }

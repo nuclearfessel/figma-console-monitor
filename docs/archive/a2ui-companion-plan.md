@@ -15,7 +15,7 @@ todos:
     content: Follow selected system via active-check-profile watch (+ optional LAN status)
     status: completed
   - id: pack-ci
-    content: Ship companion as separate portable single-launch artifacts (Win exe, Linux AppImage, Mac zip) on GitHub Releases
+    content: Ship companion as separate portable single-launch artifacts (Win exe, Mac zip) on GitHub Releases
     status: completed
   - id: phase-b-describe-build
     content: "Phase B: NL describe → catalog-validated A2UI recipe → live preview + copyable code (designer/PM UX)"
@@ -91,7 +91,7 @@ Framing from [AI & Design Systems Resources](https://resources.aianddesign.syste
 
 ## Architecture decisions (locked)
 
-- **Same repo, separate product binary** under `companion/` — own Electron entry, portable Win/Linux/Mac artifacts, distinct Release filenames.
+- **Same repo, separate product binary** under `companion/` — own Electron entry, portable Win/Mac artifacts, distinct Release filenames.
 - **Selected system:** [shared/active-check-profile.json](shared/active-check-profile.json) + [lib/check/load-profile.js](lib/check/load-profile.js); watch for Auto/locked switches from the monitor.
 - **Catalog bridge:** compile contracts → A2UI catalog; Phase A validation stays the gate for Phase B agent output.
 - **Phase B generation is catalog-bound**, not freeform HTML/CSS. Optional LLM + JSON schema loop that emits v1.0 messages and reuses `validateRecipe`; heuristic fallback when no API key.

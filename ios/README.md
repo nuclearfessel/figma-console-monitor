@@ -5,6 +5,8 @@ LAN health client for the desktop monitor relay (same role as the Android app). 
 Bundle ID: `com.nuclearfessel.figmaconsolemonitor`  
 Expected `monitorApiVersion`: **5** (see `shared/monitor-api-version.json`)
 
+**iPad landscape:** at ≥960pt width the app uses `WideDashboardView` — the same multi-pane board as desktop (System Status left; File / Selection / Edits / Messages right). Narrower widths keep the phone tabs. Same breakpoint as Android tablets and the desktop app.
+
 ## Secrets (already on this repo)
 
 Only the App Store Connect API key is required — Fastlane creates the Distribution cert, provisioning profile, and Developer Portal App ID when missing:

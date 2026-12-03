@@ -1,7 +1,7 @@
 name: Release
 
-# All five platforms build here (never on a developer laptop).
-# Win/Linux/Android → GitHub Release assets (portable / sideload).
+# Win/Android/macOS/iOS build here (never on a developer laptop).
+# Win/Android → GitHub Release assets (portable / sideload).
 # macOS/iOS → App Store Connect / TestFlight when signing + app projects exist;
 #             mac also attaches a portable zip to the Release for convenience.
 # Shared version (desktop + Android + iOS): 0.0.1…0.0.9→0.1.0…→0.9.9→1.0.0→…
@@ -25,13 +25,13 @@ permissions:
   contents: write
 
 env:
-  # Unsigned portable Win/Linux on CI unless signing secrets are present.
+  # Unsigned portable Windows on CI unless signing secrets are present.
   CSC_IDENTITY_AUTO_DISCOVERY: false
 
 jobs:
   version:
     if: ${{ github.event_name == 'workflow_dispatch' || (github.event.head_commit && !contains(github.event.head_commit.message, '[skip ci]')) }}
-    runs-on: ubuntu-latest
+    runs-on: windows-latest
     outputs:
       name: ${{ steps.meta.outputs.name }}
       tag: ${{ steps.meta.outputs.tag }}
@@ -43,6 +43,7 @@ jobs:
 
       - name: Read shared version
         id: meta
+        shell: bash
         run: |
           set -euo pipefail
           name=$(node scripts/bump-shared-version.mjs --print)
@@ -179,49 +180,9 @@ jobs:
             dist/MAC-TESTFLIGHT-STATUS.txt
           if-no-files-found: error
 
-  linux:
-    needs: version
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Apply shared version
-        run: node scripts/bump-shared-version.mjs --set "${{ needs.version.outputs.name }}"
-
-      - name: Setup Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-          cache: npm
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Pack portable AppImage
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          set -euo pipefail
-          mkdir -p release/linux
-          npx --yes electron-builder --linux AppImage --publish never --config.directories.output=release/linux
-          find release/linux -mindepth 1 -maxdepth 1 ! -name 'FigmaConsoleMonitor-Portable-*.AppImage' -exec rm -rf {} +
-          appimage=$(ls -1 release/linux/FigmaConsoleMonitor-Portable-*.AppImage | head -n 1)
-          test -n "$appimage"
-          mkdir -p dist
-          cp "$appimage" "dist/FigmaConsoleMonitor-Portable-${{ needs.version.outputs.name }}.AppImage"
-
-      - name: Upload Linux portable
-        uses: actions/upload-artifact@v4
-        with:
-          name: linux-portable
-          path: dist/FigmaConsoleMonitor-Portable-${{ needs.version.outputs.name }}.AppImage
-          if-no-files-found: error
-
   android:
     needs: version
-    runs-on: ubuntu-latest
+    runs-on: windows-latest
     timeout-minutes: 45
     steps:
       - name: Checkout
@@ -244,15 +205,16 @@ jobs:
 
       - name: Build debug APK
         working-directory: android
+        shell: pwsh
         run: |
-          set -euo pipefail
-          chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
-          apk=$(ls -1 app/build/outputs/apk/debug/*.apk | head -n 1)
-          test -n "$apk"
-          mkdir -p ../dist
-          cp "$apk" "../dist/FigmaConsoleMonitor-${{ needs.version.outputs.android_name }}.apk"
-          cp "$apk" "../dist/FigmaConsoleMonitor-debug.apk"
+          .\gradlew.bat assembleDebug --no-daemon
+          $apk = Get-ChildItem app\build\outputs\apk\debug\*.apk -File |
+            Sort-Object LastWriteTime -Descending |
+            Select-Object -First 1
+          if (-not $apk) { throw "Android APK missing" }
+          New-Item -ItemType Directory -Force -Path ..\dist | Out-Null
+          Copy-Item $apk.FullName "..\dist\FigmaConsoleMonitor-${{ needs.version.outputs.android_name }}.apk"
+          Copy-Item $apk.FullName "..\dist\FigmaConsoleMonitor-debug.apk"
 
       - name: Upload Android APK
         uses: actions/upload-artifact@v4
@@ -317,10 +279,10 @@ jobs:
 
   publish:
     # macOS + iOS intentionally omitted — both use macos-latest and GitHub's
-    # mac runner queue can sit forever. Win/Linux/Android still ship; TestFlight
+    # mac runner queue can sit forever. Win/Android still ship; TestFlight
     # / mac zip land when those jobs finish (or are skipped if the queue never clears).
-    needs: [version, windows, linux, android]
-    runs-on: ubuntu-latest
+    needs: [version, windows, android]
+    runs-on: windows-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -334,6 +296,7 @@ jobs:
           merge-multiple: true
 
       - name: Publish GitHub Release
+        shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VERSION: ${{ needs.version.outputs.name }}
@@ -348,9 +311,8 @@ jobs:
 
           Built entirely on GitHub Actions.
 
-          **Windows / Linux (portable — download and run):**
-          - Windows: \`FigmaConsoleMonitor-Portable-${VERSION}.exe\`
-          - Linux: \`FigmaConsoleMonitor-Portable-${VERSION}.AppImage\`
+          **Windows (portable — download and run):**
+          - \`FigmaConsoleMonitor-Portable-${VERSION}.exe\`
 
           **Android (sideload):** \`FigmaConsoleMonitor-${VERSION}.apk\` (also \`FigmaConsoleMonitor-debug.apk\`).
 
@@ -364,7 +326,6 @@ jobs:
           for f in \
             "packages/FigmaConsoleMonitor-Portable-${VERSION}.exe" \
             "packages/FigmaConsoleMonitor-Portable-${VERSION}-mac.zip" \
-            "packages/FigmaConsoleMonitor-Portable-${VERSION}.AppImage" \
             "packages/FigmaConsoleMonitor-${ANDROID_VERSION}.apk" \
             "packages/FigmaConsoleMonitor-debug.apk" \
             "packages/FigmaConsoleMonitor-${VERSION}.ipa" \
@@ -376,11 +337,10 @@ jobs:
             fi
           done
 
-          # Require portable Win + Linux + Android APK. macOS zip / iOS IPA are optional
+          # Require portable Win + Android APK. macOS zip / iOS IPA are optional
           # (mac runner queue; IPA may already be on TestFlight from an earlier attempt).
           required=(
             "packages/FigmaConsoleMonitor-Portable-${VERSION}.exe"
-            "packages/FigmaConsoleMonitor-Portable-${VERSION}.AppImage"
             "packages/FigmaConsoleMonitor-${ANDROID_VERSION}.apk"
           )
           for f in "${required[@]}"; do
@@ -389,8 +349,8 @@ jobs:
               exit 1
             fi
           done
-          if [[ ${#assets[@]} -lt 3 ]]; then
-            echo "Expected Windows/Linux/Android artifacts; found: ${assets[*]-none}" >&2
+          if [[ ${#assets[@]} -lt 2 ]]; then
+            echo "Expected Windows/Android artifacts; found: ${assets[*]-none}" >&2
             exit 1
           fi
 
@@ -412,6 +372,7 @@ jobs:
               done
 
       - name: Bump shared version for next ship
+        shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |

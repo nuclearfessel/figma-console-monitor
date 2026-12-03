@@ -43,11 +43,13 @@
           <ul>
             <li><a href="#overview">Overview</a></li>
             <li><a href="#install">Install</a></li>
+            <li><a href="#install-first-launch">First launch (offline)</a></li>
             <li><a href="#setup">First-run setup</a></li>
             <li><a href="#design-systems">Your design system</a></li>
             <li><a href="#agents">With an agent</a></li>
             <li><a href="#commands">Commands cheat sheet</a></li>
             <li><a href="#using">Day-to-day use</a></li>
+            <li><a href="#using-tablet">Tablet landscape</a></li>
             <li><a href="#updates">Updates &amp; releases</a></li>
             <li><a href="#reference">Reference</a></li>
           </ul>
@@ -144,12 +146,7 @@
             <li>Save it somewhere stable (for example <code>release/windows/</code> if you clone the repo).</li>
             <li>Double-click to run. There is <strong>no Setup wizard</strong>, Start Menu entry, or system install.</li>
             <li>If Windows SmartScreen warns, choose More info → Run anyway (unsigned local tooling).</li>
-          </ol>
-
-          <h3 id="install-linux">Linux (desk)</h3>
-          <ol>
-            <li>Download the AppImage from the Release.</li>
-            <li><code>chmod +x</code> the file, then run it.</li>
+            <li>Expect the empty <a href="#install-first-launch">Nothing connected</a> board until Desktop Bridge is sharing — that is correct after install.</li>
           </ol>
 
           <h3 id="install-android">Android (phone)</h3>
@@ -186,6 +183,47 @@ powershell -ExecutionPolicy Bypass -File scripts/update-local-clients.ps1</code>
             That pulls the portable <code>.exe</code> and APK into <code>release/windows/</code> and <code>release/android/</code>, relaunches the desk app when it can, and <code>adb install -r</code> if a device is connected.
           </div>
 
+          <h3 id="install-first-launch">First launch (before Desktop Bridge)</h3>
+          <p>
+            After you install and open the desk or phone app — before Desktop Bridge is sharing —
+            the board is intentionally empty. That is normal. <strong>System Status</strong> and
+            <strong>File you're in</strong> show a large
+            <strong>Nothing connected via Desktop Bridge</strong> state on Windows, Android, and
+            iOS. On the desk app, the footer <strong>System</strong> control is disabled with
+            meta <strong>Nothing connected</strong>. There is nothing to monitor until Bridge is up
+            (next section). Phone apps still need a QR pair to the PC; until Bridge shares, Status
+            and File use the same empty heroes.
+          </p>
+          <div class="guide-shot-stack">
+            <figure class="shot shot-guide">
+              <img
+                src="assets/screenshots/desktop-bridge-offline.png"
+                alt="Desktop Monitor after install with Not connected pills, Nothing connected via Desktop Bridge in System Status and File you're in, and System footer disabled"
+                width="680"
+                height="436"
+                loading="lazy"
+              />
+              <figcaption>
+                <strong>Desk — not connected</strong> — red <em>Not connected</em> (or yellow
+                <em>Waiting on Figma</em> once the helper is up). Status and File stay on the large
+                empty state; System is locked until Bridge shares.
+              </figcaption>
+            </figure>
+            <figure class="shot shot-phone">
+              <img
+                src="assets/screenshots/android-bridge-offline.png"
+                alt="Android Status tab before Desktop Bridge: Not connected pills and Nothing connected via Desktop Bridge in System Status and File you're in"
+                width="680"
+                height="630"
+                loading="lazy"
+              />
+              <figcaption>
+                <strong>Phone — not connected</strong> — same Status / File heroes on Android and
+                iOS. Pair with QR when you are ready; empty board until Bridge shares.
+              </figcaption>
+            </figure>
+          </div>
+
           <h2 id="setup">First-run setup</h2>
           <p>
             Do these in order. Most “nothing works” cases are a skipped Bridge step or the agent pointed at a different Figma session.
@@ -214,27 +252,20 @@ powershell -ExecutionPolicy Bypass -File scripts/update-local-clients.ps1</code>
 
           <h3 id="setup-monitor">2. Launch the Monitor</h3>
           <ol>
-            <li>Run the portable app, or from the repo: <code>npm start</code>.</li>
+            <li>Run the portable app, or from the repo: <code>npm start</code> (see <a href="#install-first-launch">First launch</a> for the empty board).</li>
             <li>Watch the header pills:
               <ul>
                 <li><strong>Connected to Figma</strong> (green) — Bridge is sharing.</li>
                 <li><strong>Waiting on Figma</strong> (yellow) — helper is up, Bridge is not sharing yet.</li>
-                <li><strong>Searching…</strong> — no helper / no snapshot yet.</li>
+                <li><strong>Not connected</strong> / <strong>Searching…</strong> — no helper / no snapshot yet.</li>
                 <li><strong>Helper &lt;version&gt;</strong> and <strong>PC link</strong> — local Console MCP helper + port (often around <code>9223</code>).</li>
               </ul>
             </li>
-            <li>Confirm the board shows the open file name and page. If not, press the refresh (↻) control in the title bar.</li>
+            <li>When Bridge is sharing, confirm the board shows the open file name and page. If not, press the refresh (↻) control in the title bar.</li>
           </ol>
-          <p>
-            When Desktop Bridge is not sharing, <strong>System Status</strong> and
-            <strong>File you're in</strong> show a large
-            <strong>Nothing connected via Desktop Bridge</strong> state — there is nothing to
-            monitor. The footer <strong>System</strong> control is disabled and its meta line
-            reads <strong>Nothing connected</strong> until Bridge is up.
-          </p>
           <div class="callout warning">
-            <strong>Stuck on Waiting / Searching?</strong>
-            Re-run Desktop Bridge on the file, press refresh in the Monitor, then fully quit and reopen Figma Desktop if the helper never appears. Until Bridge shares, Status and File stay on the Nothing connected state.
+            <strong>Stuck on Waiting / Not connected / Searching?</strong>
+            Re-run Desktop Bridge on the file, press refresh in the Monitor, then fully quit and reopen Figma Desktop if the helper never appears. Until Bridge shares, Status and File stay on the Nothing connected state from <a href="#install-first-launch">First launch</a>.
           </div>
 
           <h3 id="setup-agent">3. Connect the agent (Figma Console MCP)</h3>
@@ -266,13 +297,13 @@ powershell -ExecutionPolicy Bypass -File scripts/update-local-clients.ps1</code>
             <li>On the phone app, tap <em>Scan QR from PC</em> (or paste the phone link / access code).</li>
             <li>Phone and desk must be on the <strong>same Wi‑Fi</strong>. Guest / AP isolation networks often fail silently.</li>
           </ol>
-          <div class="guide-shot-pair">
-            <figure class="shot">
+          <div class="guide-shot-stack">
+            <figure class="shot shot-guide">
               <img
                 src="assets/screenshots/desktop-settings.png"
                 alt="Settings drawer with theme control and phone pairing QR code"
-                width="1280"
-                height="820"
+                width="680"
+                height="435"
                 loading="lazy"
               />
               <figcaption>
@@ -283,12 +314,12 @@ powershell -ExecutionPolicy Bypass -File scripts/update-local-clients.ps1</code>
               <img
                 src="assets/screenshots/android-phone.png"
                 alt="Android app Status tab with Scan QR from PC"
-                width="480"
-                height="960"
+                width="680"
+                height="630"
                 loading="lazy"
               />
               <figcaption>
-                <strong>Phone</strong> — tap <em>Scan QR from PC</em> to pair; Status mirrors the desk once linked.
+                <strong>Phone — pair</strong> — tap <em>Scan QR from PC</em>. After a successful scan, Status mirrors the desk (see <a href="#using">Day-to-day</a>).
               </figcaption>
             </figure>
           </div>
@@ -628,7 +659,8 @@ npm run apply-inspection-mcp-tool</code></pre>
 
           <h2 id="using">Day-to-day use</h2>
           <p>
-            Once Bridge is connected, the desktop board is your live view of the open file:
+            Once Bridge is sharing and (optionally) the phone has scanned the Settings QR,
+            desk and phone show the same live board for the open file:
           </p>
           <ul>
             <li><strong>System Status</strong> — Agree / Drift / Not checked from the pack + live drifts. Offline (no Bridge): large <em>Nothing connected via Desktop Bridge</em> — no Status/Health to show.</li>
@@ -637,24 +669,58 @@ npm run apply-inspection-mcp-tool</code></pre>
             <li><strong>Context</strong> — file, page, selection, edits, and messages from Figma. <strong>File you're in</strong> uses the same Nothing connected hero when Bridge is down.</li>
             <li><strong>System</strong> — status-pack switcher (Auto / lock) in the footer. Disabled with meta <em>Nothing connected</em> until Desktop Bridge is sharing.</li>
           </ul>
-          <figure class="shot shot-guide">
-            <img
-              src="assets/screenshots/desktop-main.png"
-              alt="Desktop Monitor showing System Status, Health, file, selection, and Figma messages"
-              width="1280"
-              height="820"
-              loading="lazy"
-            />
-            <figcaption>
-              <strong>Main board</strong> — Status and Health on the left; file, selection, edits, and Bridge messages on the right. Connection pills sit in the header.
-            </figcaption>
-          </figure>
+          <div class="guide-shot-stack">
+            <figure class="shot shot-guide">
+              <img
+                src="assets/screenshots/desktop-main.png"
+                alt="Desktop Monitor connected to Figma with System Status, Health, file, selection, and Bridge messages"
+                width="680"
+                height="435"
+                loading="lazy"
+              />
+              <figcaption>
+                <strong>Desk — connected</strong> — green <em>Connected to Figma</em>, Status and Health on the left; file, selection, edits, and Bridge messages on the right.
+              </figcaption>
+            </figure>
+            <figure class="shot shot-phone">
+              <img
+                src="assets/screenshots/android-phone-connected.png"
+                alt="Android phone Status tab after QR pair, mirroring Connected to Figma and System Health"
+                width="680"
+                height="630"
+                loading="lazy"
+              />
+              <figcaption>
+                <strong>Phone — connected</strong> — after a QR scan on the same Wi‑Fi, Status mirrors the desk (pills, health, live notes). iOS matches.
+              </figcaption>
+            </figure>
+          </div>
+
+          <h3 id="using-tablet">Tablet landscape</h3>
+          <p>
+            When the window is at least <strong>960</strong> wide (dp on Android, pt on iPad —
+            typical tablet landscape), the phone/tablet app switches to the same multi-pane board
+            as desktop: System Status tall on the left; File / Selection and Recent edits / Messages
+            on the right. Rotate back to a narrower width and the tabbed
+            Status / Activity / Messages / Settings chrome returns automatically.
+          </p>
+          <ul>
+            <li>
+              <strong>iPad</strong> — ≥960pt (usual landscape). Settings opens from the title-bar
+              control as a drawer over the board.
+            </li>
+            <li>
+              <strong>Android tablets</strong> — ≥960dp available width. Bottom tabs hide; Settings
+              opens from the title-bar gear (Back dismisses it). Phones stay tabbed even in
+              landscape unless the width clears 960dp (large foldables can).
+            </li>
+          </ul>
 
           <h2 id="updates">Updates &amp; releases</h2>
           <p>
-            All platforms build on GitHub Actions. App pushes to <code>main</code>
-            create a new Release. Docs-only pushes use the Docs site workflow and
-            do not cut a Release.
+            Windows, Android, macOS, and iOS build on GitHub Actions. App pushes to
+            <code>main</code> create a new Release. Docs-only pushes use the Docs
+            site workflow and do not cut a Release.
           </p>
           <p>Refresh local Windows + Android from the latest Release:</p>
           <pre><code>powershell -ExecutionPolicy Bypass -File scripts/update-local-clients.ps1</code></pre>
