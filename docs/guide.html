@@ -2,7 +2,10 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
     <title>Using Figma Console Monitor — Guide</title>
     <meta
       name="description"
@@ -27,27 +30,31 @@
     <a class="skip-link" href="#main">Skip to content</a>
     <div class="site-shell">
       <header class="site-header">
-        <a class="site-brand" href="./">
-          <img src="assets/app-mark.svg" alt="" width="36" height="36" />
-          Figma Console Monitor
-        </a>
-        <nav class="site-nav" aria-label="Primary">
-          <a href="./">Home</a>
-          <a href="guide.html" aria-current="page">Guide</a>
-          <a href="./#download">Downloads</a>
-          <a href="changelog.html">Changelog</a>
-          <a href="https://github.com/nuclearfessel/figma-console-monitor">GitHub</a>
+        <div class="site-header-start">
+          <a class="site-brand" href="./">
+            <img src="assets/app-mark.svg" alt="" width="36" height="36" />
+            Figma Console Monitor
+          </a>
           <button type="button" class="theme-toggle" data-theme-toggle>
             <span class="theme-icon-stack" aria-hidden="true">
               <span class="material-symbols-outlined theme-icon theme-icon--light">light_mode</span>
               <span class="material-symbols-outlined theme-icon theme-icon--dark">dark_mode</span>
             </span>
           </button>
+        </div>
+        <nav class="site-nav" aria-label="Primary">
+          <a href="./">Home</a>
+          <a href="guide.html" aria-current="page">Guide</a>
+          <a href="./#download">Downloads</a>
+          <a href="changelog.html">Changelog</a>
+          <a href="https://github.com/nuclearfessel/figma-console-monitor">GitHub</a>
         </nav>
       </header>
 
       <div class="guide-layout">
-        <nav class="guide-toc" aria-label="Guide sections">
+        <details class="toc-panel" open>
+          <summary class="toc-panel-summary">On this page</summary>
+          <nav class="guide-toc" aria-label="Guide sections">
           <ul>
             <li><a href="#overview">Overview</a></li>
             <li>
@@ -109,11 +116,23 @@
                 </ul>
               </details>
             </li>
-            <li><a href="#commands">Commands cheat sheet</a></li>
+            <li>
+              <details class="guide-toc-acc">
+                <summary><a href="#commands">Commands cheat sheet</a></summary>
+                <ul>
+                  <li><a href="#commands-apps">Apps &amp; updates</a></li>
+                  <li><a href="#commands-mcp">Console MCP patches</a></li>
+                  <li><a href="#commands-pack">Pack &amp; inspection</a></li>
+                  <li><a href="#commands-agent">Agent MCP tools</a></li>
+                  <li><a href="#commands-ui">Monitor UI</a></li>
+                </ul>
+              </details>
+            </li>
             <li><a href="#updates">Updates &amp; releases</a></li>
             <li><a href="#reference">Reference</a></li>
           </ul>
-        </nav>
+          </nav>
+        </details>
 
         <main id="main" class="guide-main">
           <p class="guide-eyebrow">Guide</p>
@@ -718,68 +737,186 @@ npm run apply-inspection-mcp-tool</code></pre>
 
           <h2 id="commands">Commands cheat sheet</h2>
           <p>
-            Run these from the <strong>figma-console-monitor</strong> repo root unless noted.
-            Portable-only users can skip repo commands and use the Monitor UI + their agent’s MCP tools.
+            Run npm scripts from the <strong>figma-console-monitor</strong> repo root.
+            Portable-only users can skip those and use the Monitor UI + MCP tools.
+            Each row: what it does for you, the feedback to expect, and an
+            <strong>Ask</strong> line you can paste into any agent.
           </p>
-          <table>
+
+          <h3 id="commands-apps">Apps &amp; updates</h3>
+          <table class="cmd-sheet">
             <thead>
               <tr>
                 <th>Command</th>
-                <th>When to use it</th>
+                <th>For you · Feedback · Ask</th>
               </tr>
             </thead>
             <tbody>
               <tr>
                 <td><code>npm start</code></td>
-                <td>Launch the desktop Monitor from source</td>
+                <td>
+                  <p class="cmd-for">Opens the desktop Monitor from this repo’s source (same UI as the portable build).</p>
+                  <p class="cmd-fb">Electron window comes up; connection pills update once Bridge is live.</p>
+                  <p class="cmd-ask">Ask: “From the figma-console-monitor repo, run <code>npm start</code> and tell me when the Monitor window is up.”</p>
+                </td>
               </tr>
               <tr>
                 <td><code>npm run update-local</code></td>
-                <td>Pull latest Windows portable + Android APK from GitHub Release onto this machine</td>
+                <td>
+                  <p class="cmd-for">Pulls the latest GitHub Release Windows portable + Android APK onto this machine (CI builds; this does not pack).</p>
+                  <p class="cmd-fb">Release tag; paths under <code>release/windows/</code> and <code>release/android/</code>; Windows relaunches; <code>adb install</code> success — or a warning if no device / no adb.</p>
+                  <p class="cmd-ask">Ask: “Update my local Windows and Android Monitor apps from the latest GitHub Release.”</p>
+                </td>
               </tr>
+            </tbody>
+          </table>
+
+          <h3 id="commands-mcp">Console MCP patches</h3>
+          <table class="cmd-sheet">
+            <thead>
+              <tr>
+                <th>Command</th>
+                <th>For you · Feedback · Ask</th>
+              </tr>
+            </thead>
+            <tbody>
               <tr>
                 <td><code>npm run update-mcp</code></td>
-                <td>Download/refresh local Figma Console MCP, re-apply <code>/monitor</code> + inspection snapshot tool</td>
+                <td>
+                  <p class="cmd-for">Downloads/refreshes local Figma Console MCP and re-applies Monitor’s <code>/monitor</code> API plus the inspection snapshot tool.</p>
+                  <p class="cmd-fb">MCP version + <code>monitorApiVersion</code>; next steps: fully quit/reopen the agent, open Desktop Bridge, then optionally <code>update-local</code>.</p>
+                  <p class="cmd-ask">Ask: “Refresh local Figma Console MCP with Monitor patches (<code>npm run update-mcp</code>).”</p>
+                </td>
               </tr>
               <tr>
                 <td><code>npm run apply-monitor-api</code></td>
-                <td>Re-patch <code>/monitor</code> on an existing MCP checkout</td>
+                <td>
+                  <p class="cmd-for">Re-patches <code>/monitor</code> on an existing MCP checkout without re-downloading MCP.</p>
+                  <p class="cmd-fb"><code>Patched:</code> file paths → build complete → quit and reopen the agent so MCP reloads.</p>
+                  <p class="cmd-ask">Ask: “Re-apply the Monitor <code>/monitor</code> API patch to my Console MCP checkout and rebuild.”</p>
+                </td>
               </tr>
               <tr>
                 <td><code>npm run apply-inspection-mcp-tool</code></td>
-                <td>Install/refresh <code>figma_ds_inspection_snapshot</code> on that MCP checkout</td>
+                <td>
+                  <p class="cmd-for">Installs or refreshes <code>figma_ds_inspection_snapshot</code> on that MCP checkout.</p>
+                  <p class="cmd-fb">Tool file written + registration patched → build complete → quit/reopen the agent.</p>
+                  <p class="cmd-ask">Ask: “Install the <code>figma_ds_inspection_snapshot</code> tool on my Console MCP and rebuild.”</p>
+                </td>
               </tr>
+            </tbody>
+          </table>
+
+          <h3 id="commands-pack">Pack &amp; inspection</h3>
+          <table class="cmd-sheet">
+            <thead>
               <tr>
-                <td><code>npm run export-inspection-snapshot</code></td>
-                <td>Write agent preflight JSON to <code>.tmp/inspection-snapshot.json</code></td>
+                <th>Command</th>
+                <th>For you · Feedback · Ask</th>
               </tr>
+            </thead>
+            <tbody>
               <tr>
                 <td><code>npm run check</code></td>
-                <td>Observe lanes + System Health; rewrite <code>shared/system-status.json</code></td>
+                <td>
+                  <p class="cmd-for">Runs Check! lanes + System Health against the active profile/pack and rewrites <code>shared/system-status.json</code>.</p>
+                  <p class="cmd-fb">Profile id, per-lane results, agree/drift counts, Health score (or “unavailable”), then ✓ passed or ✗ failed lanes.</p>
+                  <p class="cmd-ask">Ask: “Run <code>npm run check</code> in figma-console-monitor and summarize lane results and System Health.”</p>
+                </td>
               </tr>
               <tr>
                 <td><code>npm run sync-system-status</code></td>
-                <td>Pack sync helper (fixture / active pack mirror)</td>
+                <td>
+                  <p class="cmd-for">Mirrors the fixture/active pack into the Monitor’s shared status file (pack sync helper).</p>
+                  <p class="cmd-fb"><code>Wrote … · N/M agree · N drift</code>.</p>
+                  <p class="cmd-ask">Ask: “Sync the status pack into <code>shared/system-status.json</code>.”</p>
+                </td>
               </tr>
               <tr>
                 <td><code>npm run sync-inspection</code></td>
-                <td>Merge Brad-style <code>ds-inspection</code> summary into the pack’s Last inspection</td>
+                <td>
+                  <p class="cmd-for">Merges a Brad-style <code>ds-inspection</code> summary into the pack’s <strong>Last inspection</strong> strip (does not change live Health).</p>
+                  <p class="cmd-fb"><code>Inspection N/100 · due=… · gap=…</code> and the pack file paths written.</p>
+                  <p class="cmd-ask">Ask: “Sync the latest ds-inspection summary into the Monitor pack’s Last inspection.”</p>
+                </td>
               </tr>
               <tr>
-                <td><code>figma_get_status</code> (MCP)</td>
-                <td>Agent smoke-check: Bridge connected? Which file?</td>
+                <td><code>npm run sync-inspection -- --fixture-only</code></td>
+                <td>
+                  <p class="cmd-for">Same merge using the bundled Simple DS fixture summary only (QA / no live Brad run).</p>
+                  <p class="cmd-fb">Same shape as above; reads the fixture <code>inspection-summary.json</code>.</p>
+                  <p class="cmd-ask">Ask: “Run <code>sync-inspection</code> with <code>--fixture-only</code> so Last inspection uses the Simple DS fixture.”</p>
+                </td>
               </tr>
               <tr>
-                <td><code>figma_enable_toolsets</code> (MCP)</td>
-                <td>Load extra toolsets (e.g. <code>parity</code>) when a tool is not listed</td>
+                <td><code>npm run export-inspection-snapshot</code></td>
+                <td>
+                  <p class="cmd-for">Writes a deterministic agent preflight JSON (Health + live-audit gaps) to disk for handoff.</p>
+                  <p class="cmd-fb"><code>Wrote .tmp/inspection-snapshot.json · health N/100 · gaps N</code>.</p>
+                  <p class="cmd-ask">Ask: “Export an inspection preflight snapshot and tell me the health score and gap count.”</p>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h3 id="commands-agent">Agent MCP tools</h3>
+          <p>
+            These are Figma Console MCP tools the agent calls (not npm scripts).
+            Console MCP also has many design/authoring tools —
+            <a href="https://docs.figma-console-mcp.southleft.com/tools">full tools list</a>.
+            Below are the Monitor-critical ones.
+          </p>
+          <table class="cmd-sheet">
+            <thead>
+              <tr>
+                <th>Command</th>
+                <th>For you · Feedback · Ask</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>figma_get_status</code></td>
+                <td>
+                  <p class="cmd-for">Smoke-check: can the agent see Desktop Bridge, and which file is open?</p>
+                  <p class="cmd-fb">Tool JSON with <code>bridgeConnected</code>, file name/key, and connection details.</p>
+                  <p class="cmd-ask">Ask: “Call <code>figma_get_status</code> and tell me if the Bridge is connected and which file is open.”</p>
+                </td>
               </tr>
               <tr>
-                <td><code>figma_ds_inspection_snapshot</code> (MCP)</td>
-                <td>Bridge inventory dump for inspection — not a Brad /100 grade</td>
+                <td><code>figma_enable_toolsets</code></td>
+                <td>
+                  <p class="cmd-for">Loads extra Console MCP toolsets when a tool isn’t listed yet (e.g. <code>parity</code> for the snapshot tool).</p>
+                  <p class="cmd-fb">Agent’s available tools update; then you can call the newly listed tool.</p>
+                  <p class="cmd-ask">Ask: “Enable the <code>parity</code> toolset, then confirm <code>figma_ds_inspection_snapshot</code> is available.”</p>
+                </td>
               </tr>
               <tr>
-                <td><strong>Copy preflight</strong> (Monitor UI)</td>
-                <td>Clipboard Health + live-audit attachment for the agent</td>
+                <td><code>figma_ds_inspection_snapshot</code></td>
+                <td>
+                  <p class="cmd-for">Pulls a Bridge inventory dump for inspection handoff — evidence for Brad/skills, <em>not</em> a graded /100.</p>
+                  <p class="cmd-fb">Snapshot payload (inventories). The agent should summarize coverage, not invent a Brad score.</p>
+                  <p class="cmd-ask">Ask: “Run <code>figma_ds_inspection_snapshot</code> and summarize what’s in the Bridge inventories.”</p>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h3 id="commands-ui">Monitor UI</h3>
+          <table class="cmd-sheet">
+            <thead>
+              <tr>
+                <th>Control</th>
+                <th>For you · Feedback · Ask</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Copy preflight</strong><br /><span class="cmd-where">System Health</span></td>
+                <td>
+                  <p class="cmd-for">Copies Health + live-audit gap ledger to the clipboard (same family as <code>export-inspection-snapshot</code>) so you can paste it into the agent.</p>
+                  <p class="cmd-fb">Toast: <code>Preflight copied · N gaps · health N/100</code>.</p>
+                  <p class="cmd-ask">Ask: “I’m pasting a Monitor preflight JSON — use it as the inspection attachment and don’t re-crawl blindly.”</p>
+                </td>
               </tr>
             </tbody>
           </table>
@@ -865,5 +1002,6 @@ npm run apply-inspection-mcp-tool</code></pre>
     <script src="back-to-top.js" defer></script>
     <script src="guide-toc.js" defer></script>
     <script src="toc-active.js" defer></script>
+    <script src="toc-panel.js" defer></script>
   </body>
 </html>

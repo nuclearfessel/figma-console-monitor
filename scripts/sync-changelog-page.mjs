@@ -61,9 +61,21 @@ function formatInline(raw) {
   return s.replace(/\0(\d+)\0/g, (_, i) => tokens[Number(i)]);
 }
 
+/** Recover notes that were accidentally flattened to one line (newlines → spaces). */
+function normalizeReleaseBody(md) {
+  let text = String(md ?? '').replace(/\r\n/g, '\n');
+  if (!text.includes('\n') && /###\s+\S/.test(text)) {
+    text = text
+      .replace(/\s+(###\s+)/g, '\n$1')
+      .replace(/\s+(-\s+\*\*)/g, '\n$1')
+      .trim();
+  }
+  return text;
+}
+
 /** Minimal markdown → HTML for our release-note shape (###, -, **, `code`). */
 function notesToHtml(md) {
-  let text = md.replace(/\r\n/g, '\n');
+  let text = normalizeReleaseBody(md);
   // Drop Downloads section (site nav covers install).
   text = text.replace(/\n### Downloads\n[\s\S]*$/i, '\n').trim();
   if (!text) return '<p class="changelog-empty">No notes for this release.</p>';

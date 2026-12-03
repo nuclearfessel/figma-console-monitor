@@ -1,6 +1,5 @@
 /**
  * Mark the side-nav link that matches the current hash (Guide + Changelog).
- * Visual active styling is dark-theme only (see site.css).
  */
 (function () {
   var toc = document.querySelector(

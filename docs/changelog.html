@@ -2,7 +2,10 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
     <title>Changelog — Figma Console Monitor</title>
     <meta
       name="description"
@@ -26,27 +29,31 @@
     <a class="skip-link" href="#main">Skip to content</a>
     <div class="site-shell">
       <header class="site-header">
-        <a class="site-brand" href="./">
-          <img src="assets/app-mark.svg" alt="" width="36" height="36" />
-          Figma Console Monitor
-        </a>
-        <nav class="site-nav" aria-label="Primary">
-          <a href="./">Home</a>
-          <a href="guide.html">Guide</a>
-          <a href="./#download">Downloads</a>
-          <a href="changelog.html" aria-current="page">Changelog</a>
-          <a href="https://github.com/nuclearfessel/figma-console-monitor">GitHub</a>
+        <div class="site-header-start">
+          <a class="site-brand" href="./">
+            <img src="assets/app-mark.svg" alt="" width="36" height="36" />
+            Figma Console Monitor
+          </a>
           <button type="button" class="theme-toggle" data-theme-toggle>
             <span class="theme-icon-stack" aria-hidden="true">
               <span class="material-symbols-outlined theme-icon theme-icon--light">light_mode</span>
               <span class="material-symbols-outlined theme-icon theme-icon--dark">dark_mode</span>
             </span>
           </button>
+        </div>
+        <nav class="site-nav" aria-label="Primary">
+          <a href="./">Home</a>
+          <a href="guide.html">Guide</a>
+          <a href="./#download">Downloads</a>
+          <a href="changelog.html" aria-current="page">Changelog</a>
+          <a href="https://github.com/nuclearfessel/figma-console-monitor">GitHub</a>
         </nav>
       </header>
 
       <div class="guide-layout">
-        <nav class="guide-toc changelog-toc" aria-label="Versions">
+        <details class="toc-panel" open>
+          <summary class="toc-panel-summary">Versions</summary>
+          <nav class="guide-toc changelog-toc" aria-label="Versions">
           <ul>
 <!-- CHANGELOG:TOC:START -->
             <li><a href="#v0.5.0">0.5.0</a></li>
@@ -99,7 +106,8 @@
             <li><a href="#v1.0.0">1.0.0</a></li>
 <!-- CHANGELOG:TOC:END -->
           </ul>
-        </nav>
+          </nav>
+        </details>
 
         <main id="main" class="guide-main changelog-main">
           <p class="guide-eyebrow">Changelog</p>
@@ -118,7 +126,10 @@
   </h2>
   <p class="changelog-date"><time datetime="2026-12-03">2026-12-03</time></p>
   <div class="changelog-body">
-    <h3>Changed  - **Ship Guide polish, drop Linux.** Remove Linux packaging/CI, document offline and connected desktop/phone states, and switch Android to the desktop multi-pane board at &gt;=960dp (matching iPad).  ### Downloads  - **Windows** — portable: `FigmaConsoleMonitor-Portable-0.5.0.exe` (download and run) - **Android** — sideload: `FigmaConsoleMonitor-0.5.0.apk` - **macOS** — portable zip on this Release when attached; otherwise TestFlight - **iOS** — TestFlight (not sideloaded from this page)</h3>
+    <h3>Changed</h3>
+    <ul>
+    <li><strong>Ship Guide polish, drop Linux.</strong> Remove Linux packaging/CI, document offline and connected desktop/phone states, and switch Android to the desktop multi-pane board at &gt;=960dp (matching iPad).</li>
+    </ul>
   </div>
 </section>
 
@@ -805,5 +816,6 @@
     <button type="button" id="back-to-top" class="back-to-top" hidden>Back to top</button>
     <script src="back-to-top.js" defer></script>
     <script src="toc-active.js" defer></script>
+    <script src="toc-panel.js" defer></script>
   </body>
 </html>

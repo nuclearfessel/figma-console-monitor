@@ -140,7 +140,12 @@ a:active {
 
 .site-shell {
   width: var(--shell);
+  max-width: 100%;
   margin-inline: auto;
+  padding-inline: env(safe-area-inset-left, 0)
+    env(safe-area-inset-right, 0);
+  padding-bottom: env(safe-area-inset-bottom, 0);
+  box-sizing: border-box;
 }
 
 .site-header {
@@ -149,13 +154,22 @@ a:active {
   justify-content: space-between;
   gap: 1rem;
   padding-block: 1rem 1.15rem;
+  padding-top: max(1rem, env(safe-area-inset-top, 0px));
   border-bottom: 1px solid var(--line);
+}
+
+.site-header-start {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-width: 0;
 }
 
 .site-brand {
   display: inline-flex;
   align-items: center;
   gap: 0.7rem;
+  min-width: 0;
   text-decoration: none;
   color: var(--text);
   font-family: var(--display);
@@ -174,7 +188,7 @@ a:active {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.85rem 1.25rem;
+  gap: 0.65rem 1rem;
   font-size: 0.9rem;
   font-weight: 600;
 }
@@ -182,6 +196,10 @@ a:active {
 .site-nav a {
   color: var(--text);
   text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
+  padding: 0.2rem 0.15rem;
 }
 
 .site-nav a:hover,
@@ -217,9 +235,9 @@ a:active {
   background: var(--btn-bg);
   color: var(--text);
   font: inherit;
-  min-width: 2rem;
-  min-height: 2rem;
-  padding: 0.25rem;
+  min-width: 2.5rem;
+  min-height: 2.5rem;
+  padding: 0.35rem;
   border-radius: var(--radius);
   cursor: pointer;
   display: inline-flex;
@@ -303,10 +321,11 @@ html[data-theme="dark"] .theme-toggle:focus-visible .theme-icon--dark {
 
 .hero {
   display: grid;
-  grid-template-columns: minmax(0, 0.95fr) minmax(24rem, 32rem);
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 32rem);
   gap: 2rem 2.5rem;
   align-items: center;
   padding-block: 2.75rem 2.5rem;
+  min-width: 0;
 }
 
 .hero-copy {
@@ -695,11 +714,17 @@ html[data-theme="dark"] .hero-visual.app-board {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
+  align-items: baseline;
   gap: 0.75rem 1.5rem;
   padding-block: 1.5rem 2.5rem;
   border-top: 1px solid var(--line);
   color: var(--muted);
   font-size: 0.85rem;
+}
+
+/* Keep Guide / Downloads / GitHub clear of fixed Back to top (no extra bottom gap) */
+.site-footer > span {
+  padding-inline-end: calc(8.75rem + env(safe-area-inset-right, 0px));
 }
 
 .site-footer a,
@@ -719,6 +744,45 @@ html[data-theme="dark"] .hero-visual.app-board {
   gap: 2rem;
   padding-block: 1.75rem 3rem;
   align-items: start;
+  min-width: 0;
+}
+
+/* Desktop: TOC panel is always expanded; summary is hidden */
+.toc-panel {
+  margin: 0;
+  min-width: 0;
+}
+
+.toc-panel > .toc-panel-summary {
+  list-style: none;
+  cursor: pointer;
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 0.92rem;
+  color: var(--text);
+  padding: 0.85rem 0.95rem;
+  display: none;
+}
+
+.toc-panel > .toc-panel-summary::-webkit-details-marker {
+  display: none;
+}
+
+.toc-panel > .toc-panel-summary::after {
+  content: "";
+  display: inline-block;
+  width: 0.35rem;
+  height: 0.35rem;
+  margin-left: 0.55rem;
+  vertical-align: 0.15em;
+  border-right: 2px solid var(--muted);
+  border-bottom: 2px solid var(--muted);
+  transform: rotate(45deg);
+  transition: transform 160ms ease;
+}
+
+.toc-panel[open] > .toc-panel-summary::after {
+  transform: rotate(-135deg);
 }
 
 .guide-toc {
@@ -1030,10 +1094,12 @@ html[data-theme="dark"] .hero-visual.app-board {
 .guide-main {
   /* Wider than prose measure so In the app screenshots stay readable */
   max-width: min(52rem, 100%);
+  min-width: 0;
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: var(--radius);
   padding: 1.5rem 1.6rem 2rem;
+  overflow-x: clip;
 }
 
 .guide-main h1 {
@@ -1117,12 +1183,20 @@ html[data-theme="dark"] .hero-visual.app-board {
 .guide-main .shot-guide {
   display: block;
   width: 100%;
-  max-width: 680px;
+  max-width: min(680px, 100%);
   margin-inline: auto;
 }
 
-.guide-main .shot-guide img {
+.guide-main .shot-guide,
+.guide-main .guide-shot-stack,
+.guide-main .shot {
+  min-width: 0;
+}
+
+.guide-main .shot-guide img,
+.guide-main .shot img {
   width: 100%;
+  max-width: 100%;
   height: auto;
 }
 
@@ -1194,11 +1268,24 @@ html[data-theme="dark"] .hero-visual.app-board {
   padding: 0;
 }
 
+.guide-main .table-scroll,
 .guide-main table {
   width: 100%;
+  max-width: 100%;
+}
+
+.guide-main table {
   border-collapse: collapse;
   margin: 0 0 1rem;
   font-size: 0.9rem;
+}
+
+/* Wide tables scroll on narrow viewports instead of blowing the layout */
+.guide-main > table,
+.guide-main .changelog-body table {
+  display: block;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .guide-main th,
@@ -1212,6 +1299,52 @@ html[data-theme="dark"] .hero-visual.app-board {
 .guide-main th {
   background: var(--chrome);
   font-weight: 600;
+}
+
+/* Commands cheat sheet — stacked For you / Feedback / Ask in one cell */
+.guide-main table.cmd-sheet {
+  margin-bottom: 1.25rem;
+}
+
+.guide-main table.cmd-sheet > thead > tr > th:first-child,
+.guide-main table.cmd-sheet > tbody > tr > td:first-child {
+  width: 28%;
+  min-width: 11rem;
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  word-break: break-word;
+}
+
+.guide-main table.cmd-sheet .cmd-for,
+.guide-main table.cmd-sheet .cmd-fb,
+.guide-main table.cmd-sheet .cmd-ask {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.4;
+}
+
+.guide-main table.cmd-sheet .cmd-fb,
+.guide-main table.cmd-sheet .cmd-ask {
+  margin-top: 0.4rem;
+  color: var(--muted);
+}
+
+.guide-main table.cmd-sheet .cmd-ask {
+  padding-top: 0.35rem;
+  border-top: 1px dashed var(--line);
+  color: var(--text);
+}
+
+.guide-main table.cmd-sheet .cmd-ask::before {
+  content: none;
+}
+
+.guide-main table.cmd-sheet .cmd-where {
+  display: inline-block;
+  margin-top: 0.2rem;
+  font-family: var(--font);
+  font-size: 0.78rem;
+  color: var(--muted);
 }
 
 .callout {
@@ -1240,33 +1373,224 @@ html[data-theme="dark"] .hero-visual.app-board {
     padding-block: 2rem;
   }
 
+  .hero-visual.app-board {
+    max-width: 28rem;
+    margin-inline: auto;
+  }
+
   .card-grid {
     grid-template-columns: 1fr;
   }
 
   .guide-page .guide-layout,
   .changelog-page .guide-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+    padding-block: 1.25rem 2.5rem;
   }
 
-  .guide-toc {
-    position: static;
+  /* Sticky TOC control; open list overlays content (does not push layout) */
+  .toc-panel {
+    position: sticky;
+    top: max(0.5rem, env(safe-area-inset-top, 0px));
+    z-index: 40;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+  }
+
+  .toc-panel > .toc-panel-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 2.75rem;
+    padding: 0.7rem 1rem;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: 0 8px 24px rgba(12, 12, 13, 0.08);
+  }
+
+  html[data-theme="dark"] .toc-panel > .toc-panel-summary {
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  }
+
+  .toc-panel[open] > .toc-panel-summary {
+    border-radius: var(--radius) var(--radius) 0 0;
+    box-shadow: none;
+  }
+
+  .toc-panel > .guide-toc {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    z-index: 41;
+    margin: 0;
+    border: 1px solid var(--line);
+    border-top: 0;
+    border-radius: 0 0 var(--radius) var(--radius);
+    background: var(--panel);
+    box-shadow: 0 14px 32px rgba(12, 12, 13, 0.16);
+  }
+
+  html[data-theme="dark"] .toc-panel > .guide-toc {
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
   }
 
   .guide-page .guide-toc,
   .changelog-page .changelog-toc {
-    max-height: none;
+    max-height: min(55vh, 22rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    --toc-row-height: 2.75rem; /* ~44px touch targets */
+  }
+
+  .shot.shot-phone,
+  .shot.shot-phone .phone-stage {
+    max-width: min(100%, 680px);
+  }
+
+  .shot.shot-phone .phone-stage {
+    padding: 8px 18px;
+  }
+
+  .guide-main h1 {
+    font-size: clamp(1.55rem, 5vw, 1.85rem);
+  }
+
+  .back-to-top {
+    right: max(0.85rem, env(safe-area-inset-right, 0px));
+    bottom: max(0.85rem, env(safe-area-inset-bottom, 0px));
   }
 }
 
 @media (max-width: 560px) {
+  :root {
+    --shell: 100%;
+  }
+
   .site-shell {
-    width: min(100% - 28px, 1100px);
+    width: 100%;
+    padding-inline: max(12px, env(safe-area-inset-left, 0px))
+      max(12px, env(safe-area-inset-right, 0px));
   }
 
   .site-header {
-    flex-direction: column;
-    align-items: flex-start;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.5rem;
+  }
+
+  .site-header-start {
+    flex: 1 1 auto;
+    justify-content: space-between;
+    width: 100%;
+  }
+
+  .site-brand {
+    font-size: 0.84rem;
+    gap: 0.5rem;
+  }
+
+  .site-brand img {
+    width: 28px;
+    height: 28px;
+    flex: 0 0 auto;
+  }
+
+  .site-nav {
+    width: 100%;
+    justify-content: flex-start;
+    flex-wrap: nowrap;
+    gap: 0.15rem 0.65rem;
+    font-size: 0.82rem;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 0.15rem;
+  }
+
+  .site-nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .site-nav a {
+    flex: 0 0 auto;
+    min-height: 2.5rem;
+  }
+
+  .hero {
+    padding-block: 1.35rem 1.5rem;
+  }
+
+  .hero h1 {
+    max-width: none;
+    font-size: clamp(1.7rem, 7.5vw, 2.1rem);
+  }
+
+  .hero .lede {
+    font-size: 0.98rem;
+  }
+
+  .cta-row {
+    gap: 0.5rem;
+  }
+
+  .cta-row .button {
+    flex: 1 1 calc(50% - 0.5rem);
+    min-height: 2.75rem;
+  }
+
+  /* Phone matte: fill width, keep square without overflowing */
+  .shot.shot-phone {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .shot.shot-phone .phone-stage {
+    width: 100%;
+    max-width: 100%;
+    padding: 8px 10px;
+  }
+
+  .guide-main {
+    padding: 1rem 0.85rem 1.35rem;
+    border-radius: 6px;
+  }
+
+  .guide-main h1 {
+    font-size: clamp(1.45rem, 6.5vw, 1.7rem);
+  }
+
+  .guide-main h2 {
+    font-size: 1.15rem;
+  }
+
+  .guide-main pre,
+  .guide-main code {
+    font-size: 0.78em;
+    word-break: break-word;
+  }
+
+  .guide-main pre {
+    padding: 0.7rem 0.75rem;
+  }
+
+  .callout {
+    padding: 0.65rem 0.75rem;
+    font-size: 0.88rem;
+  }
+
+  .toc-panel {
+    top: max(0.35rem, env(safe-area-inset-top, 0px));
+  }
+
+  .guide-page .guide-layout,
+  .changelog-page .guide-layout {
+    gap: 0.85rem;
+    padding-block: 0.85rem 2rem;
   }
 }
 
