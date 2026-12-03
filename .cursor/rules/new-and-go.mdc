@@ -27,22 +27,23 @@ When the user says **Go!**, that is an explicit request to finish the current wo
 
 **Do not pack apps locally.** Windows, Android, macOS, and iOS build on GitHub Actions only (`.github/workflows/release.yml`).
 
-1. On `updates-fixes`, commit the work for this session. Do not commit secrets or unrelated dirty files. Do not create an empty commit.
+1. On `updates-fixes`, commit the work for this session. Do not commit secrets or unrelated dirty files. Do not create an empty commit. Write **user-facing** commit message(s) — what a Monitor user would notice — because CI turns those into GitHub Release **Highlights** (`scripts/release-notes.mjs`). Skip chore noise in the subject when a clearer user line exists.
 2. Merge `updates-fixes` into `main`. Do not force-push `main`.
 3. Push `main`.
 4. **GitHub Release builds** (same skip rules: docs-only / `no release builds`, or push only changes `README.md` / `docs/**` / `.cursor/**`):
-   - Confirm the workflow started with `gh run list --workflow=release.yml`. If it did not start, say why and stop the release steps.
-   - **Wait** until that run finishes (`gh run watch <id>` or equivalent). Do not proceed to local update on a failed/cancelled run — report the failure.
-   - Platforms (all on runners, never on this laptop):
-     - **Windows** — portable single-launch `.exe` → GitHub Release asset
-     - **Android** — sideload APK → GitHub Release asset
-     - **macOS** — build on `macos-latest`; ship via **App Store Connect / TestFlight** when signing is configured; also attach the portable zip to the GitHub Release when produced
-     - **iOS** — build on macOS runner when `ios/` exists; upload to **TestFlight** via App Store Connect (`APP_STORE_CONNECT_*` secrets)
-   - Windows stays **portable** single-launch (not an installer) — see the portable-desktop rule.
+ - Confirm the workflow started with `gh run list --workflow=release.yml`. If it did not start, say why and stop the release steps.
+ - **Wait** until that run finishes (`gh run watch <id>` or equivalent). Do not proceed to local update on a failed/cancelled run — report the failure.
+ - Platforms (all on runners, never on this laptop):
+ - **Windows** — portable single-launch `.exe` → GitHub Release asset
+ - **Android** — sideload APK → GitHub Release asset
+ - **macOS** — build on `macos-latest`; ship via **App Store Connect / TestFlight** when signing is configured; also attach the portable zip to the GitHub Release when produced
+ - **iOS** — build on macOS runner when `ios/` exists; upload to **TestFlight** via App Store Connect (`APP_STORE_CONNECT_*` secrets)
+ - Windows stays **portable** single-launch (not an installer) — see the portable-desktop rule.
+ - **Keep all GitHub Releases.** Never delete old Releases or their tags for retention cleanup.
 5. **Update local Windows + Android from the new GitHub Release** (unless docs-only / no release builds / `no local update`):
-   - Run `powershell -ExecutionPolicy Bypass -File scripts/update-local-clients.ps1`
-   - That script downloads the Release’s Windows portable `.exe` and Android APK into `release/windows/` and `release/android/`, stops the running desktop monitor if needed, relaunches the new `.exe`, and `adb install -r` the APK onto a connected device.
-   - If adb/device is missing or Windows relaunch fails, report it; do not fail the whole Go! solely for a device offline.
+ - Run `powershell -ExecutionPolicy Bypass -File scripts/update-local-clients.ps1`
+ - That script downloads the Release’s Windows portable `.exe` and Android APK into `release/windows/` and `release/android/`, stops the running desktop monitor if needed, relaunches the new `.exe`, and `adb install -r` the APK onto a connected device.
+ - If adb/device is missing or Windows relaunch fails, report it; do not fail the whole Go! solely for a device offline.
 6. After `main` is pushed (and local clients are refreshed when applicable), delete every local and remote branch except `main`. Do not delete `main` or any tags.
 
 Report the commit, merge/push result, the Release workflow run URL/conclusion, whether local Windows/Android were updated from the Release, and which branches were deleted.
