@@ -548,29 +548,80 @@ html[data-theme="dark"] .hero-visual.app-board {
   color: var(--muted);
 }
 
-/* —— Changelog —— */
-.changelog-main {
-  padding-block: 1.5rem 3rem;
-  max-width: 42rem;
+/* —— Guide + Changelog shared layout —— */
+
+.guide-page .guide-layout,
+.changelog-page .guide-layout {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 2rem;
+  padding-block: 1.75rem 3rem;
+  align-items: start;
 }
 
-.changelog-main .lede {
-  margin-bottom: 2rem;
+.guide-toc {
+  position: sticky;
+  top: 1rem;
+  padding: 0.85rem 0.95rem 1rem;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.guide-toc > ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.28rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.guide-toc a {
+  display: block;
+  color: var(--text);
+  text-decoration: none;
+  padding: 0.28rem 0.45rem;
+  border-radius: 6px;
+}
+
+.guide-toc a:hover {
+  color: var(--sky);
+  background: var(--chrome);
+}
+
+/* Long version lists (Changelog) scroll inside the sticky rail */
+.changelog-page .changelog-toc {
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.changelog-page .changelog-toc > ul {
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
 }
 
 .changelog-list {
   display: flex;
   flex-direction: column;
-  gap: 2.25rem;
+  gap: 0;
+  margin-top: 1.5rem;
 }
 
 .changelog-release {
-  padding-top: 1.5rem;
+  padding-top: 1.75rem;
+  margin-top: 1.75rem;
   border-top: 1px solid var(--line);
+  scroll-margin-top: 1.25rem;
 }
 
 .changelog-release:first-child {
   padding-top: 0;
+  margin-top: 0;
   border-top: none;
 }
 
@@ -638,48 +689,6 @@ html[data-theme="dark"] .hero-visual.app-board {
 .changelog-empty {
   color: var(--muted);
   font-style: italic;
-}
-
-/* —— Guide —— */
-
-.guide-page .guide-layout {
-  display: grid;
-  grid-template-columns: 220px minmax(0, 1fr);
-  gap: 2rem;
-  padding-block: 1.75rem 3rem;
-  align-items: start;
-}
-
-.guide-toc {
-  position: sticky;
-  top: 1rem;
-  padding: 0.85rem 0.95rem 1rem;
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-}
-
-.guide-toc > ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: grid;
-  gap: 0.28rem;
-  font-size: 0.88rem;
-  font-weight: 600;
-}
-
-.guide-toc a {
-  display: block;
-  color: var(--text);
-  text-decoration: none;
-  padding: 0.28rem 0.45rem;
-  border-radius: 6px;
-}
-
-.guide-toc a:hover {
-  color: var(--sky);
-  background: var(--chrome);
 }
 
 .guide-eyebrow {
@@ -909,12 +918,17 @@ html[data-theme="dark"] .hero-visual.app-board {
     grid-template-columns: 1fr;
   }
 
-  .guide-page .guide-layout {
+  .guide-page .guide-layout,
+  .changelog-page .guide-layout {
     grid-template-columns: 1fr;
   }
 
   .guide-toc {
     position: static;
+  }
+
+  .changelog-page .changelog-toc {
+    max-height: none;
   }
 }
 

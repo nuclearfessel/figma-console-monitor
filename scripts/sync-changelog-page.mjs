@@ -1,5 +1,6 @@
 /**
- * Rebuild docs/changelog.html entries from GitHub Releases (newest first).
+ * Rebuild docs/changelog.html entries + version side nav from GitHub Releases
+ * (newest first).
  *
  * Usage:
  *   node scripts/sync-changelog-page.mjs
@@ -17,6 +18,8 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PAGE = path.join(ROOT, 'docs/changelog.html');
 const START = '<!-- CHANGELOG:START -->';
 const END = '<!-- CHANGELOG:END -->';
+const TOC_START = '<!-- CHANGELOG:TOC:START -->';
+const TOC_END = '<!-- CHANGELOG:TOC:END -->';
 
 function parseArgs(argv) {
   const out = { repo: 'nuclearfessel/figma-console-monitor' };
@@ -26,7 +29,7 @@ function parseArgs(argv) {
   return out;
 }
 
-function ghJson(args, repo) {
+function ghJson(args) {
   const raw = execFileSync('gh', args, {
     encoding: 'utf8',
     env: { ...process.env },
@@ -110,11 +113,24 @@ function formatDate(iso) {
   return d.toISOString().slice(0, 10);
 }
 
+function versionOf(rel) {
+  return String(rel.tagName || '').replace(/^v/, '');
+}
+
+function buildToc(releases) {
+  return releases
+    .map((rel) => {
+      const version = versionOf(rel);
+      return `            <li><a href="#${escapeHtml(version)}">${escapeHtml(version)}</a></li>`;
+    })
+    .join('\n');
+}
+
 function buildEntries(releases, repo) {
   const blocks = [];
   for (const rel of releases) {
     const tag = rel.tagName;
-    const version = tag.replace(/^v/, '');
+    const version = versionOf(rel);
     const title = (rel.name || tag).trim();
     const date = formatDate(rel.publishedAt);
     const url = `https://github.com/${repo}/releases/tag/${encodeURIComponent(tag)}`;
@@ -124,7 +140,9 @@ function buildEntries(releases, repo) {
         `<article class="changelog-release" id="${escapeHtml(version)}">`,
         `  <header class="changelog-release-head">`,
         `    <h2><a href="${escapeHtml(url)}">${escapeHtml(title)}</a></h2>`,
-        date ? `    <p class="changelog-date"><time datetime="${escapeHtml(date)}">${escapeHtml(date)}</time></p>` : '',
+        date
+          ? `    <p class="changelog-date"><time datetime="${escapeHtml(date)}">${escapeHtml(date)}</time></p>`
+          : '',
         `  </header>`,
         `  <div class="changelog-body">`,
         body
@@ -141,6 +159,16 @@ function buildEntries(releases, repo) {
   return blocks.join('\n\n');
 }
 
+function replaceBlock(html, start, end, inner) {
+  if (!html.includes(start) || !html.includes(end)) {
+    throw new Error(`changelog.html missing ${start} / ${end} markers`);
+  }
+  return html.replace(
+    new RegExp(`${start}[\\s\\S]*?${end}`),
+    `${start}\n${inner}\n${end}`
+  );
+}
+
 function main() {
   const { repo } = parseArgs(process.argv.slice(2));
   if (!fs.existsSync(PAGE)) {
@@ -148,31 +176,38 @@ function main() {
     process.exit(1);
   }
 
-  const list = ghJson(
-    ['release', 'list', '-R', repo, '--limit', '100', '--json', 'tagName,name,publishedAt'],
-    repo
-  );
+  const list = ghJson([
+    'release',
+    'list',
+    '-R',
+    repo,
+    '--limit',
+    '100',
+    '--json',
+    'tagName,name,publishedAt',
+  ]);
   const releases = [];
   for (const row of list) {
-    const full = ghJson(
-      ['release', 'view', row.tagName, '-R', repo, '--json', 'tagName,name,publishedAt,body'],
-      repo
+    releases.push(
+      ghJson([
+        'release',
+        'view',
+        row.tagName,
+        '-R',
+        repo,
+        '--json',
+        'tagName,name,publishedAt,body',
+      ])
     );
-    releases.push(full);
   }
 
-  const html = fs.readFileSync(PAGE, 'utf8');
-  if (!html.includes(START) || !html.includes(END)) {
-    console.error('changelog.html missing CHANGELOG:START/END markers');
-    process.exit(1);
-  }
-  const entries = buildEntries(releases, repo);
-  const next = html.replace(
-    new RegExp(`${START}[\\s\\S]*?${END}`),
-    `${START}\n${entries}\n${END}`
+  let html = fs.readFileSync(PAGE, 'utf8');
+  html = replaceBlock(html, TOC_START, TOC_END, buildToc(releases));
+  html = replaceBlock(html, START, END, buildEntries(releases, repo));
+  fs.writeFileSync(PAGE, html, 'utf8');
+  console.log(
+    `Wrote ${releases.length} release(s) + TOC into docs/changelog.html`
   );
-  fs.writeFileSync(PAGE, next, 'utf8');
-  console.log(`Wrote ${releases.length} release(s) into docs/changelog.html`);
 }
 
 main();
