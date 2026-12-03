@@ -56,6 +56,7 @@
           <nav class="guide-toc changelog-toc" aria-label="Versions">
           <ul>
 <!-- CHANGELOG:TOC:START -->
+            <li><a href="#v0.5.1">0.5.1</a></li>
             <li><a href="#v0.5.0">0.5.0</a></li>
             <li><a href="#v0.4.9">0.4.9</a></li>
             <li><a href="#v0.4.8">0.4.8</a></li>
@@ -120,6 +121,35 @@
 
           <div class="changelog-list">
 <!-- CHANGELOG:START -->
+<section class="changelog-release" aria-labelledby="v0.5.1">
+  <h2 id="v0.5.1">
+    <a href="https://github.com/nuclearfessel/figma-console-monitor/releases/tag/v0.5.1">0.5.1 — fix Guide TOC nested close and gate docs deploys with QA</a>
+  </h2>
+  <p class="changelog-date"><time datetime="2026-12-03">2026-12-03</time></p>
+  <div class="changelog-body">
+    <h3>Added</h3>
+    <ul>
+    <li><strong>Add a docs Changelog page synced from GitHub Releases.</strong> Mirror Release notes on the site (Home → Guide → Downloads → Changelog → GitHub), and refresh that page automatically after each ship.</li>
+    </ul>
+    <h3>Changed</h3>
+    <ul>
+    <li><strong>Document design-system-ops and polish docs chrome and CTAs.</strong> Expand the Guide on how agent skills link into Monitor pages, fix sticky nested TOC, and give light and dark buttons distinct themes with clearer hover. Add an MIT LICENSE linked from the home footer.</li>
+    <li><strong>Expand Guide commands sheet and harden the docs site on phones.</strong> Spell out what each Monitor command does, the feedback to expect, and pasteable agent Ask lines; make the side nav a collapsible overlay on narrow screens and restore Changelog 0.5.0 formatting.</li>
+    <li><strong>Polish Guide and Changelog side nav with accordion TOC and phone chrome.</strong> Nested Guide sections, flush-row TOC chrome with theme hover and active fills on both pages, CSS phone frames on a 680 square matte, and desktop wording in place of desk.</li>
+    <li><strong>Fix Changelog Guide layout and swap theme text for animated icons.</strong> Use Guide-style version sections with working v-prefixed anchors, and replace Light/Dark labels with Material light_mode/dark_mode icons that crossfade on switch and nudge on hover without recoloring.</li>
+    <li><strong>Give Changelog a Guide-style side nav of every version.</strong> Match the Guide layout with a sticky version rail and a content panel listing all releases, and keep both in sync from GitHub Releases.</li>
+    <li><strong>Fill the Changelog page with the full Release history.</strong> Mirror all backfilled GitHub Releases onto the docs Changelog so every past ship shows up, newest first.</li>
+    <li><strong>Fill Release notes with scannable bold leads and short prose.</strong> Keep a Changelog sections, descriptive titles, and lean Downloads — no CI process fluff. [skip ci].</li>
+    <li><strong>Keep all GitHub Releases and attach human Highlights to each ship.</strong> Stop pruning older Releases; CI writes scannable notes from user-facing commits. [skip ci].</li>
+    </ul>
+    <h3>Fixed</h3>
+    <ul>
+    <li><strong>Fix Guide TOC nested close and gate docs deploys with QA.</strong> Nested side-nav panels now collapse when you jump up a level, Brad Frost skills are explained for Monitor users, and Pages CI runs an Electron docs QA so the prune cannot ship broken again.</li>
+    <li><strong>Fix dark and light link contrast for new and visited links.</strong> Use a dedicated link color that meets WCAG AA on page and panel backgrounds in both themes, and keep visited/hover/active at that same color.</li>
+    </ul>
+  </div>
+</section>
+
 <section class="changelog-release" aria-labelledby="v0.5.0">
   <h2 id="v0.5.0">
     <a href="https://github.com/nuclearfessel/figma-console-monitor/releases/tag/v0.5.0">0.5.0 — ship Guide polish, drop Linux</a>
