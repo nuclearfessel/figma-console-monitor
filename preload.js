@@ -26,6 +26,8 @@ contextBridge.exposeInMainWorld('monitorApi', {
   fixLiveDrifts: (payload) => ipcRenderer.invoke('system-status:fix-live-drifts', payload || {}),
   getTheme: () => ipcRenderer.invoke('theme:get'),
   setTheme: (theme) => ipcRenderer.invoke('theme:set', theme),
+  getAlwaysOnTop: () => ipcRenderer.invoke('window:get-always-on-top'),
+  setAlwaysOnTop: (enabled) => ipcRenderer.invoke('window:set-always-on-top', enabled),
   getAbout: () => ipcRenderer.invoke('app:get-about'),
   getDesignSystem: () => ipcRenderer.invoke('design-system:get'),
   setDesignSystem: (payload) => ipcRenderer.invoke('design-system:set', payload || {}),

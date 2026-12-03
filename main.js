@@ -385,6 +385,17 @@ async function ensureRelay() {
   await pushRelayInfo();
 }
 
+function currentAlwaysOnTop() {
+  const s = loadSettings();
+  // Default on — matches historic Monitor behavior until the user turns it off.
+  return s.alwaysOnTop !== false;
+}
+
+function applyAlwaysOnTop(enabled) {
+  if (!panel || panel.isDestroyed()) return;
+  panel.setAlwaysOnTop(!!enabled);
+}
+
 function createPanel() {
   panel = new BrowserWindow({
     // Default wide enough for layout-wide (≥960) so desktop grid previews without a manual resize.
@@ -393,7 +404,7 @@ function createPanel() {
     show: false,
     frame: false,
     resizable: true,
-    alwaysOnTop: true,
+    alwaysOnTop: currentAlwaysOnTop(),
     skipTaskbar: false,
     backgroundColor: themeBackground(resolveTheme(currentThemePref())),
     minWidth: 460,
@@ -815,6 +826,15 @@ ipcMain.handle('theme:set', async (_e, theme) => {
   const next = normalizeThemePref(theme);
   saveSettings({ theme: next });
   applyWindowThemeBackground();
+  return next;
+});
+
+ipcMain.handle('window:get-always-on-top', async () => currentAlwaysOnTop());
+
+ipcMain.handle('window:set-always-on-top', async (_e, enabled) => {
+  const next = !!enabled;
+  saveSettings({ alwaysOnTop: next });
+  applyAlwaysOnTop(next);
   return next;
 });
 

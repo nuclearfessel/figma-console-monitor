@@ -1244,6 +1244,7 @@
     // Wide/maximized → horizontal dashboard. Narrow → single page scroll.
     const wide = window.innerWidth >= 960;
     document.body.classList.toggle('layout-wide', wide);
+    if (document.body.classList.contains('settings-open')) syncSettingsEndGap();
   }
   window.addEventListener('resize', updateLayoutMode);
   updateLayoutMode();
@@ -1337,11 +1338,58 @@
     }
   }
 
+  const alwaysOnTopEl = document.getElementById('always-on-top');
+  const windowBehaviorBlock = document.getElementById('window-behavior-block');
+
+  async function refreshAlwaysOnTopSetting() {
+    if (!alwaysOnTopEl || typeof window.monitorApi.getAlwaysOnTop !== 'function') {
+      if (windowBehaviorBlock) windowBehaviorBlock.hidden = true;
+      return;
+    }
+    try {
+      const enabled = await window.monitorApi.getAlwaysOnTop();
+      syncAlwaysOnTopSwitchUi(enabled);
+      if (windowBehaviorBlock) windowBehaviorBlock.hidden = false;
+    } catch {
+      if (windowBehaviorBlock) windowBehaviorBlock.hidden = true;
+    }
+  }
+
+  function syncAlwaysOnTopSwitchUi(enabled) {
+    if (!alwaysOnTopEl) return;
+    alwaysOnTopEl.checked = !!enabled;
+    alwaysOnTopEl.setAttribute('aria-checked', enabled ? 'true' : 'false');
+  }
+
+  alwaysOnTopEl?.addEventListener('change', async () => {
+    const previous = !alwaysOnTopEl.checked;
+    try {
+      const enabled = await window.monitorApi.setAlwaysOnTop(alwaysOnTopEl.checked);
+      syncAlwaysOnTopSwitchUi(enabled);
+    } catch (err) {
+      syncAlwaysOnTopSwitchUi(previous);
+      showToast(String(err?.message || err));
+    }
+  });
+
+  function syncSettingsEndGap() {
+    const body = settingsDrawer?.querySelector('.drawer-body');
+    if (!body) return;
+    const bar = document.getElementById('statusbar');
+    const barH = bar ? Math.ceil(bar.getBoundingClientRect().height) : 0;
+    // 24px clear space between About bottom and the status bar’s top edge
+    body.style.setProperty('--settings-end-gap', `${barH + 24}px`);
+  }
+
   function openSettings() {
     document.body.classList.add('settings-open');
     if (settingsScrim) settingsScrim.hidden = false;
     settingsDrawer?.setAttribute('aria-hidden', 'false');
-    requestAnimationFrame(() => syncThemeThumb(false));
+    syncSettingsEndGap();
+    requestAnimationFrame(() => {
+      syncSettingsEndGap();
+      syncThemeThumb(false);
+    });
   }
 
   function closeSettings() {
@@ -1472,7 +1520,9 @@
   document.getElementById('btn-settings')?.addEventListener('click', () => {
     openSettings();
     refreshAboutSettings();
+    refreshAlwaysOnTopSetting();
   });
+  refreshAlwaysOnTopSetting();
   document.getElementById('btn-settings-close')?.addEventListener('click', closeSettings);
   settingsScrim?.addEventListener('click', closeSettings);
   window.addEventListener('keydown', (e) => {

@@ -855,6 +855,80 @@
     .mono { font-family: var(--mono); font-size: 11px; word-break: break-all; color: var(--muted); line-height: 1.45; }
     label.toggle { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 500; line-height: 1.4; }
 
+    /* Settings switch (track + thumb) — not a bare checkbox */
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      font-weight: 500;
+      line-height: 1.4;
+      user-select: none;
+    }
+    .switch-row .switch-label {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+    .switch {
+      position: relative;
+      flex: 0 0 auto;
+      width: 44px;
+      height: 26px;
+      display: inline-block;
+    }
+    .switch input {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      opacity: 0;
+      cursor: pointer;
+      z-index: 2;
+    }
+    .switch-track {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      background: var(--gray-300, #CDCDCD);
+      border: 1px solid var(--line);
+      transition: background-color 140ms ease, border-color 140ms ease;
+      pointer-events: none;
+    }
+    html[data-theme="sds-dark"] .switch-track {
+      background: var(--chip);
+    }
+    .switch-thumb {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
+      transition: transform 140ms ease;
+    }
+    .switch input:checked + .switch-track {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+    .switch input:checked + .switch-track .switch-thumb {
+      transform: translateX(18px);
+      background: var(--on-primary);
+    }
+    .switch input:focus-visible + .switch-track {
+      outline: 2px solid var(--blue-500, #3F81EA);
+      outline-offset: 2px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .switch-track,
+      .switch-thumb {
+        transition: none;
+      }
+    }
+
     /* Settings drawer (right) */
     #settings-scrim {
       position: fixed; inset: 0;
@@ -866,6 +940,8 @@
     #settings-drawer {
       position: fixed; top: 0; right: 0; bottom: 0;
       width: min(380px, 92vw);
+      height: 100%;
+      max-height: 100%;
       background: var(--panel);
       border-left: 1px solid var(--line);
       box-shadow: -8px 0 24px rgba(12, 12, 13, 0.12);
@@ -875,6 +951,7 @@
       display: flex;
       flex-direction: column;
       min-height: 0;
+      overflow: hidden;
     }
     body.settings-open #settings-scrim { opacity: 1; pointer-events: auto; }
     body.settings-open #settings-drawer { transform: translateX(0); }
@@ -893,13 +970,22 @@
       letter-spacing: -0.02em;
     }
     .drawer-body {
-      flex: 1 1 auto;
+      /* flex-basis 0 so short windows constrain height and overflow scrolls */
+      flex: 1 1 0;
       min-height: 0;
-      overflow: auto;
-      padding: 16px 16px 32px;
+      overflow-x: hidden;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      /* --settings-end-gap: statusbar height + 24px (set in renderer) */
+      padding: 16px 16px var(--settings-end-gap, 76px);
       display: flex;
       flex-direction: column;
-      gap: 20px;
+      gap: 24px;
+      box-sizing: border-box;
+    }
+    .drawer-block {
+      flex: 0 0 auto;
     }
     .drawer-block h2 {
       margin: 0 0 10px;
@@ -909,11 +995,14 @@
       font-weight: 600;
       color: var(--muted);
     }
+    #phone-wifi-block,
+    #window-behavior-block,
     .drawer-block.about {
-      margin-top: auto;
-      padding-top: 16px;
+      padding-top: 24px;
       border-top: 1px solid var(--line);
     }
+    /* No margin-top:auto — that pinned About to the flex end and blocked
+       scrolling to it once Window (and other) blocks filled the drawer. */
     .about-brand {
       display: flex;
       align-items: center;
@@ -1026,12 +1115,23 @@
       background: var(--bg);
     }
     #qr {
-      width: 180px;
-      height: 180px;
+      width: min(180px, 42vw);
+      height: min(180px, 42vw);
+      max-width: 180px;
+      max-height: 180px;
       background: #FFFFFF;
       border-radius: 6px;
       object-fit: contain;
       display: block;
+    }
+    @media (max-height: 640px) {
+      #qr {
+        width: 120px;
+        height: 120px;
+      }
+      .relay-qr-wrap {
+        padding: 8px;
+      }
     }
     .relay-fields {
       display: flex;
@@ -1337,7 +1437,7 @@
         <div class="meta" style="margin-top:8px">Storybook-style chrome. System follows your OS appearance.</div>
       </div>
 
-      <div class="drawer-block">
+      <div class="drawer-block" id="phone-wifi-block">
         <h2>Phone on Wi‑Fi</h2>
         <div class="relay-stack">
           <div class="relay-qr-wrap">
@@ -1355,6 +1455,20 @@
             <button class="btn" id="btn-copy-pair" type="button">Copy phone link</button>
             <button class="btn" id="btn-rotate-token" type="button">Make a new access code</button>
           </div>
+        </div>
+      </div>
+
+      <div class="drawer-block" id="window-behavior-block">
+        <h2>Window</h2>
+        <label class="switch-row" for="always-on-top">
+          <span class="switch-label">Keep on top of other windows</span>
+          <span class="switch">
+            <input type="checkbox" id="always-on-top" role="switch" aria-checked="true" checked />
+            <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+          </span>
+        </label>
+        <div class="meta" style="margin-top:8px">
+          When off, other apps can cover the Monitor.
         </div>
       </div>
 

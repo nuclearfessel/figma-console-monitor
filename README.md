@@ -30,6 +30,7 @@ A lightweight desktop window that watches your local Figma setup. Think of it as
 - Recent edits and messages from Figma
 - Light / Dark / System theme
 - A QR code so your phone can join over Wi‑Fi
+- Desktop Settings → **Window** — keep the Monitor on top of other apps (on by default; turn off to let other windows cover it)
 
 ### On your phone (Android + iOS)
 The same story in a pocket-sized app: Status, Activity, Messages, and Settings. Pair once with the QR from the desktop; after that it stays in sync on your network.
