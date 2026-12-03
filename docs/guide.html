@@ -30,11 +30,18 @@
     <a class="skip-link" href="#main">Skip to content</a>
     <div class="site-shell">
       <header class="site-header">
-        <div class="site-header-start">
-          <a class="site-brand" href="./">
-            <img src="assets/app-mark.svg" alt="" width="36" height="36" />
-            Figma Console Monitor
-          </a>
+        <a class="site-brand" href="./">
+          <img src="assets/app-mark.svg" alt="" width="36" height="36" />
+          Figma Console Monitor
+        </a>
+        <div class="site-header-end">
+          <nav class="site-nav" aria-label="Primary">
+            <a href="./">Home</a>
+            <a href="guide.html" aria-current="page">Guide</a>
+            <a href="./#download">Downloads</a>
+            <a href="changelog.html">Changelog</a>
+            <a href="https://github.com/nuclearfessel/figma-console-monitor">GitHub</a>
+          </nav>
           <button type="button" class="theme-toggle" data-theme-toggle>
             <span class="theme-icon-stack" aria-hidden="true">
               <span class="material-symbols-outlined theme-icon theme-icon--light">light_mode</span>
@@ -42,13 +49,6 @@
             </span>
           </button>
         </div>
-        <nav class="site-nav" aria-label="Primary">
-          <a href="./">Home</a>
-          <a href="guide.html" aria-current="page">Guide</a>
-          <a href="./#download">Downloads</a>
-          <a href="changelog.html">Changelog</a>
-          <a href="https://github.com/nuclearfessel/figma-console-monitor">GitHub</a>
-        </nav>
       </header>
 
       <div class="guide-layout">
@@ -99,7 +99,15 @@
                     <details class="guide-toc-acc">
                       <summary><a href="#agents-skills">Optional agent skills</a></summary>
                       <ul>
-                        <li><a href="#agents-skills-ops">design-system-ops</a></li>
+                        <li>
+                          <details class="guide-toc-acc guide-toc-acc--nested">
+                            <summary><a href="#agents-skills-ops">design-system-ops</a></summary>
+                            <ul>
+                              <li><a href="#agents-skills-ops-link">How they link</a></li>
+                              <li><a href="#agents-skills-ops-use">Use with the Monitor</a></li>
+                            </ul>
+                          </details>
+                        </li>
                         <li><a href="#agents-skills-brad">Brad Frost skills</a></li>
                       </ul>
                     </details>
@@ -495,8 +503,8 @@ powershell -ExecutionPolicy Bypass -File scripts/update-local-clients.ps1</code>
               <tr>
                 <td>Optional agent skills</td>
                 <td>
-                  <a href="#agents-skills">design-system-ops</a> and/or Brad skills —
-                  never replace the live board
+                  <a href="#agents-skills-ops">design-system-ops</a> (Check! / contracts /
+                  optional pack report) and/or Brad skills — never replace the live board
                 </td>
               </tr>
             </tbody>
@@ -581,43 +589,119 @@ npm run apply-inspection-mcp-tool</code></pre>
 
           <h4 id="agents-skills-ops">design-system-ops (optional)</h4>
           <p>
-            A portable design-system ops kit that also uses
+            A portable ops kit for
+            <em>any</em> design system — profile, contracts, Check!, New!, Go! — that also uses
             <a href="https://docs.figma-console-mcp.southleft.com/">Figma Console MCP</a>.
-            It can help the Monitor by:
+            It does not ship inside the Monitor. Docs:
+            <a href="https://nuclearfessel.github.io/design-system-ops/"
+              >nuclearfessel.github.io/design-system-ops</a
+            >
+            ·
+            <a href="https://github.com/nuclearfessel/design-system-ops">GitHub</a>.
           </p>
-          <ul>
-            <li>
-              Running <strong>Check!</strong> on your target DS with live Bridge / Console MCP
-              (same session the Monitor watches).
-            </li>
-            <li>
-              Keeping contracts and a <code>ds.profile.json</code> in shape so Status packs and
-              drifts stay meaningful.
-            </li>
-            <li>
-              Optionally reporting or syncing status packs into the Monitor after gates
-              (soft-skip if the Monitor isn’t there). It never edits or ships this app.
-            </li>
-          </ul>
+
+          <h5 id="agents-skills-ops-link">How they link</h5>
           <p>
-            <strong>Get it:</strong>
-            <a href="https://github.com/nuclearfessel/design-system-ops"
-              >github.com/nuclearfessel/design-system-ops</a
-            >.
+            Three pieces, three jobs. The Monitor stays the continuous board; ops owns the
+            work loop on your design system; Console MCP is the live Figma evidence chain.
           </p>
-          <p><strong>Attach it to an agent</strong> (from that repo’s docs):</p>
+          <table>
+            <thead>
+              <tr>
+                <th>Piece</th>
+                <th>With the other</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>design-system-ops</td>
+                <td>
+                  Runs Check! / contracts against live Bridge when you ask. After a gate it
+                  <strong>may report</strong> a status pack into the Monitor so the board
+                  matches what just ran.
+                </td>
+              </tr>
+              <tr>
+                <td>Console MCP + Bridge</td>
+                <td>
+                  Shared by both: ops samples Figma for Agree; the Monitor watches the same
+                  session for Status / Health / drifts.
+                </td>
+              </tr>
+              <tr>
+                <td>Monitor</td>
+                <td>
+                  Observes packs and live drifts. Packs are a <strong>report</strong>, not
+                  pass/fail truth and not a substitute for live Figma. Ops never edits or
+                  ships this app.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          <p>
+            Ops keeps contracts and a <code>ds.profile.json</code> in shape so packs and
+            drifts stay meaningful. If the Monitor isn’t installed, reporting
+            <strong>soft-skips</strong> — Check! can still finish; nothing claims “Monitor
+            updated.”
+          </p>
+
+          <h5 id="agents-skills-ops-use">Use with the Monitor</h5>
           <ol>
-            <li>Clone or open the repo next to your target design-system (Node.js ≥ 20).</li>
             <li>
-              Put the repo — or at least <code>AGENTS.md</code> + <code>playbook/</code> — in
-              the agent’s context / project.
+              Keep <strong>Desktop Bridge</strong> + this Monitor running (pills green), with
+              Console MCP connected in the agent — same day-to-day setup as
+              <a href="#agents-day">above</a>.
             </li>
-            <li>Tell the agent to follow <code>AGENTS.md</code>.</li>
+            <li>
+              Put <strong>design-system-ops</strong> next to your target design system
+              (Node.js ≥ 20). For pack reporting, either:
+              <ul>
+                <li>
+                  Keep this repo as a sibling folder named
+                  <code>figma-console-monitor</code>, or
+                </li>
+                <li>
+                  Set <code>FIGMA_CONSOLE_MONITOR_ROOT</code> to this repo (or whatever
+                  <code>ds.profile.json</code> → <code>monitor.rootEnv</code> names).
+                </li>
+              </ul>
+            </li>
+            <li>
+              Attach the kit to the agent: put the ops repo — or at least
+              <code>AGENTS.md</code> + <code>playbook/</code> — in context, then say
+              <em>Follow design-system-ops AGENTS.md</em>.
+            </li>
+            <li>
+              When you mean it, tell the agent <strong>Check!</strong> on the target DS.
+              Ops burns findings it can fix, then may sync a status pack into the Monitor
+              (<code>report-monitor</code> / monitor sync). Watch Status / agree·drift on
+              the board update — do not treat that pack as live Figma authority.
+            </li>
+            <li>
+              <strong>New!</strong> / <strong>Go!</strong> in an ops session ship the
+              <em>design system</em> (or the ops kit itself when that is the task) —
+              <strong>never</strong> this Monitor. Monitor releases stay a separate Go! here.
+            </li>
           </ol>
+          <div class="callout">
+            Ops may write pack outputs the Monitor reads. It must not edit Monitor source,
+            run New!/Go! on this repo, or “fix” Electron / scoring / packaging as part of a
+            DS ops session.
+          </div>
           <p>
-            No IDE-specific install is required. Figma gates still need Desktop Bridge +
-            Console MCP (see
-            <a href="https://docs.figma-console-mcp.southleft.com/setup">Setup Guide</a>).
+            Deeper ops-side detail:
+            <a href="https://nuclearfessel.github.io/design-system-ops/guide.html#companions"
+              >MCP &amp; Monitor</a
+            >
+            on their Guide ·
+            <a
+              href="https://github.com/nuclearfessel/design-system-ops/blob/master/playbook/reference/monitor.md"
+              >monitor.md</a
+            >
+            ·
+            <a href="https://nuclearfessel.github.io/design-system-ops/cheatsheet.html"
+              >command cheat sheet</a
+            >.
           </p>
 
           <h4 id="agents-skills-brad">Brad Frost skills (optional)</h4>
@@ -965,13 +1049,18 @@ npm run apply-inspection-mcp-tool</code></pre>
             </li>
             <li>
               <strong
-                ><a href="https://github.com/nuclearfessel/design-system-ops"
+                ><a href="https://nuclearfessel.github.io/design-system-ops/"
                   >design-system-ops</a
                 ></strong
               >
               <span
-                >Optional ops kit for Check! / contracts (can report packs here).
-                <a href="#agents-skills-ops">Attach steps</a> in this Guide.</span
+                >Optional ops kit for Check! / contracts; may report packs here after gates.
+                <a href="https://nuclearfessel.github.io/design-system-ops/">Docs site</a>
+                ·
+                <a href="https://github.com/nuclearfessel/design-system-ops">GitHub</a>
+                ·
+                <a href="#agents-skills-ops">How they link / use together</a>
+                in this Guide.</span
               >
             </li>
           </ul>

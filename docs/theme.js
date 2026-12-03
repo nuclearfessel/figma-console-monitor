@@ -20,7 +20,8 @@
     root.setAttribute("data-theme", theme);
     document.querySelectorAll("[data-theme-toggle]").forEach(function (button) {
       var next = theme === "light" ? "dark" : "light";
-      button.setAttribute("aria-pressed", "true");
+      // pressed = dark mode on (two-state toggle)
+      button.setAttribute("aria-pressed", theme === "dark" ? "true" : "false");
       button.setAttribute(
         "aria-label",
         theme === "light" ? "Theme: light. Switch to dark." : "Theme: dark. Switch to light."

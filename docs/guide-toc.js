@@ -51,9 +51,17 @@
     if (
       !details ||
       details.tagName !== "DETAILS" ||
-      !details.classList.contains("guide-toc-acc") ||
-      !details.open
+      !details.classList.contains("guide-toc-acc")
     ) {
+      return;
+    }
+    if (!details.open) {
+      // Nested open children can keep painting after a parent closes.
+      details
+        .querySelectorAll("details.guide-toc-acc[open]")
+        .forEach(function (nested) {
+          nested.open = false;
+        });
       return;
     }
     closePeers(details);

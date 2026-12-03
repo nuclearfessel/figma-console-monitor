@@ -13,9 +13,28 @@ html[data-theme="light"] {
   --btn-border: #c8c8c8;
   --btn-action-bg: #f0e4d4;
   --btn-action-border: #d0b898;
+  /* CTA buttons — light: solid navy primary, filled gray secondary, warm action */
+  --btn-primary-bg: #0369a1;
+  --btn-primary-fg: #ffffff;
+  --btn-primary-border: #0369a1;
+  --btn-primary-hover-bg: #024d78;
+  --btn-primary-hover-fg: #ffffff;
+  --btn-primary-hover-border: #024d78;
+  --btn-secondary-bg: #ffffff;
+  --btn-secondary-fg: #111111;
+  --btn-secondary-border: #8a8a8a;
+  /* Hover flips to ink fill so default ↔ hover reads clearly on light gray page */
+  --btn-secondary-hover-bg: #111111;
+  --btn-secondary-hover-fg: #ffffff;
+  --btn-secondary-hover-border: #111111;
+  --btn-action-fg: #111111;
+  --btn-action-hover-bg: #e2c9a8;
+  --btn-action-hover-fg: #111111;
+  --btn-action-hover-border: #8f6a3e;
   --primary: #111111;
   --on-primary: #ffffff;
   --sky: #0369a1;
+  --on-sky: #ffffff;
   /* Text links (a:link / a:visited / hover) — darker than sky fill for AA on --bg */
   --link: #025a8c;
   --healthy: #4ade80;
@@ -32,6 +51,8 @@ html[data-theme="light"] {
   --shot-phone-chrome: #111111;
   --shot-phone-rim: rgba(0, 0, 0, 0.12);
   --shot-phone-shadow: 0 14px 28px rgba(0, 0, 0, 0.2), 0 4px 10px rgba(0, 0, 0, 0.1);
+  /* App captures are light UI in both site themes */
+  --shot-screen-bg: #ffffff;
   --radius: 8px;
   --measure: 68ch;
   --shell: min(100% - 48px, 1180px);
@@ -43,19 +64,40 @@ html[data-theme="light"] {
 html[data-theme="dark"] {
   --bg: #111111;
   --panel: #1e1e1e;
-  --chrome: #1e1e1e;
+  /* Lift chrome above panel so header/TOC chrome edges read in dark */
+  --chrome: #252525;
   --line: #383838;
   --text: #ffffff;
   --muted: #b3b3b3;
   --chip: #2c2c2c;
   --btn-bg: #2c2c2c;
   --btn-border: #383838;
-  --btn-action-bg: #42362c;
-  --btn-action-border: #5e4e3e;
+  --btn-action-bg: #3a2e24;
+  --btn-action-border: #6b5640;
+  /* CTA buttons — dark: bright primary (ink on cyan), ghost secondary, lifted action */
+  --btn-primary-bg: #5ec8f0;
+  --btn-primary-fg: #111111;
+  --btn-primary-border: #5ec8f0;
+  --btn-primary-hover-bg: #9adcf6;
+  --btn-primary-hover-fg: #111111;
+  --btn-primary-hover-border: #9adcf6;
+  --btn-secondary-bg: transparent;
+  --btn-secondary-fg: #ffffff;
+  --btn-secondary-border: #8a8a8a;
+  --btn-secondary-hover-bg: #2c2c2c;
+  --btn-secondary-hover-fg: #ffffff;
+  --btn-secondary-hover-border: #5ec8f0;
+  --btn-action-fg: #f5ebe0;
+  --btn-action-hover-bg: #5a4636;
+  --btn-action-hover-fg: #ffffff;
+  --btn-action-hover-border: #c4a574;
   --primary: #f5f5f5;
   --on-primary: #111111;
-  /* Keep --sky for filled buttons (white-on-sky). Bright --link for text/nav. */
+  /* Filled sky controls; text/nav use brighter --link */
+  --sky: #0369a1;
+  --on-sky: #ffffff;
   --link: #5ec8f0;
+  --healthy: #4ade80;
   /* Guide TOC row fills — dark: lifted surfaces on panel */
   --toc-hover-fill: #2c2c2c;
   --toc-nested-bg: #252525;
@@ -69,6 +111,7 @@ html[data-theme="dark"] {
   --shot-phone-chrome: #0a0a0a;
   --shot-phone-rim: rgba(255, 255, 255, 0.1);
   --shot-phone-shadow: 0 16px 34px rgba(0, 0, 0, 0.65), 0 6px 14px rgba(0, 0, 0, 0.4);
+  --shot-screen-bg: #ffffff;
 }
 
 *,
@@ -128,7 +171,7 @@ a:active {
   z-index: 100;
   padding: 0.55rem 0.9rem;
   background: var(--sky);
-  color: #fff;
+  color: var(--on-sky);
   font-weight: 600;
   border-radius: var(--radius);
   text-decoration: none;
@@ -158,14 +201,19 @@ a:active {
   border-bottom: 1px solid var(--line);
 }
 
-.site-header-start {
+.site-header-end {
   display: flex;
   align-items: center;
-  gap: 0.55rem;
+  justify-content: flex-end;
+  gap: 0.75rem;
   min-width: 0;
 }
 
-.site-brand {
+.site-brand,
+.site-brand:link,
+.site-brand:visited,
+.site-brand:hover,
+.site-brand:active {
   display: inline-flex;
   align-items: center;
   gap: 0.7rem;
@@ -355,7 +403,13 @@ html[data-theme="dark"] .theme-toggle:focus-visible .theme-icon--dark {
   gap: 0.65rem;
 }
 
-.button {
+.button,
+a.button,
+a.button:link,
+a.button:visited,
+a.button:hover,
+a.button:focus-visible,
+a.button:active {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -367,34 +421,111 @@ html[data-theme="dark"] .theme-toggle:focus-visible .theme-icon--dark {
   font-size: 0.9rem;
   font-weight: 600;
   text-decoration: none;
+  text-decoration-thickness: 0;
+  text-underline-offset: unset;
   cursor: pointer;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease,
+    box-shadow 140ms ease;
 }
 
-.button-primary {
-  background: var(--sky);
-  color: #fff;
-  border-color: var(--sky);
+.button-primary,
+a.button-primary,
+a.button-primary:link,
+a.button-primary:visited {
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-fg);
+  border-color: var(--btn-primary-border);
+  box-shadow: none;
 }
 
-.button-primary:hover {
-  filter: brightness(1.06);
+.button-primary:hover,
+.button-primary:focus-visible,
+a.button-primary:hover,
+a.button-primary:focus-visible {
+  background: var(--btn-primary-hover-bg);
+  color: var(--btn-primary-hover-fg);
+  border-color: var(--btn-primary-hover-border);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--btn-primary-hover-bg) 45%, transparent);
+  filter: none;
 }
 
-.button-secondary {
-  background: var(--btn-bg);
-  color: var(--text);
-  border-color: var(--btn-border);
+.button-primary:active,
+a.button-primary:active {
+  background: var(--btn-primary-hover-bg);
+  color: var(--btn-primary-hover-fg);
+  border-color: var(--btn-primary-hover-border);
+  box-shadow: none;
+  filter: none;
 }
 
-.button-secondary:hover {
-  border-color: var(--link);
-  color: var(--link);
+.button-secondary,
+a.button-secondary,
+a.button-secondary:link,
+a.button-secondary:visited {
+  background: var(--btn-secondary-bg);
+  color: var(--btn-secondary-fg);
+  border-color: var(--btn-secondary-border);
+  box-shadow: none;
 }
 
-.button-action {
+.button-secondary:hover,
+.button-secondary:focus-visible,
+a.button-secondary:hover,
+a.button-secondary:focus-visible {
+  background: var(--btn-secondary-hover-bg);
+  color: var(--btn-secondary-hover-fg);
+  border-color: var(--btn-secondary-hover-border);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--btn-secondary-hover-border) 40%, transparent);
+  filter: none;
+}
+
+.button-secondary:active,
+a.button-secondary:active {
+  background: var(--btn-secondary-hover-bg);
+  color: var(--btn-secondary-hover-fg);
+  border-color: var(--btn-secondary-hover-border);
+  box-shadow: none;
+  filter: none;
+}
+
+.button-action,
+a.button-action,
+a.button-action:link,
+a.button-action:visited {
   background: var(--btn-action-bg);
-  color: var(--text);
+  color: var(--btn-action-fg);
   border-color: var(--btn-action-border);
+  box-shadow: none;
+}
+
+.button-action:hover,
+.button-action:focus-visible,
+a.button-action:hover,
+a.button-action:focus-visible {
+  background: var(--btn-action-hover-bg);
+  color: var(--btn-action-hover-fg);
+  border-color: var(--btn-action-hover-border);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--btn-action-hover-border) 40%, transparent);
+  filter: none;
+}
+
+.button-action:active,
+a.button-action:active {
+  background: var(--btn-action-hover-bg);
+  color: var(--btn-action-hover-fg);
+  border-color: var(--btn-action-hover-border);
+  box-shadow: none;
+  filter: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button,
+  a.button {
+    transition: none;
+  }
 }
 
 /* Compact Status board — Live Health card, app surface tokens */
@@ -689,7 +820,7 @@ html[data-theme="dark"] .hero-visual.app-board {
   object-fit: fill;
   border-radius: 12px;
   /* App screenshots are light-mode captures in both site themes */
-  background: #fff;
+  background: var(--shot-screen-bg);
   filter: none;
 }
 
@@ -747,10 +878,16 @@ html[data-theme="dark"] .hero-visual.app-board {
   min-width: 0;
 }
 
-/* Desktop: TOC panel is always expanded; summary is hidden */
+/* Desktop: TOC panel is always expanded; summary is hidden.
+   Sticky lives on the panel (grid child), not the inner nav — wrapping the
+   old sticky .guide-toc in <details> made the containing block too short. */
 .toc-panel {
   margin: 0;
   min-width: 0;
+  position: sticky;
+  top: 1rem;
+  align-self: start;
+  max-height: calc(100vh - 2rem);
 }
 
 .toc-panel > .toc-panel-summary {
@@ -786,8 +923,7 @@ html[data-theme="dark"] .hero-visual.app-board {
 }
 
 .guide-toc {
-  position: sticky;
-  top: 1rem;
+  position: static;
   padding: 0.85rem 0.95rem 1rem;
   background: var(--panel);
   border: 1px solid var(--line);
@@ -822,7 +958,7 @@ html[data-theme="dark"] .hero-visual.app-board {
 .changelog-page .changelog-toc {
   --toc-inline: 0.95rem;
   --toc-row-height: calc(2rem + 4px); /* +2px top and bottom */
-  max-height: calc(100vh - 2rem);
+  max-height: inherit;
   overflow-y: auto;
   overscroll-behavior: contain;
   /* No padding — dividers + rows go edge-to-edge (avoids empty bands at ends) */
@@ -902,24 +1038,14 @@ html[data-theme="dark"] .hero-visual.app-board {
 
 .guide-page .guide-toc-acc {
   margin: 0;
-  interpolate-size: allow-keywords;
 }
 
-/* Subtle expand/collapse (supported browsers); caret still eases everywhere */
-.guide-page .guide-toc-acc::details-content {
-  block-size: 0;
-  opacity: 0;
-  overflow: hidden;
-  transition:
-    block-size 200ms ease,
-    opacity 160ms ease,
-    content-visibility 200ms allow-discrete;
-}
-
-.guide-page .guide-toc-acc[open]::details-content {
-  block-size: auto;
-  opacity: 1;
-}
+/*
+  Do not animate ::details-content block-size. With nested open accordions
+  (e.g. design-system-ops under Optional agent skills), the closed parent can
+  stick at a non-zero height and leave sibling rows like Brad Frost visible.
+  Native <details> hide is reliable; only the caret eases.
+*/
 
 .guide-page .guide-toc-acc > summary {
   list-style: none;
@@ -973,9 +1099,6 @@ html[data-theme="dark"] .hero-visual.app-board {
 .guide-page .guide-toc-acc .guide-toc-acc > ul {
   --toc-hover-fill: var(--toc-nested2-hover);
   background: var(--toc-nested2-bg);
-}
-
-.guide-page .guide-toc-acc .guide-toc-acc > ul {
   font-size: 0.76rem;
 }
 
@@ -988,8 +1111,9 @@ html[data-theme="dark"] .hero-visual.app-board {
   border-bottom: none;
 }
 
+/* Level-1 rows inside an accordion (links + nested accordion summaries) */
 .guide-page .guide-toc-acc > ul > li > a,
-.guide-page .guide-toc-acc .guide-toc-acc > summary {
+.guide-page .guide-toc-acc > ul > li > details.guide-toc-acc > summary {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 1.1rem;
   align-items: center;
@@ -1004,19 +1128,47 @@ html[data-theme="dark"] .hero-visual.app-board {
   border-radius: 0;
 }
 
-.guide-page .guide-toc-acc .guide-toc-acc > ul > li > a {
+/*
+  Level-2 rows: children of an accordion that is itself nested
+  (Optional agent skills → design-system-ops summary + Brad Frost).
+  Keep the down-level accordion summary aligned with sibling links.
+*/
+.guide-page .guide-toc-acc .guide-toc-acc > ul > li > a,
+.guide-page .guide-toc-acc .guide-toc-acc > ul > li > details.guide-toc-acc > summary {
   padding-left: calc(var(--toc-inline) + 1.15rem);
-  color: var(--muted);
 }
 
-.guide-page .guide-toc-acc > ul > li > a:hover {
+/* Down-level accordion panel (design-system-ops children) */
+.guide-page .guide-toc-acc--nested > ul {
+  --toc-hover-fill: var(--toc-nested2-hover);
+  background: var(--toc-nested2-bg);
+  font-size: 0.76rem;
+}
+
+/* After level-2 peer rule so this wins on specificity + order */
+.guide-page .guide-toc-acc .guide-toc-acc--nested > ul > li > a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 1.1rem;
+  align-items: center;
+  height: var(--toc-row-height);
+  min-height: var(--toc-row-height);
+  padding-block: 0;
+  padding-inline: var(--toc-inline);
+  padding-left: calc(var(--toc-inline) + 2.1rem);
+  box-sizing: border-box;
+  line-height: 1.2;
+  color: var(--muted);
+  border-radius: 0;
+}
+
+.guide-page .guide-toc-acc > ul > li > a:hover,
+.guide-page .guide-toc-acc .guide-toc-acc--nested > ul > li > a:hover {
   background: var(--toc-hover-fill);
   color: var(--muted);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .guide-page .guide-toc-acc > summary::after,
-  .guide-page .guide-toc-acc::details-content {
+  .guide-page .guide-toc-acc > summary::after {
     transition: none;
   }
 }
@@ -1394,6 +1546,7 @@ html[data-theme="dark"] .hero-visual.app-board {
     position: sticky;
     top: max(0.5rem, env(safe-area-inset-top, 0px));
     z-index: 40;
+    max-height: none;
     background: transparent;
     border: 0;
     box-shadow: none;
@@ -1483,13 +1636,8 @@ html[data-theme="dark"] .hero-visual.app-board {
     gap: 0.25rem 0.5rem;
   }
 
-  .site-header-start {
-    flex: 1 1 auto;
-    justify-content: space-between;
-    width: 100%;
-  }
-
   .site-brand {
+    flex: 1 1 auto;
     font-size: 0.84rem;
     gap: 0.5rem;
   }
@@ -1500,8 +1648,16 @@ html[data-theme="dark"] .hero-visual.app-board {
     flex: 0 0 auto;
   }
 
+  .site-header-end {
+    flex: 1 1 100%;
+    justify-content: space-between;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+
   .site-nav {
-    width: 100%;
+    flex: 1 1 auto;
+    min-width: 0;
     justify-content: flex-start;
     flex-wrap: nowrap;
     gap: 0.15rem 0.65rem;
@@ -1632,7 +1788,7 @@ html[data-theme="dark"] .hero-visual.app-board {
 .back-to-top:focus-visible {
   background: var(--sky);
   border-color: var(--sky);
-  color: #fff;
+  color: var(--on-sky);
   outline: none;
 }
 
@@ -1640,5 +1796,5 @@ html[data-theme="dark"] .back-to-top:hover,
 html[data-theme="dark"] .back-to-top:focus-visible {
   background: var(--healthy);
   border-color: var(--healthy);
-  color: #111;
+  color: var(--bg);
 }

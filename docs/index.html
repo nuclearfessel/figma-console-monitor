@@ -29,7 +29,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
       rel="stylesheet"
     />
     <link
@@ -43,11 +43,18 @@
     <a class="skip-link" href="#main">Skip to content</a>
     <div class="site-shell">
       <header class="site-header">
-        <div class="site-header-start">
-          <a class="site-brand" href="./">
-            <img src="assets/app-mark.svg" alt="" width="36" height="36" />
-            Figma Console Monitor
-          </a>
+        <a class="site-brand" href="./">
+          <img src="assets/app-mark.svg" alt="" width="36" height="36" />
+          Figma Console Monitor
+        </a>
+        <div class="site-header-end">
+          <nav class="site-nav" aria-label="Primary">
+            <a href="./" aria-current="page">Home</a>
+            <a href="guide.html">Guide</a>
+            <a href="#download">Downloads</a>
+            <a href="changelog.html">Changelog</a>
+            <a href="https://github.com/nuclearfessel/figma-console-monitor">GitHub</a>
+          </nav>
           <button type="button" class="theme-toggle" data-theme-toggle>
             <span class="theme-icon-stack" aria-hidden="true">
               <span class="material-symbols-outlined theme-icon theme-icon--light">light_mode</span>
@@ -55,13 +62,6 @@
             </span>
           </button>
         </div>
-        <nav class="site-nav" aria-label="Primary">
-          <a href="./" aria-current="page">Home</a>
-          <a href="guide.html">Guide</a>
-          <a href="#download">Downloads</a>
-          <a href="changelog.html">Changelog</a>
-          <a href="https://github.com/nuclearfessel/figma-console-monitor">GitHub</a>
-        </nav>
       </header>
 
       <main id="main">
@@ -209,7 +209,9 @@
 
       <footer class="site-footer">
         <span
-          >Figma Console Monitor · relies on
+          >Figma Console Monitor ·
+          <a href="https://github.com/nuclearfessel/figma-console-monitor/blob/main/LICENSE">MIT</a>
+          · relies on
           <a href="https://github.com/southleft/figma-console-mcp">Figma Console MCP</a></span
         >
         <span>
