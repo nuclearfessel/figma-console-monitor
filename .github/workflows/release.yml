@@ -362,7 +362,7 @@ jobs:
             --title "$RELEASE_TITLE" \
             --notes-file "$notes_file"
 
-      - name: Bump shared version for next ship
+      - name: Bump shared version + sync Changelog page
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -371,11 +371,15 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git pull --ff-only origin main
+
+          # Mirror Release notes onto the GitHub Pages Changelog.
+          node scripts/sync-changelog-page.mjs
+
           node scripts/bump-shared-version.mjs --bump
           next=$(node scripts/bump-shared-version.mjs --print)
-          git add package.json android/app/build.gradle.kts ios/FigmaConsoleMonitor.xcodeproj/project.pbxproj
+          git add package.json android/app/build.gradle.kts ios/FigmaConsoleMonitor.xcodeproj/project.pbxproj docs/changelog.html
           if git diff --cached --quiet; then
-            echo "No version bump to commit"
+            echo "No version bump or changelog changes to commit"
             exit 0
           fi
           git commit -m "chore: bump shared version to ${next} [skip ci]"

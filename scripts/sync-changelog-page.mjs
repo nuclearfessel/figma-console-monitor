@@ -1,0 +1,178 @@
+/**
+ * Rebuild docs/changelog.html entries from GitHub Releases (newest first).
+ *
+ * Usage:
+ *   node scripts/sync-changelog-page.mjs
+ *   node scripts/sync-changelog-page.mjs --repo nuclearfessel/figma-console-monitor
+ *
+ * Requires `gh` auth (CI: GH_TOKEN). Strips per-release Downloads sections —
+ * the site already has a Downloads nav target.
+ */
+import { execFileSync } from 'child_process';
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const PAGE = path.join(ROOT, 'docs/changelog.html');
+const START = '<!-- CHANGELOG:START -->';
+const END = '<!-- CHANGELOG:END -->';
+
+function parseArgs(argv) {
+  const out = { repo: 'nuclearfessel/figma-console-monitor' };
+  for (let i = 0; i < argv.length; i++) {
+    if (argv[i] === '--repo') out.repo = argv[++i];
+  }
+  return out;
+}
+
+function ghJson(args, repo) {
+  const raw = execFileSync('gh', args, {
+    encoding: 'utf8',
+    env: { ...process.env },
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  return JSON.parse(raw);
+}
+
+function escapeHtml(s) {
+  return String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function formatInline(raw) {
+  const tokens = [];
+  let s = String(raw);
+  s = s.replace(/`([^`]+)`/g, (_, c) => {
+    tokens.push(`<code>${escapeHtml(c)}</code>`);
+    return `\0${tokens.length - 1}\0`;
+  });
+  s = s.replace(/\*\*([^*]+)\*\*/g, (_, b) => {
+    tokens.push(`<strong>${escapeHtml(b)}</strong>`);
+    return `\0${tokens.length - 1}\0`;
+  });
+  s = escapeHtml(s);
+  return s.replace(/\0(\d+)\0/g, (_, i) => tokens[Number(i)]);
+}
+
+/** Minimal markdown → HTML for our release-note shape (###, -, **, `code`). */
+function notesToHtml(md) {
+  let text = md.replace(/\r\n/g, '\n');
+  // Drop Downloads section (site nav covers install).
+  text = text.replace(/\n### Downloads\n[\s\S]*$/i, '\n').trim();
+  if (!text) return '<p class="changelog-empty">No notes for this release.</p>';
+
+  const lines = text.split('\n');
+  const out = [];
+  let inList = false;
+
+  function closeList() {
+    if (inList) {
+      out.push('</ul>');
+      inList = false;
+    }
+  }
+
+  for (const line of lines) {
+    const h3 = line.match(/^###\s+(.+)\s*$/);
+    if (h3) {
+      closeList();
+      out.push(`<h3>${escapeHtml(h3[1].trim())}</h3>`);
+      continue;
+    }
+    const bullet = line.match(/^-\s+(.*)$/);
+    if (bullet) {
+      if (!inList) {
+        out.push('<ul>');
+        inList = true;
+      }
+      out.push(`<li>${formatInline(bullet[1])}</li>`);
+      continue;
+    }
+    if (!line.trim()) {
+      closeList();
+      continue;
+    }
+    closeList();
+    out.push(`<p>${formatInline(line)}</p>`);
+  }
+  closeList();
+  return out.join('\n');
+}
+
+function formatDate(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  return d.toISOString().slice(0, 10);
+}
+
+function buildEntries(releases, repo) {
+  const blocks = [];
+  for (const rel of releases) {
+    const tag = rel.tagName;
+    const version = tag.replace(/^v/, '');
+    const title = (rel.name || tag).trim();
+    const date = formatDate(rel.publishedAt);
+    const url = `https://github.com/${repo}/releases/tag/${encodeURIComponent(tag)}`;
+    const body = notesToHtml(rel.body || '');
+    blocks.push(
+      [
+        `<article class="changelog-release" id="${escapeHtml(version)}">`,
+        `  <header class="changelog-release-head">`,
+        `    <h2><a href="${escapeHtml(url)}">${escapeHtml(title)}</a></h2>`,
+        date ? `    <p class="changelog-date"><time datetime="${escapeHtml(date)}">${escapeHtml(date)}</time></p>` : '',
+        `  </header>`,
+        `  <div class="changelog-body">`,
+        body
+          .split('\n')
+          .map((l) => `    ${l}`)
+          .join('\n'),
+        `  </div>`,
+        `</article>`,
+      ]
+        .filter(Boolean)
+        .join('\n')
+    );
+  }
+  return blocks.join('\n\n');
+}
+
+function main() {
+  const { repo } = parseArgs(process.argv.slice(2));
+  if (!fs.existsSync(PAGE)) {
+    console.error(`Missing ${PAGE}`);
+    process.exit(1);
+  }
+
+  const list = ghJson(
+    ['release', 'list', '-R', repo, '--limit', '100', '--json', 'tagName,name,publishedAt'],
+    repo
+  );
+  const releases = [];
+  for (const row of list) {
+    const full = ghJson(
+      ['release', 'view', row.tagName, '-R', repo, '--json', 'tagName,name,publishedAt,body'],
+      repo
+    );
+    releases.push(full);
+  }
+
+  const html = fs.readFileSync(PAGE, 'utf8');
+  if (!html.includes(START) || !html.includes(END)) {
+    console.error('changelog.html missing CHANGELOG:START/END markers');
+    process.exit(1);
+  }
+  const entries = buildEntries(releases, repo);
+  const next = html.replace(
+    new RegExp(`${START}[\\s\\S]*?${END}`),
+    `${START}\n${entries}\n${END}`
+  );
+  fs.writeFileSync(PAGE, next, 'utf8');
+  console.log(`Wrote ${releases.length} release(s) into docs/changelog.html`);
+}
+
+main();

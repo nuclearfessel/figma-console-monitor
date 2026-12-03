@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Changelog — Figma Console Monitor</title>
+    <meta
+      name="description"
+      content="Release notes for Figma Console Monitor — Added, Changed, Fixed, and more."
+    />
+    <link rel="icon" href="assets/app-mark.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="site.css" />
+    <script src="theme.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <div class="site-shell">
+      <header class="site-header">
+        <a class="site-brand" href="./">
+          <img src="assets/app-mark.svg" alt="" width="36" height="36" />
+          Figma Console Monitor
+        </a>
+        <nav class="site-nav" aria-label="Primary">
+          <a href="./">Home</a>
+          <a href="guide.html">Guide</a>
+          <a href="./#download">Downloads</a>
+          <a href="changelog.html" aria-current="page">Changelog</a>
+          <a href="https://github.com/nuclearfessel/figma-console-monitor">GitHub</a>
+          <button type="button" class="theme-toggle" data-theme-toggle>
+            <span data-theme-label>Light</span>
+          </button>
+        </nav>
+      </header>
+
+      <main id="main" class="changelog-main">
+        <p class="guide-eyebrow">Changelog</p>
+        <h1>What’s new</h1>
+        <p class="lede">
+          Release notes for the Monitor — same copy as the
+          <a href="https://github.com/nuclearfessel/figma-console-monitor/releases">GitHub Releases</a>
+          page, newest first.
+        </p>
+
+        <div class="changelog-list">
+<!-- CHANGELOG:START -->
+<article class="changelog-release" id="0.5.0">
+  <header class="changelog-release-head">
+    <h2><a href="https://github.com/nuclearfessel/figma-console-monitor/releases/tag/v0.5.0">0.5.0 — ship Guide polish, drop Linux</a></h2>
+    <p class="changelog-date"><time datetime="2026-12-03">2026-12-03</time></p>
+  </header>
+  <div class="changelog-body">
+    <h3>Changed</h3>
+    <ul>
+    <li><strong>Ship Guide polish, drop Linux.</strong> Remove Linux packaging/CI, document offline and connected desk/phone states, and switch Android to the desktop multi-pane board at &gt;=960dp (matching iPad).</li>
+    </ul>
+  </div>
+</article>
+
+<article class="changelog-release" id="0.4.9">
+  <header class="changelog-release-head">
+    <h2><a href="https://github.com/nuclearfessel/figma-console-monitor/releases/tag/v0.4.9">0.4.9 — show a clear Bridge-offline board and disable System until Desktop…</a></h2>
+    <p class="changelog-date"><time datetime="2026-12-02">2026-12-02</time></p>
+  </header>
+  <div class="changelog-body">
+    <h3>Added</h3>
+    <ul>
+    <li><strong>Show a clear Bridge-offline board and disable System until Desktop Bridge shares.</strong></li>
+    </ul>
+  </div>
+</article>
+
+<article class="changelog-release" id="0.4.8">
+  <header class="changelog-release-head">
+    <h2><a href="https://github.com/nuclearfessel/figma-console-monitor/releases/tag/v0.4.8">0.4.8 — let designer OS focus clear agent target locks so the Monitor always…</a></h2>
+    <p class="changelog-date"><time datetime="2026-12-02">2026-12-02</time></p>
+  </header>
+  <div class="changelog-body">
+    <h3>Added</h3>
+    <ul>
+    <li><strong>Document optional design-system-ops skills in the Guide.</strong> Point agents at the ops kit for Check!/pack reporting help without shipping skills in the Monitor.</li>
+    </ul>
+    <h3>Changed</h3>
+    <ul>
+    <li><strong>Let designer OS focus clear agent target locks so the Monitor always follows.</strong></li>
+    <li><strong>Flatten Guide side nav so every item matches a page heading.</strong></li>
+    <li><strong>Rebuild home hero as a compact app-styled Status card and use a 2-column fit grid.</strong></li>
+    <li><strong>Tighten Guide reference to Console MCP setup and design-system-ops.</strong> Drop builder-only deeper-doc links and the confusing This Monitor heading.</li>
+    </ul>
+  </div>
+</article>
+<!-- CHANGELOG:END -->
+        </div>
+      </main>
+
+      <footer class="site-footer">
+        <a href="./">← Home</a>
+        <span>
+          <a href="guide.html">Guide</a>
+          ·
+          <a href="./#download">Downloads</a>
+          ·
+          <a href="https://github.com/nuclearfessel/figma-console-monitor">GitHub</a>
+        </span>
+      </footer>
+    </div>
+
+    <button type="button" id="back-to-top" class="back-to-top" hidden>Back to top</button>
+    <script src="back-to-top.js" defer></script>
+  </body>
+</html>

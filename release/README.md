@@ -11,6 +11,7 @@ Desktop, Android, and iOS share one version (`package.json` + Android `versionNa
 - Same through **0.9.9 → 1.0.0 → 1.0.1 → … → 1.9.9 → 2.0.0**, and so on
 - Each ship creates a **new** GitHub Release (`v0.0.1`, `v0.0.2`, …); CI then bumps the repo for the next ship (`[skip ci]`)
 - **All Releases are kept** on GitHub (never pruned). Each Release title is `version — headline`; the body uses Keep a Changelog sections (**Added / Changed / Deprecated / Removed / Fixed / Security**) with **bold lead + short prose** bullets (scannable, not a commit dump), plus a compact Downloads list
+- The same notes are mirrored on the docs site **Changelog** page (`docs/changelog.html`, synced by `scripts/sync-changelog-page.mjs` after each Release)
 - This laptop still holds **one** current Windows portable + **one** Android APK under `release/windows/` and `release/android/`
 
 | Platform | Where it ships |

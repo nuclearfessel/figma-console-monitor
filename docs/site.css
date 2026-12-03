@@ -548,6 +548,98 @@ html[data-theme="dark"] .hero-visual.app-board {
   color: var(--muted);
 }
 
+/* —— Changelog —— */
+.changelog-main {
+  padding-block: 1.5rem 3rem;
+  max-width: 42rem;
+}
+
+.changelog-main .lede {
+  margin-bottom: 2rem;
+}
+
+.changelog-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2.25rem;
+}
+
+.changelog-release {
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+}
+
+.changelog-release:first-child {
+  padding-top: 0;
+  border-top: none;
+}
+
+.changelog-release-head {
+  margin-bottom: 0.85rem;
+}
+
+.changelog-release-head h2 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+}
+
+.changelog-release-head h2 a {
+  color: var(--text);
+  text-decoration: none;
+}
+
+.changelog-release-head h2 a:hover {
+  color: var(--sky);
+}
+
+.changelog-date {
+  margin: 0.35rem 0 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.changelog-body h3 {
+  margin: 1.1rem 0 0.45rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.changelog-body h3:first-child {
+  margin-top: 0;
+}
+
+.changelog-body ul {
+  margin: 0;
+  padding-left: 1.15rem;
+}
+
+.changelog-body li {
+  margin: 0.45rem 0;
+  line-height: 1.55;
+}
+
+.changelog-body li strong {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.changelog-body code {
+  font-family: var(--mono, "IBM Plex Mono", ui-monospace, monospace);
+  font-size: 0.86em;
+}
+
+.changelog-empty {
+  color: var(--muted);
+  font-style: italic;
+}
+
 /* —— Guide —— */
 
 .guide-page .guide-layout {
