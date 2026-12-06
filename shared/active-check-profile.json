@@ -1,6 +1,6 @@
 {
-  "profile": "shared/profiles/simple-ds.check.json",
-  "profileId": "simple-ds",
+  "profile": "shared/profiles/timeit-ds.check.json",
+  "profileId": "timeit-ds",
   "mode": "auto",
-  "note": "mode=auto switches from Bridge fileKey; mode=locked holds Settings picker until Auto is chosen again."
+  "note": "mode=auto switches from Bridge fileKey; TimeIt Foundations jr4P6fM9lFaP3hBpxiA2sL / Components Od2k1UKepsn9MCVPH6nyiu."
 }

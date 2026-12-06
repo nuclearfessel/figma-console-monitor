@@ -1,0 +1,80 @@
+{
+  "id": "timeit-ds",
+  "name": "TimeIt Design System",
+  "fixture": false,
+  "dsRoot": {
+    "env": ["TIMEIT_DS_ROOT", "DS_ROOT"],
+    "sibling": "Timed/packages/timeit_ds"
+  },
+  "paths": {
+    "contracts": "src/contracts",
+    "components": "lib/src/components",
+    "snapshot": "src/system/system-status.snapshot.json",
+    "figmaResults": ".tmp/figma-system-status.json",
+    "guidelines": "README.md",
+    "tokenCandidates": [
+      "src/tokens",
+      "lib/src/tokens/figma",
+      "lib/src/tokens"
+    ]
+  },
+  "libraries": [
+    {
+      "id": "foundations",
+      "name": "TimeIt Foundations",
+      "fileKey": "jr4P6fM9lFaP3hBpxiA2sL",
+      "role": "publisher",
+      "dependsOn": []
+    },
+    {
+      "id": "components",
+      "name": "TimeIt Components",
+      "fileKey": "Od2k1UKepsn9MCVPH6nyiu",
+      "role": "consumer",
+      "dependsOn": ["foundations"]
+    }
+  ],
+  "areaOrder": ["Foundations", "Components"],
+  "areas": [
+    {
+      "id": "Foundations",
+      "kind": "foundations",
+      "libraryId": "foundations",
+      "surfaces": [],
+      "note": "Flutter — no Storybook Foundations pages. Token parity is Bridge + DTCG only; do not invent Color/Typography Storybook surfaces."
+    },
+    {
+      "id": "Components",
+      "kind": "contracts",
+      "libraryId": "components"
+    }
+  ],
+  "lanes": {
+    "contracts": { "enabled": true },
+    "lintTokens": { "enabled": true },
+    "docs": { "enabled": false },
+    "storybookLinks": { "enabled": false },
+    "interactions": { "enabled": false },
+    "accessibility": { "enabled": true, "optional": true },
+    "figma": { "enabled": true },
+    "consumer": { "enabled": false }
+  },
+  "health": {
+    "foundationsLibraryId": "foundations",
+    "tokensOnly": true,
+    "required": false,
+    "muteFindingIds": [
+      "a11y-semantic-colors",
+      "token-type-boolean"
+    ],
+    "muteFindingNotes": "TimeIt palette is phase + error only (no warning/success/info families). BOOLEAN tokens not used."
+  },
+  "liveAudit": {
+    "omitUntracked": false
+  },
+  "gapPolicy": {
+    "uncovered": "extend",
+    "notes": "Flutter coded DS in Timed/packages/timeit_ds. No Storybook — docs/storybook lanes off; Foundations area has zero Storybook surfaces so foundations-storybook-gap does not apply. Token source of truth: Figma Foundations + DTCG under src/tokens/ + lib/src/tokens/figma/."
+  },
+  "purpose": "TimeIt Foundations + Components ↔ Flutter timeit_ds package. Auto-select when Bridge opens jr4P6… or Od2k1…"
+}
