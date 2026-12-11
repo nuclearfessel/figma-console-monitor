@@ -56,6 +56,7 @@
           <nav class="guide-toc changelog-toc" aria-label="Versions">
           <ul>
 <!-- CHANGELOG:TOC:START -->
+            <li><a href="#v0.5.4">0.5.4</a></li>
             <li><a href="#v0.5.3">0.5.3</a></li>
             <li><a href="#v0.5.2">0.5.2</a></li>
             <li><a href="#v0.5.1">0.5.1</a></li>
@@ -123,6 +124,20 @@
 
           <div class="changelog-list">
 <!-- CHANGELOG:START -->
+<section class="changelog-release" aria-labelledby="v0.5.4">
+  <h2 id="v0.5.4">
+    <a href="https://github.com/nuclearfessel/figma-console-monitor/releases/tag/v0.5.4">0.5.4 — move the Monitor's Console MCP target to 2.5.2</a>
+  </h2>
+  <p class="changelog-date"><time datetime="2026-12-11">2026-12-11</time></p>
+  <div class="changelog-body">
+    <h3>Changed</h3>
+    <ul>
+    <li><strong>Move the Monitor's Console MCP target to 2.5.2.</strong> update-mcp now pins 2.5.2 and its inspection-tool patch tolerates the new import shape; the Guide and recommended version match.</li>
+    <li><strong>Teach live audit Flutter code surfaces for timeit-ds.</strong> Detect TimeIt* Dart under lib/src/components, skip Storybook/docs gaps when those lanes are off, pass the Check! profile into auditLive, and ship the timeit-ds profile/pack.</li>
+    </ul>
+  </div>
+</section>
+
 <section class="changelog-release" aria-labelledby="v0.5.3">
   <h2 id="v0.5.3">
     <a href="https://github.com/nuclearfessel/figma-console-monitor/releases/tag/v0.5.3">0.5.3 — document how design-system-ops reports into this shipping Monitor</a>
