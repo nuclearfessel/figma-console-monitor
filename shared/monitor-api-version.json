@@ -1,5 +1,5 @@
 {
   "monitorApiVersion": 5,
-  "recommendedConsoleMcp": "2.5.1",
+  "recommendedConsoleMcp": "2.5.2",
   "notes": "5: inventories + /monitor/active + inspection snapshot (command bus removed); os-foreground clears agent target locks so the Monitor always follows the designer. 4: Bridge GET /inspection-snapshot + figma_ds_inspection_snapshot. 2.5.1: Desktop Bridge may listen on 127.0.0.1 when ::1 is exhausted; token exports may include library-flagged collections (skip in Foundations local parity)."
 }

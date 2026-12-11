@@ -18,7 +18,7 @@
     "sync-system-status": "node scripts/sync-simple-ds-status.mjs",
     "sync-inspection": "node scripts/sync-inspection-to-pack.mjs",
     "export-inspection-snapshot": "node scripts/export-inspection-snapshot.mjs",
-    "update-mcp": "powershell -ExecutionPolicy Bypass -File scripts/update-mcp.ps1 -Version 2.5.1"
+    "update-mcp": "powershell -ExecutionPolicy Bypass -File scripts/update-mcp.ps1 -Version 2.5.2"
   },
   "author": "Fes",
   "license": "MIT",

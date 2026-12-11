@@ -143,7 +143,7 @@ if (!local.includes('registerMonitorInspectionTools')) {
   // insert import after adherence import if possible
   if (local.includes('from "./core/adherence-tools.js"')) {
     local = local.replace(
-      /import \{ registerAdherenceTools \} from "\.\/core\/adherence-tools\.js";/,
+      /import \{[^}]*registerAdherenceTools[^}]*\} from "\.\/core\/adherence-tools\.js";/,
       (m) =>
         `${m}\n// <<<FIGMA_CONSOLE_MONITOR_IMPORT_INSPECTION>>>\nimport { registerMonitorInspectionTools } from "./core/monitor-inspection-tools.js";\n// <<<END_FIGMA_CONSOLE_MONITOR_IMPORT_INSPECTION>>>`
     );
