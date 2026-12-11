@@ -540,6 +540,23 @@ const nodeMissing = emptyAudit.liveDrifts.filter((d) => d.ruleId === 'node-missi
 if (nodeMissing.length) bad(`empty inventory false-positived node-missing (${nodeMissing.length})`);
 else ok('empty inventory does not false-positive node-missing');
 
+// A Check! profile (lanes/paths only — no file keys) must overlay the pack profile,
+// never replace it. Regression: replacing it dropped componentsFileKeys and threw,
+// leaving System Status empty.
+try {
+  const overlay = auditLive({
+    pack,
+    snapshot: emptyInv,
+    profile: { id: 'qa-overlay', lanes: { docs: { enabled: false }, storybookLinks: { enabled: false } }, paths: {} },
+  });
+  if (!overlay.ok) bad('auditLive with a Check! profile returned not-ok');
+  else if (!(overlay.profile.componentsFileKeys || []).includes(pack.componentsFileKey)) {
+    bad('Check! profile overlay lost the pack componentsFileKeys');
+  } else ok('Check! profile overlays (not replaces) the pack-derived profile');
+} catch (err) {
+  bad(`auditLive threw with a Check! profile: ${err && err.message}`);
+}
+
 // --- apply-monitor-api patch markers ---
 const patch = fs.readFileSync(path.join(ROOT, 'scripts', 'apply-monitor-api.mjs'), 'utf8');
 for (const needle of [
