@@ -34,7 +34,7 @@ if [[ -z "$VERSION" ]]; then
 fi
 BUILD_NUMBER="${BUILD_NUMBER:-$(node "$ROOT/scripts/bump-shared-version.mjs" --print-code)}"
 
-node "$ROOT/scripts/bump-shared-version.mjs" --set "$VERSION"
+node "$ROOT/scripts/bump-shared-version.mjs" --set "$VERSION" --code "$BUILD_NUMBER"
 
 export BUILD_NAME="$VERSION"
 export BUILD_NUMBER
