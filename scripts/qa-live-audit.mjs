@@ -398,6 +398,52 @@ try {
   if (lockedLib.activeProfileId !== 'simple-ds') {
     bad('locked system should surface when its library is open again');
   } else ok('locked system surfaces when its library returns');
+  // Disconnecting Bridge on a library must drop it from the pulldown, Auto on or off.
+  const otherProfile = profiles.find((p) => p.id !== 'simple-ds' && !p.hideFromPicker && p.fileKeys?.length);
+  const otherKey = otherProfile?.fileKeys?.[0] || null;
+  if (otherKey) {
+    const bothSnap = {
+      bridgeConnected: true,
+      activeFile: { fileKey: sdsKey, fileName: 'Simple DS Components' },
+      connectedFiles: [
+        { fileKey: sdsKey, fileName: 'Simple DS Components', isActive: true },
+        { fileKey: otherKey, fileName: otherProfile.name, isActive: false },
+      ],
+    };
+    setActiveProfile('simple-ds', { mode: 'locked' });
+    const bothLocked = designSystemInfo(bothSnap);
+    const bothIds = (bothLocked.profiles || []).map((p) => p.id).sort();
+    if (!bothIds.includes('simple-ds') || !bothIds.includes(otherProfile.id)) {
+      bad(`locked picker should list both connected libraries (got ${bothIds.join(',')})`);
+    } else ok('locked picker lists every Bridge-connected library system');
+    const afterDisconnect = designSystemInfo({
+      bridgeConnected: true,
+      activeFile: { fileKey: otherKey, fileName: otherProfile.name },
+      connectedFiles: [{ fileKey: otherKey, fileName: otherProfile.name, isActive: true }],
+    });
+    const leftIds = (afterDisconnect.profiles || []).map((p) => p.id);
+    if (leftIds.includes('simple-ds')) {
+      bad('disconnected library must leave the pulldown even while Auto is off');
+    } else if (!leftIds.includes(otherProfile.id)) {
+      bad(`remaining connected library should stay in pulldown (got ${leftIds.join(',')})`);
+    } else ok('locked: disconnecting a library removes it from the pulldown');
+    setActiveProfile('simple-ds', { mode: 'auto' });
+    maybeAutoSwitch(sdsKey);
+    const autoBoth = designSystemInfo(bothSnap);
+    if (!(autoBoth.profiles || []).some((p) => p.id === 'simple-ds')) {
+      bad('auto picker should list connected simple-ds library');
+    }
+    const autoGone = designSystemInfo({
+      bridgeConnected: true,
+      activeFile: { fileKey: otherKey, fileName: otherProfile.name },
+      connectedFiles: [{ fileKey: otherKey, fileName: otherProfile.name, isActive: true }],
+    });
+    if ((autoGone.profiles || []).some((p) => p.id === 'simple-ds')) {
+      bad('auto: disconnected library must leave the pulldown');
+    } else ok('auto: disconnecting a library removes it from the pulldown');
+  } else {
+    ok('skip multi-system disconnect picker (no second Check! profile)');
+  }
   // Unlocking Auto must write mode=auto, then follow the open Bridge library.
   setActiveProfile('simple-ds', { mode: 'locked' });
   if (getActiveState().mode !== 'locked') bad('setup lock before Auto unlock');

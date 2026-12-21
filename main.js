@@ -58,6 +58,7 @@ let lastMonitorSnapshot = null;
 let lastFollowedFileKey = null;
 let foregroundWatcher = null;
 let lastDesignSystemProfileId = null;
+let lastDesignSystemPickerKey = '';
 
 function notifyDesignSystem(info) {
   if (panel && !panel.isDestroyed()) {
@@ -88,10 +89,13 @@ function considerDesignSystemSwitch(fileKey, snapshot = null) {
   }
   const info = designSystemInfo(snap);
   const displayId = info.activeProfileId || null;
+  const pickerKey = (info.profiles || []).map((p) => p.id).join(',');
   const switched = displayId !== lastDesignSystemProfileId;
+  const pickerChanged = pickerKey !== lastDesignSystemPickerKey;
   const cleaned = Array.isArray(observed.removed) && observed.removed.length > 0;
-  if (switched || cleaned) {
+  if (switched || pickerChanged || cleaned) {
     lastDesignSystemProfileId = displayId;
+    lastDesignSystemPickerKey = pickerKey;
     notifyDesignSystem({
       ...info,
       switched,
@@ -101,9 +105,11 @@ function considerDesignSystemSwitch(fileKey, snapshot = null) {
           : snap?.bridgeConnected
             ? 'cleared-unmapped'
             : 'cleared-offline'
-        : cleaned
-          ? 'purged-non-ds'
-          : null,
+        : pickerChanged
+          ? 'picker-bridge-files'
+          : cleaned
+            ? 'purged-non-ds'
+            : null,
       observedCreated: [],
       purgedProfiles: observed.removed || [],
     });
@@ -515,9 +521,9 @@ async function refreshDiscovery() {
       if (mon.status === 200 && mon.body) {
         lastMonitorSnapshot = mon.body;
         persistBridgeSnapshot(mon.body);
+        considerDesignSystemSwitch(mon.body.activeFile?.fileKey || null, mon.body);
         if (mon.body.activeFile?.fileKey) {
           lastFollowedFileKey = mon.body.activeFile.fileKey;
-          considerDesignSystemSwitch(mon.body.activeFile.fileKey, mon.body);
         }
         setTrayState(mon.body.bridgeConnected ? 'green' : 'yellow');
       } else setTrayState('yellow');
@@ -796,7 +802,14 @@ ipcMain.handle('system-status:clear-dismissed', async () => {
   return { ok: true, count: 0, items: [] };
 });
 
-ipcMain.handle('design-system:get', async () => designSystemInfo(lastMonitorSnapshot));
+ipcMain.handle('design-system:get', async (_e, snapshot) => {
+  // Renderer passes the live snapshot (or null when Bridge is gone). Undefined
+  // keeps lastMonitorSnapshot for callers that do not have a snapshot yet.
+  const snap = snapshot === undefined ? lastMonitorSnapshot : snapshot;
+  if (snapshot !== undefined) lastMonitorSnapshot = snapshot;
+  considerDesignSystemSwitch(snap?.activeFile?.fileKey || null, snap);
+  return designSystemInfo(snap);
+});
 
 ipcMain.handle('design-system:set', async (_e, payload) => {
   setWritableMonitorRoot(app.getPath('userData'));

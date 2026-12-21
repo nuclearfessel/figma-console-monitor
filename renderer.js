@@ -1438,7 +1438,7 @@
     const name = info.activeName || info.activeProfileId || '—';
     const auto = info.mode !== 'locked';
     if (wideLayout) {
-      return auto ? `Following Figma · ${name}` : `Locked · ${name}`;
+      return auto ? `Following ${name}` : `Locked · ${name}`;
     }
     return auto ? `Following ${name}` : `Locked ${name}`;
   }
@@ -1504,7 +1504,7 @@
 
   async function refreshDesignSystemSettings() {
     try {
-      const info = await window.monitorApi.getDesignSystem();
+      const info = await window.monitorApi.getDesignSystem(lastSnapshot);
       renderDesignSystemSettings(info);
     } catch {
       // ignore

@@ -29,7 +29,7 @@ contextBridge.exposeInMainWorld('monitorApi', {
   getAlwaysOnTop: () => ipcRenderer.invoke('window:get-always-on-top'),
   setAlwaysOnTop: (enabled) => ipcRenderer.invoke('window:set-always-on-top', enabled),
   getAbout: () => ipcRenderer.invoke('app:get-about'),
-  getDesignSystem: () => ipcRenderer.invoke('design-system:get'),
+  getDesignSystem: (snapshot) => ipcRenderer.invoke('design-system:get', snapshot || null),
   setDesignSystem: (payload) => ipcRenderer.invoke('design-system:set', payload || {}),
   onDesignSystemChanged: (cb) => {
     const handler = (_e, info) => cb(info);
