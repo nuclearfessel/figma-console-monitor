@@ -56,6 +56,7 @@
           <nav class="guide-toc changelog-toc" aria-label="Versions">
           <ul>
 <!-- CHANGELOG:TOC:START -->
+            <li><a href="#v0.6.3">0.6.3</a></li>
             <li><a href="#v0.6.2">0.6.2</a></li>
             <li><a href="#v0.6.1">0.6.1</a></li>
             <li><a href="#v0.6.0">0.6.0</a></li>
@@ -131,6 +132,19 @@
 
           <div class="changelog-list">
 <!-- CHANGELOG:START -->
+<section class="changelog-release" aria-labelledby="v0.6.3">
+  <h2 id="v0.6.3">
+    <a href="https://github.com/nuclearfessel/figma-console-monitor/releases/tag/v0.6.3">0.6.3 — fixed: Closing Desktop Bridge on a library drops it from the System…</a>
+  </h2>
+  <p class="changelog-date"><time datetime="2026-12-21">2026-12-21</time></p>
+  <div class="changelog-body">
+    <h3>Fixed</h3>
+    <ul>
+    <li><strong>Fixed: Closing Desktop Bridge on a library drops it from the System list immediately.</strong> The picker follows live connected files only, so a closed plugin no longer waits until you switch Figma files. If nothing is still connected, the Monitor returns to Nothing connected.</li>
+    </ul>
+  </div>
+</section>
+
 <section class="changelog-release" aria-labelledby="v0.6.2">
   <h2 id="v0.6.2">
     <a href="https://github.com/nuclearfessel/figma-console-monitor/releases/tag/v0.6.2">0.6.2 — changed: Status bar says Following [system] when Auto is tracking a…</a>
