@@ -1,0 +1,1342 @@
+{
+  "generatedAt": "2026-12-21T07:48:51.551Z",
+  "checkedAt": "2026-12-21T07:44:39.478Z",
+  "source": "D:\\ClaudeLocalExperiments\\Do-It-Suite-DS",
+  "checkProfile": "doit-suite-ds",
+  "foundationsFileKey": "jr4P6fM9lFaP3hBpxiA2sL",
+  "componentsFileKey": "Od2k1UKepsn9MCVPH6nyiu",
+  "libraries": [
+    {
+      "id": "foundations",
+      "name": "Do-It Suite Foundations",
+      "fileKey": "jr4P6fM9lFaP3hBpxiA2sL",
+      "role": "publisher",
+      "dependsOn": []
+    },
+    {
+      "id": "components",
+      "name": "Do-It Suite Components",
+      "fileKey": "Od2k1UKepsn9MCVPH6nyiu",
+      "role": "consumer",
+      "dependsOn": [
+        "foundations"
+      ]
+    }
+  ],
+  "health": {
+    "foundationsLibraryId": "foundations",
+    "tokensOnly": true,
+    "required": false,
+    "muteFindingIds": [
+      "a11y-semantic-colors",
+      "token-type-boolean"
+    ],
+    "muteFindingNotes": "Do-It Suite palette is phase + error only (no warning/success/info families). BOOLEAN tokens not used."
+  },
+  "liveAudit": {
+    "omitUntracked": false
+  },
+  "lanes": {
+    "contracts": "pass",
+    "lintTokens": "pass",
+    "docs": "skipped",
+    "storybookLinks": "skipped",
+    "interactions": "skipped",
+    "consumer": "skipped",
+    "systemStatus": "pass",
+    "figmaConsole": "pass",
+    "monitor": "pass",
+    "accessibility": "not-run"
+  },
+  "summary": {
+    "total": 41,
+    "agreeCount": 41,
+    "driftCount": 0,
+    "notMirroredCount": 0,
+    "notCheckedCount": 0,
+    "byArea": {
+      "Components": {
+        "total": 41,
+        "agreeCount": 41,
+        "driftCount": 0,
+        "notCheckedCount": 0
+      }
+    },
+    "areaOrder": [
+      "Components"
+    ],
+    "drifts": []
+  },
+  "surfaces": [
+    {
+      "area": "Components",
+      "name": "AppBar",
+      "storybookTitle": "Components/AppBar",
+      "fileKey": "Od2k1UKepsn9MCVPH6nyiu",
+      "nodeId": "1:191",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "Od2k1UKepsn9MCVPH6nyiu · 1:191"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "N/A — Flutter (no Storybook)"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "BackButton",
+      "storybookTitle": "Components/BackButton",
+      "fileKey": "Od2k1UKepsn9MCVPH6nyiu",
+      "nodeId": "57:551",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "Od2k1UKepsn9MCVPH6nyiu · 57:551"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Components/BackButton"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "BottomSheet",
+      "storybookTitle": "Components/BottomSheet",
+      "fileKey": "Od2k1UKepsn9MCVPH6nyiu",
+      "nodeId": "39:714",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "Od2k1UKepsn9MCVPH6nyiu · 39:714"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "N/A — Flutter (no Storybook)"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "Button",
+      "storybookTitle": "Components/Button",
+      "fileKey": "Od2k1UKepsn9MCVPH6nyiu",
+      "nodeId": "3:55",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "Od2k1UKepsn9MCVPH6nyiu · 3:55"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "N/A — Flutter (no Storybook)"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "Card",
+      "storybookTitle": "Components/Card",
+      "fileKey": "Od2k1UKepsn9MCVPH6nyiu",
+      "nodeId": "1:149",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "Od2k1UKepsn9MCVPH6nyiu · 1:149"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "N/A — Flutter (no Storybook)"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "CategoryHeader",
+      "storybookTitle": "Components/CategoryHeader",
+      "fileKey": "Od2k1UKepsn9MCVPH6nyiu",
+      "nodeId": "57:412",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "Od2k1UKepsn9MCVPH6nyiu · 57:412"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Components/CategoryHeader"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "CheckboxRow",
+      "storybookTitle": "Components/CheckboxRow",
+      "fileKey": "Od2k1UKepsn9MCVPH6nyiu",
+      "nodeId": "57:435",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "Od2k1UKepsn9MCVPH6nyiu · 57:435"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Components/CheckboxRow"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "ChoiceField",
+      "storybookTitle": "Components/ChoiceField",
+      "fileKey": "Od2k1UKepsn9MCVPH6nyiu",
+      "nodeId": "57:406",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "Od2k1UKepsn9MCVPH6nyiu · 57:406"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Components/ChoiceField"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "Dialog",
+      "storybookTitle": "Components/Dialog",
+      "fileKey": "Od2k1UKepsn9MCVPH6nyiu",
+      "nodeId": "14:284",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "Od2k1UKepsn9MCVPH6nyiu · 14:284"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "N/A — Flutter (no Storybook)"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "Dropdown",
+      "storybookTitle": "Components/Dropdown",
+      "fileKey": "Od2k1UKepsn9MCVPH6nyiu",
+      "nodeId": "14:190",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "Od2k1UKepsn9MCVPH6nyiu · 14:190"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "N/A — Flutter (no Storybook)"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "EmptyState",
+      "storybookTitle": "Components/EmptyState",
+      "fileKey": "Od2k1UKepsn9MCVPH6nyiu",
+      "nodeId": "14:352",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "Od2k1UKepsn9MCVPH6nyiu · 14:352"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "N/A — Flutter (no Storybook)"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "FabExtended",
+      "storybookTitle": "Components/FabExtended",
+      "fileKey": "Od2k1UKepsn9MCVPH6nyiu",
+      "nodeId": "27:311",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "Od2k1UKepsn9MCVPH6nyiu · 27:311"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "N/A — Flutter (no Storybook)"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "HistoryRow",
+      "storybookTitle": "Components/HistoryRow",
+      "fileKey": "Od2k1UKepsn9MCVPH6nyiu",
+      "nodeId": "57:576",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "Od2k1UKepsn9MCVPH6nyiu · 57:576"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Components/HistoryRow"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "IconButton",
+      "storybookTitle": "Components/IconButton",
+      "fileKey": "Od2k1UKepsn9MCVPH6nyiu",
+      "nodeId": "40:755",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "Od2k1UKepsn9MCVPH6nyiu · 40:755"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "N/A — Flutter (no Storybook)"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "ListRow",
+      "storybookTitle": "Components/ListRow",
+      "fileKey": "Od2k1UKepsn9MCVPH6nyiu",
+      "nodeId": "14:145",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "Od2k1UKepsn9MCVPH6nyiu · 14:145"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "N/A — Flutter (no Storybook)"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "Menu",
+      "storybookTitle": "Components/Menu",
+      "fileKey": "Od2k1UKepsn9MCVPH6nyiu",
+      "nodeId": "57:176",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "Od2k1UKepsn9MCVPH6nyiu · 57:176"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Components/Menu"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "MenuItem",
+      "storybookTitle": "Components/MenuItem",
+      "fileKey": "Od2k1UKepsn9MCVPH6nyiu",
+      "nodeId": "57:174",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "Od2k1UKepsn9MCVPH6nyiu · 57:174"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Components/MenuItem"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "NavigationBar",
+      "storybookTitle": "Components/NavigationBar",
+      "fileKey": "Od2k1UKepsn9MCVPH6nyiu",
+      "nodeId": "57:415",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "Od2k1UKepsn9MCVPH6nyiu · 57:415"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Components/NavigationBar"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "OnChromeButton",
+      "storybookTitle": "Components/OnChromeButton",
+      "fileKey": "Od2k1UKepsn9MCVPH6nyiu",
+      "nodeId": "14:215",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "Od2k1UKepsn9MCVPH6nyiu · 14:215"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "N/A — Flutter (no Storybook)"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "PhaseAdd",
+      "storybookTitle": "Components/PhaseAdd",
+      "fileKey": "Od2k1UKepsn9MCVPH6nyiu",
+      "nodeId": "57:181",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "Od2k1UKepsn9MCVPH6nyiu · 57:181"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Components/PhaseAdd"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "PhaseBand",
+      "storybookTitle": "Components/PhaseBand",
+      "fileKey": "Od2k1UKepsn9MCVPH6nyiu",
+      "nodeId": "1:173",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "Od2k1UKepsn9MCVPH6nyiu · 1:173"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "N/A — Flutter (no Storybook)"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "PhaseChip",
+      "storybookTitle": "Components/PhaseChip",
+      "fileKey": "Od2k1UKepsn9MCVPH6nyiu",
+      "nodeId": "1:172",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "Od2k1UKepsn9MCVPH6nyiu · 1:172"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "N/A — Flutter (no Storybook)"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "PhaseRow",
+      "storybookTitle": "Components/PhaseRow",
+      "fileKey": "Od2k1UKepsn9MCVPH6nyiu",
+      "nodeId": "14:373",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "Od2k1UKepsn9MCVPH6nyiu · 14:373"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "N/A — Flutter (no Storybook)"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "PhaseSheetOption",
+      "storybookTitle": "Components/PhaseSheetOption",
+      "fileKey": "Od2k1UKepsn9MCVPH6nyiu",
+      "nodeId": "57:189",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "Od2k1UKepsn9MCVPH6nyiu · 57:189"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Components/PhaseSheetOption"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "PlaceControl",
+      "storybookTitle": "Components/PlaceControl",
+      "fileKey": "Od2k1UKepsn9MCVPH6nyiu",
+      "nodeId": "57:558",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "Od2k1UKepsn9MCVPH6nyiu · 57:558"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Components/PlaceControl"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "Progress",
+      "storybookTitle": "Components/Progress",
+      "fileKey": "Od2k1UKepsn9MCVPH6nyiu",
+      "nodeId": "14:335",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "Od2k1UKepsn9MCVPH6nyiu · 14:335"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "N/A — Flutter (no Storybook)"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "ReadoutChip",
+      "storybookTitle": "Components/ReadoutChip",
+      "fileKey": "Od2k1UKepsn9MCVPH6nyiu",
+      "nodeId": "57:556",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "Od2k1UKepsn9MCVPH6nyiu · 57:556"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Components/ReadoutChip"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "Reticle",
+      "storybookTitle": "Components/Reticle",
+      "fileKey": "Od2k1UKepsn9MCVPH6nyiu",
+      "nodeId": "57:560",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "Od2k1UKepsn9MCVPH6nyiu · 57:560"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Components/Reticle"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "RulerTicks",
+      "storybookTitle": "Components/RulerTicks",
+      "fileKey": "Od2k1UKepsn9MCVPH6nyiu",
+      "nodeId": "57:563",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "Od2k1UKepsn9MCVPH6nyiu · 57:563"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Components/RulerTicks"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "SegmentedControl",
+      "storybookTitle": "Components/SegmentedControl",
+      "fileKey": "Od2k1UKepsn9MCVPH6nyiu",
+      "nodeId": "27:406",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "Od2k1UKepsn9MCVPH6nyiu · 27:406"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "N/A — Flutter (no Storybook)"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "SheetOption",
+      "storybookTitle": "Components/SheetOption",
+      "fileKey": "Od2k1UKepsn9MCVPH6nyiu",
+      "nodeId": "14:243",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "Od2k1UKepsn9MCVPH6nyiu · 14:243"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "N/A — Flutter (no Storybook)"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "Slider",
+      "storybookTitle": "Components/Slider",
+      "fileKey": "Od2k1UKepsn9MCVPH6nyiu",
+      "nodeId": "14:166",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "Od2k1UKepsn9MCVPH6nyiu · 14:166"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "N/A — Flutter (no Storybook)"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "Snackbar",
+      "storybookTitle": "Components/Snackbar",
+      "fileKey": "Od2k1UKepsn9MCVPH6nyiu",
+      "nodeId": "14:308",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "Od2k1UKepsn9MCVPH6nyiu · 14:308"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "N/A — Flutter (no Storybook)"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "Stepper",
+      "storybookTitle": "Components/Stepper",
+      "fileKey": "Od2k1UKepsn9MCVPH6nyiu",
+      "nodeId": "25:185",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "Od2k1UKepsn9MCVPH6nyiu · 25:185"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Components/Stepper"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "Switch",
+      "storybookTitle": "Components/Switch",
+      "fileKey": "Od2k1UKepsn9MCVPH6nyiu",
+      "nodeId": "8:567",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "Od2k1UKepsn9MCVPH6nyiu · 8:567"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "N/A — Flutter (no Storybook)"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "TextField",
+      "storybookTitle": "Components/TextField",
+      "fileKey": "Od2k1UKepsn9MCVPH6nyiu",
+      "nodeId": "1:156",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "Od2k1UKepsn9MCVPH6nyiu · 1:156"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "N/A — Flutter (no Storybook)"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "TextLink",
+      "storybookTitle": "Components/TextLink",
+      "fileKey": "Od2k1UKepsn9MCVPH6nyiu",
+      "nodeId": "27:320",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "Od2k1UKepsn9MCVPH6nyiu · 27:320"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "N/A — Flutter (no Storybook)"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "TimerCard",
+      "storybookTitle": "Components/TimerCard",
+      "fileKey": "Od2k1UKepsn9MCVPH6nyiu",
+      "nodeId": "35:609",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "Od2k1UKepsn9MCVPH6nyiu · 35:609"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Components/TimerCard"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "TimerDigits",
+      "storybookTitle": "Components/TimerDigits",
+      "fileKey": "Od2k1UKepsn9MCVPH6nyiu",
+      "nodeId": "1:161",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "Od2k1UKepsn9MCVPH6nyiu · 1:161"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "N/A — Flutter (no Storybook)"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "TitleBar",
+      "storybookTitle": "Components/TitleBar",
+      "fileKey": "Od2k1UKepsn9MCVPH6nyiu",
+      "nodeId": "57:428",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "Od2k1UKepsn9MCVPH6nyiu · 57:428"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Components/TitleBar"
+        }
+      ]
+    },
+    {
+      "area": "Components",
+      "name": "Wheel",
+      "storybookTitle": "Components/Wheel",
+      "fileKey": "Od2k1UKepsn9MCVPH6nyiu",
+      "nodeId": "57:167",
+      "source": "figma",
+      "agrees": true,
+      "checks": [
+        {
+          "id": "figma-node",
+          "label": "Figma node",
+          "status": "Agree",
+          "detail": "Od2k1UKepsn9MCVPH6nyiu · 57:167"
+        },
+        {
+          "id": "property-names",
+          "label": "Property names",
+          "status": "Agree",
+          "detail": "Every prop has pairWith or omit."
+        },
+        {
+          "id": "storybook-title",
+          "label": "Storybook title",
+          "status": "Agree",
+          "detail": "Components/Wheel"
+        }
+      ]
+    }
+  ],
+  "purpose": "Do-It Suite Foundations + Components ↔ Flutter doit_suite_ds package. Auto-select when Bridge opens jr4P6… or Od2k1…",
+  "inspection": {
+    "date": "2026-12-02",
+    "overall": 94,
+    "status": "good",
+    "stations": [
+      {
+        "id": "01-coverage",
+        "label": "Coverage gaps",
+        "score": 9,
+        "status": "green"
+      },
+      {
+        "id": "02-best-practices",
+        "label": "Best practices",
+        "score": 9,
+        "status": "green"
+      },
+      {
+        "id": "03-accessibility",
+        "label": "Accessibility",
+        "score": 9,
+        "status": "green"
+      },
+      {
+        "id": "04-shared-language",
+        "label": "Shared language",
+        "score": 10,
+        "status": "green"
+      },
+      {
+        "id": "05-testing",
+        "label": "Testing / validation",
+        "score": 9,
+        "status": "green"
+      },
+      {
+        "id": "06-orchestration",
+        "label": "Orchestration",
+        "score": 10,
+        "status": "green"
+      },
+      {
+        "id": "07-governance",
+        "label": "Governance / VCS",
+        "score": 10,
+        "status": "green"
+      },
+      {
+        "id": "08-feedback",
+        "label": "Feedback / adoption",
+        "score": 9,
+        "status": "green"
+      },
+      {
+        "id": "09-machine-docs",
+        "label": "Machine-readable docs",
+        "score": 10,
+        "status": "green"
+      },
+      {
+        "id": "10-agent-access",
+        "label": "Agent access",
+        "score": 9,
+        "status": "green"
+      }
+    ],
+    "workOrderPath": "ds-inspection/work-orders/2026-12-02-work-order.md",
+    "reportPath": "ds-inspection/reports/2026-12-02-inspection.md",
+    "source": "brad+preflight",
+    "placeholder": false,
+    "cadenceDays": 90,
+    "ageDays": 19,
+    "due": false,
+    "daysOverdue": 0
+  },
+  "gapPolicy": {
+    "uncovered": "extend",
+    "notes": "Flutter coded DS in Do-It-Suite-DS (doit_suite_ds). No Storybook — docs/storybook lanes off; Foundations area has zero Storybook surfaces so foundations-storybook-gap does not apply. Token source of truth: Figma Foundations + DTCG under src/tokens/ + lib/src/tokens/figma/.",
+    "updatedAt": null
+  }
+}

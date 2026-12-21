@@ -1,6 +1,6 @@
 {
-  "profile": "shared/profiles/timeit-ds.check.json",
-  "profileId": "timeit-ds",
+  "profile": "shared/profiles/doit-suite-ds.check.json",
+  "profileId": "doit-suite-ds",
   "mode": "auto",
-  "note": "mode=auto switches from Bridge fileKey; TimeIt Foundations jr4P6fM9lFaP3hBpxiA2sL / Components Od2k1UKepsn9MCVPH6nyiu."
+  "note": "mode=auto switches from Bridge fileKey; Do-It Suite Foundations jr4P6fM9lFaP3hBpxiA2sL / Components Od2k1UKepsn9MCVPH6nyiu."
 }
