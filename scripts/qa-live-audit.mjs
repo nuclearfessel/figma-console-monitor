@@ -379,6 +379,22 @@ try {
   if (offlineInfo.activeProfileId || (offlineInfo.profiles || []).length) {
     bad('picker must be empty when Bridge is offline');
   } else ok('picker empty when Bridge offline');
+  const noLiveInfo = designSystemInfo({
+    bridgeConnected: true,
+    activeFile: { fileKey: sdsKey, fileName: 'Simple DS Components' },
+    connectedFiles: [],
+  });
+  if (noLiveInfo.activeProfileId || (noLiveInfo.profiles || []).length) {
+    bad('picker must be empty when no live Bridge files remain');
+  } else ok('picker empty when no live connected files remain');
+  const noLiveBlank = blankPublicStatus({
+    bridgeConnected: true,
+    activeFile: { fileKey: sdsKey, fileName: 'Simple DS Components' },
+    connectedFiles: [],
+  });
+  if (noLiveBlank.implication?.title !== 'Nothing connected via Desktop Bridge') {
+    bad(`no live files should use Nothing connected copy (got ${noLiveBlank.implication?.title})`);
+  } else ok('no live files → Nothing connected via Desktop Bridge');
   clearActiveProfile({ mode: 'auto' });
   const noFile = maybeAutoSwitch(null);
   if (noFile.profileId != null) bad('no-file should leave active null');
@@ -441,6 +457,18 @@ try {
     if ((autoGone.profiles || []).some((p) => p.id === 'simple-ds')) {
       bad('auto: disconnected library must leave the pulldown');
     } else ok('auto: disconnecting a library removes it from the pulldown');
+    // MCP can keep activeFile on the closed plugin during its grace period.
+    const staleActive = designSystemInfo({
+      bridgeConnected: true,
+      activeFile: { fileKey: sdsKey, fileName: 'Simple DS Components' },
+      connectedFiles: [{ fileKey: otherKey, fileName: otherProfile.name, isActive: true }],
+    });
+    const staleIds = (staleActive.profiles || []).map((p) => p.id);
+    if (staleIds.includes('simple-ds')) {
+      bad('stale activeFile must not keep a disconnected library in the pulldown');
+    } else if (!staleIds.includes(otherProfile.id)) {
+      bad(`remaining live library should stay listed (got ${staleIds.join(',')})`);
+    } else ok('stale activeFile does not keep a closed Bridge library in the pulldown');
   } else {
     ok('skip multi-system disconnect picker (no second Check! profile)');
   }

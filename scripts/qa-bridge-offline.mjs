@@ -37,6 +37,11 @@ const guide = fs.readFileSync(path.join(ROOT, 'docs/guide.html'), 'utf8');
 const requireDocs = process.argv.includes('--require-docs');
 
 assert(renderer.includes('function isBridgeLive'), 'renderer defines isBridgeLive');
+assert(renderer.includes('function hasLiveConnectedFiles'), 'renderer defines hasLiveConnectedFiles');
+assert(
+  /bridgeConnected && hasLiveConnectedFiles/.test(renderer),
+  'isBridgeLive requires live connected files'
+);
 assert(renderer.includes('function bridgeOfflineHeroHtml'), 'renderer defines bridgeOfflineHeroHtml');
 assert(renderer.includes('function noDesignSystemLibraryHeroHtml'), 'renderer defines no-library blank hero');
 assert(renderer.includes('Nothing connected via Desktop Bridge'), 'offline hero copy present');

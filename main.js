@@ -26,6 +26,7 @@ const {
   setAutoMode,
   clearActiveProfile,
   getActiveState,
+  liveActiveFileKey,
 } = require('./lib/check/registry');
 const { setWritableMonitorRoot } = require('./lib/pack-store');
 const { loadLiveCatalog, rememberDsRoot, resolveLiveDsRoot } = require('./lib/live-surfaces');
@@ -79,13 +80,19 @@ function considerDesignSystemSwitch(fileKey, snapshot = null) {
   }
   const snap = snapshot || lastMonitorSnapshot;
   // Bridge offline or no active file → clear auto selection (locked keeps preference).
-  if (!snap?.bridgeConnected) {
+  const liveKeys =
+    snap && Array.isArray(snap.connectedFiles)
+      ? snap.connectedFiles.filter((f) => f && f.fileKey)
+      : null;
+  const noLiveFiles = !snap?.bridgeConnected || (liveKeys && liveKeys.length === 0);
+  if (noLiveFiles) {
     const state = getActiveState();
     if (state.mode === 'auto' && state.profileId) {
       clearActiveProfile({ mode: 'auto' });
     }
   } else {
-    maybeAutoSwitch(fileKey || null);
+    const liveKey = snap ? liveActiveFileKey(snap) : fileKey || null;
+    maybeAutoSwitch(liveKey);
   }
   const info = designSystemInfo(snap);
   const displayId = info.activeProfileId || null;
@@ -521,7 +528,7 @@ async function refreshDiscovery() {
       if (mon.status === 200 && mon.body) {
         lastMonitorSnapshot = mon.body;
         persistBridgeSnapshot(mon.body);
-        considerDesignSystemSwitch(mon.body.activeFile?.fileKey || null, mon.body);
+        considerDesignSystemSwitch(liveActiveFileKey(mon.body), mon.body);
         if (mon.body.activeFile?.fileKey) {
           lastFollowedFileKey = mon.body.activeFile.fileKey;
         }
@@ -601,7 +608,7 @@ function persistBridgeSnapshot(snapshot) {
 }
 
 function statusWithDismissals(snapshot) {
-  const fileKey = snapshot?.activeFile?.fileKey || null;
+  const fileKey = liveActiveFileKey(snapshot || null);
   considerDesignSystemSwitch(fileKey, snapshot || null);
   if (snapshot) persistBridgeSnapshot(snapshot);
   const ds = designSystemInfo(snapshot || lastMonitorSnapshot);
@@ -807,7 +814,7 @@ ipcMain.handle('design-system:get', async (_e, snapshot) => {
   // keeps lastMonitorSnapshot for callers that do not have a snapshot yet.
   const snap = snapshot === undefined ? lastMonitorSnapshot : snapshot;
   if (snapshot !== undefined) lastMonitorSnapshot = snapshot;
-  considerDesignSystemSwitch(snap?.activeFile?.fileKey || null, snap);
+  considerDesignSystemSwitch(liveActiveFileKey(snap), snap);
   return designSystemInfo(snap);
 });
 
@@ -819,7 +826,7 @@ ipcMain.handle('design-system:set', async (_e, payload) => {
     // so checking Auto again would otherwise snap back to locked.
     setAutoMode();
     const fileKey =
-      lastMonitorSnapshot?.activeFile?.fileKey ||
+      liveActiveFileKey(lastMonitorSnapshot) ||
       payload?.fileKey ||
       null;
     considerDesignSystemSwitch(fileKey, lastMonitorSnapshot);

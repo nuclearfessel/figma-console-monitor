@@ -61,8 +61,16 @@
     }
   }
 
+  function hasLiveConnectedFiles(snapshot) {
+    if (!snapshot) return false;
+    if (Array.isArray(snapshot.connectedFiles)) {
+      return snapshot.connectedFiles.some((f) => f && f.fileKey);
+    }
+    return !!(snapshot.bridgeConnected && snapshot.activeFile?.fileKey);
+  }
+
   function isBridgeLive(snapshot) {
-    return !!(snapshot && snapshot.bridgeConnected);
+    return !!(snapshot && snapshot.bridgeConnected && hasLiveConnectedFiles(snapshot));
   }
 
   function bridgeOfflineHeroHtml() {
