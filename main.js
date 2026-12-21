@@ -23,6 +23,7 @@ const {
   designSystemInfo,
   ensureBridgeObservedProfiles,
   setActiveProfile,
+  setAutoMode,
   clearActiveProfile,
   getActiveState,
 } = require('./lib/check/registry');
@@ -801,6 +802,9 @@ ipcMain.handle('design-system:set', async (_e, payload) => {
   setWritableMonitorRoot(app.getPath('userData'));
   const mode = payload?.mode === 'locked' ? 'locked' : 'auto';
   if (mode === 'auto') {
+    // Must write mode=auto first. maybeAutoSwitch is a no-op while locked,
+    // so checking Auto again would otherwise snap back to locked.
+    setAutoMode();
     const fileKey =
       lastMonitorSnapshot?.activeFile?.fileKey ||
       payload?.fileKey ||

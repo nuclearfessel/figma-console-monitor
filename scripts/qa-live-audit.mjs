@@ -32,6 +32,7 @@ const {
   resolveProfileIdForFileKey,
   maybeAutoSwitch,
   setActiveProfile,
+  setAutoMode,
   clearActiveProfile,
   getActiveState,
   designSystemInfo,
@@ -397,6 +398,19 @@ try {
   if (lockedLib.activeProfileId !== 'simple-ds') {
     bad('locked system should surface when its library is open again');
   } else ok('locked system surfaces when its library returns');
+  // Unlocking Auto must write mode=auto, then follow the open Bridge library.
+  setActiveProfile('simple-ds', { mode: 'locked' });
+  if (getActiveState().mode !== 'locked') bad('setup lock before Auto unlock');
+  setAutoMode();
+  if (getActiveState().mode !== 'auto') bad('setAutoMode should write mode=auto while locked');
+  else ok('setAutoMode unlocks Auto');
+  maybeAutoSwitch(sdsKey);
+  const unlocked = designSystemInfo(libSnap);
+  if (unlocked.mode !== 'auto') {
+    bad(`after unlock, designSystemInfo should be auto (got ${unlocked.mode})`);
+  } else if (unlocked.activeProfileId !== 'simple-ds') {
+    bad(`after unlock, Auto should follow open library (got ${unlocked.activeProfileId})`);
+  } else ok('unlock Auto follows the open Bridge library');
 
   // Shipped Check! fixture keys still resolve (no Bridge stub required).
   const fixtureKey = 'QaBridgeObservedFileKey999';
