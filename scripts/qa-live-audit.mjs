@@ -317,26 +317,26 @@ try {
   if (getActiveState().mode !== 'auto') bad('failed to restore auto mode');
   else ok('auto mode restored');
 
-  // Any Bridge library — not only shipped fixtures — must become switchable.
-  const observedKey = 'QaBridgeObservedFileKey999';
+  // Product / unnamed Figma files must NOT become Monitor systems.
+  const productKey = 'ProductUserFlowFileKeyNotADs';
   const observed = ensureBridgeObservedProfiles({
-    activeFile: { fileKey: observedKey, fileName: 'QA Observed System' },
-    connectedFiles: [{ fileKey: observedKey, fileName: 'QA Observed System' }],
+    activeFile: { fileKey: productKey, fileName: 'TimeIt - Product user flow' },
+    connectedFiles: [{ fileKey: productKey, fileName: 'TimeIt - Product user flow' }],
   });
-  const observedId = resolveProfileIdForFileKey(observedKey);
-  // First run creates; re-run is idempotent (already mapped).
-  if (!observedId) bad('observed fileKey should map to a profile');
-  else if (observed.created?.length) ok(`bridge observes unmapped systems (${observed.created.join(', ')})`);
-  else ok(`bridge already maps observed system (${observedId})`);
-  ok(`observed fileKey → ${observedId}`);
-  const switchedObs = maybeAutoSwitch(observedKey);
-  if (!switchedObs.switched && switchedObs.profileId !== observedId) {
-    bad('auto-switch should follow Bridge-observed system');
-  } else if (switchedObs.switched || switchedObs.profileId === observedId) {
-    ok('auto-switch follows Bridge-observed system');
-  } else {
-    bad('auto-switch should follow Bridge-observed system');
-  }
+  if (observed.created?.length) {
+    bad(`Bridge must not create profiles for product files (${observed.created.join(', ')})`);
+  } else ok('Bridge does not create profiles for product / non-DS files');
+  const productId = resolveProfileIdForFileKey(productKey);
+  if (productId) bad(`product fileKey must not map to a profile (got ${productId})`);
+  else ok('product fileKey stays unmapped');
+  const switchedObs = maybeAutoSwitch(productKey);
+  if (switchedObs.switched) bad('auto-switch must not follow a product / non-DS file');
+  else ok('auto-switch ignores product / non-DS files');
+  // Shipped Check! fixture keys still resolve (no Bridge stub required).
+  const fixtureKey = 'QaBridgeObservedFileKey999';
+  const fixtureId = resolveProfileIdForFileKey(fixtureKey);
+  if (!fixtureId) bad('shipped qa-observed-system fixture should still map');
+  else ok(`shipped Check! profile maps fixture key → ${fixtureId}`);
   // Always remirror the Simple DS fixture pack before the rest of the suite.
   setActiveProfile('simple-ds', { mode: 'auto' });
 } catch (err) {

@@ -439,7 +439,7 @@ powershell -ExecutionPolicy Bypass -File scripts/update-local-clients.ps1</code>
             <li>Add <code>shared/profiles/&lt;your-id&gt;.check.json</code> with health knobs for your libraries.</li>
             <li>Select it in Settings, or set active profile / <code>CHECK_PROFILE</code> / <code>DS_ROOT</code>.</li>
             <li>
-              Or use <strong>Auto from Figma</strong> (switches by <code>fileKey</code>).
+              Or use <strong>Auto from Figma</strong> (switches by <code>fileKey</code> only when that file is a contracted design-system library on a Check! profile — product files and other Figma files are ignored).
               Lock a system to stop auto-switching.
             </li>
           </ol>

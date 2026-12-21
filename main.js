@@ -64,26 +64,28 @@ function notifyDesignSystem(info) {
 }
 
 /**
- * Register Bridge-observed libraries that lack a Check! profile, then auto-switch
- * when the active file maps to another profile.
+ * Purge Bridge stubs for non-DS files, then auto-switch only when the active
+ * file maps to a real Check! design-system profile.
  */
 function considerDesignSystemSwitch(fileKey, snapshot = null) {
-  let observed = { created: [] };
+  let observed = { created: [], removed: [] };
   try {
-    if (snapshot) observed = ensureBridgeObservedProfiles(snapshot) || { created: [] };
+    if (snapshot) observed = ensureBridgeObservedProfiles(snapshot) || { created: [], removed: [] };
   } catch (err) {
     console.error('ensureBridgeObservedProfiles failed', err);
   }
   const result = maybeAutoSwitch(fileKey);
   const state = getActiveState();
   const switched = !!result.switched || state.profileId !== lastDesignSystemProfileId;
-  if (switched || (observed.created && observed.created.length)) {
+  const cleaned = Array.isArray(observed.removed) && observed.removed.length > 0;
+  if (switched || cleaned) {
     lastDesignSystemProfileId = state.profileId;
     notifyDesignSystem({
       ...designSystemInfo(),
       switched: !!result.switched,
-      reason: result.reason || (observed.created?.length ? 'bridge-observed' : null),
-      observedCreated: observed.created || [],
+      reason: result.reason || (cleaned ? 'purged-non-ds' : null),
+      observedCreated: [],
+      purgedProfiles: observed.removed || [],
     });
   }
   return result;

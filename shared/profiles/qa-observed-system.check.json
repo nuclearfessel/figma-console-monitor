@@ -1,8 +1,8 @@
 {
   "id": "qa-observed-system",
   "name": "QA Observed System",
-  "observed": true,
-  "fixture": false,
+  "observed": false,
+  "fixture": true,
   "dsRoot": {
     "env": [
       "DS_ROOT"
