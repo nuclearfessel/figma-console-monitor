@@ -279,8 +279,8 @@ powershell -ExecutionPolicy Bypass -File scripts/update-local-clients.ps1</code>
             <strong>Nothing connected via Desktop Bridge</strong> state on Windows, Android, and
             iOS. On the desktop app, the footer <strong>System</strong> control is disabled with
             meta <strong>Nothing connected</strong>. There is nothing to monitor until Bridge is up
-            (next section). Phone apps still need a QR pair to the PC; until Bridge shares, Status
-            and File use the same empty heroes.
+            on a contracted design-system library (next section). Phone apps still need a QR pair to
+            the PC; until Bridge shares a library, Status and File use the same empty heroes.
           </p>
           <div class="guide-shot-stack">
             <figure class="shot shot-guide">
@@ -428,6 +428,15 @@ powershell -ExecutionPolicy Bypass -File scripts/update-local-clients.ps1</code>
             is loaded — contracts, tokens, Storybook/docs paths, library edges.
             It does not assume React, Vue, Lit, SwiftUI, or any one stack.
           </p>
+          <div class="callout">
+            <strong>Bridge opens the board — Check! names the system</strong>
+            Desktop Bridge must be running in a <strong>contracted</strong> Components,
+            Foundations, or design-system library file for that Check! profile. Then the
+            footer <strong>System</strong> control shows that system and System Status fills.
+            Product files, user flows, and other Figma documents stay off the board — the
+            Monitor stays blank until you open a library again. Bridge offline is the same
+            empty board as <a href="#install-first-launch">first launch</a>.
+          </div>
           <div class="callout warning">
             <strong>Simple DS is a fixture</strong>
             Packs under <code>shared/packs/simple-ds/</code> exist for QA. Hook the
@@ -436,29 +445,45 @@ powershell -ExecutionPolicy Bypass -File scripts/update-local-clients.ps1</code>
           <h3 id="design-systems-hookup">Hook up your system</h3>
           <ol>
             <li>Add or sync a pack under <code>shared/packs/&lt;your-id&gt;/</code>.</li>
-            <li>Add <code>shared/profiles/&lt;your-id&gt;.check.json</code> with health knobs for your libraries.</li>
-            <li>Select it in Settings, or set active profile / <code>CHECK_PROFILE</code> / <code>DS_ROOT</code>.</li>
+            <li>Add <code>shared/profiles/&lt;your-id&gt;.check.json</code> with contracted library <code>fileKey</code>s and health knobs.</li>
             <li>
-              Or use <strong>Auto from Figma</strong> (switches by <code>fileKey</code> only when that file is a contracted design-system library on a Check! profile — product files and other Figma files are ignored).
-              Lock a system to stop auto-switching.
+              Run Desktop Bridge on one of those library files — Auto follows by
+              <code>fileKey</code>. Product files never appear in the System list.
+            </li>
+            <li>
+              Uncheck <strong>Auto</strong> and pick a system only when Bridge already has
+              that system’s library open (lock holds the preference until you turn Auto back on).
             </li>
           </ol>
-          <p>
-            Use the footer <strong>System</strong> control to follow Figma automatically or lock a pack.
-            Uncheck <strong>Auto</strong> and pick a system when you want the Monitor to stay put.
-          </p>
-          <figure class="shot shot-guide">
-            <img
-              src="assets/screenshots/system-switcher-open.png"
-              alt="Footer System switcher open, listing available design-system packs"
-              width="680"
-              height="280"
-              loading="lazy"
-            />
-            <figcaption>
-              <strong>System switcher</strong> — Auto follows the open Figma library; open the menu to lock another pack.
-            </figcaption>
-          </figure>
+          <div class="guide-shot-stack">
+            <figure class="shot shot-guide">
+              <img
+                src="assets/screenshots/desktop-no-library.png"
+                alt="Desktop Monitor with Desktop Bridge connected to a product file: No design system library open empty state and System footer showing No library open"
+                width="680"
+                height="436"
+                loading="lazy"
+              />
+              <figcaption>
+                <strong>Bridge on a product file</strong> — connected to Figma, but not a
+                contracted library. Status stays blank; System shows
+                <em>No design system library open</em>.
+              </figcaption>
+            </figure>
+            <figure class="shot shot-guide">
+              <img
+                src="assets/screenshots/system-switcher-open.png"
+                alt="Desktop Monitor following Simple DS with footer System control showing Simple DS and Following Figma"
+                width="680"
+                height="436"
+                loading="lazy"
+              />
+              <figcaption>
+                <strong>Library open</strong> — Bridge is on a contracted Components library.
+                The footer lists that Check! system and System Status fills. Auto follows the open library; uncheck Auto to lock.
+              </figcaption>
+            </figure>
+          </div>
           <p>
             Components or variants named with a leading <code>_</code> or <code>.</code>
             are unpublished in Figma — the Monitor skips them for live drifts.

@@ -73,6 +73,14 @@
     );
   }
 
+  function noDesignSystemLibraryHeroHtml() {
+    return (
+      '<div class="empty empty-hero">No design system library open.' +
+      '<span class="meta">Desktop Bridge is connected, but this Figma file is not a contracted Components, Foundations, or design-system library. Open one of those to fill the Monitor.</span>' +
+      '</div>'
+    );
+  }
+
   function setConnectionUI(snapshot, ep) {
     if (!ep) {
       bridgeDot.className = 'dot red';
@@ -656,11 +664,25 @@
     systemStatusEl.innerHTML = bridgeOfflineHeroHtml();
   }
 
+  function renderSystemStatusBlank(status) {
+    if (!systemStatusEl) return;
+    sectionCopyPayloads.clear();
+    if (!isBridgeLive(lastSnapshot)) {
+      systemStatusEl.innerHTML = bridgeOfflineHeroHtml();
+      return;
+    }
+    systemStatusEl.innerHTML = noDesignSystemLibraryHeroHtml();
+  }
+
   function renderSystemStatus(status) {
     if (!systemStatusEl) return;
     sectionCopyPayloads.clear();
     const healthHtml = (s) =>
       renderHealthBlock(s?.health, s?.inspection, s?.gapPolicy, s?.inspectionHints);
+    if (status?.blank) {
+      renderSystemStatusBlank(status);
+      return;
+    }
     if (!status || !status.ok) {
       systemStatusEl.innerHTML =
         '<div class="status-stack">' +
@@ -993,6 +1015,7 @@
     renderSelection(snapshot);
     renderChanges(snapshot);
     renderConsole(snapshot);
+    refreshDesignSystemSettings();
     syncDesignSystemBridgeGate(snapshot);
     refreshSystemStatus(snapshot);
   }
@@ -1409,6 +1432,9 @@
   let lastDesignSystemInfo = null;
 
   function formatDsProfileMeta(info, wideLayout) {
+    if (!info?.activeProfileId) {
+      return 'No design system library open';
+    }
     const name = info.activeName || info.activeProfileId || '—';
     const auto = info.mode !== 'locked';
     if (wideLayout) {
@@ -1427,6 +1453,11 @@
     if (!lastDesignSystemInfo) return;
     const wide = dsMetaLayoutMq.matches;
     dsMetaEl.textContent = formatDsProfileMeta(lastDesignSystemInfo, wide);
+    if (!lastDesignSystemInfo.activeProfileId) {
+      dsMetaEl.title =
+        'Open a contracted Components, Foundations, or design-system library with Desktop Bridge.';
+      return;
+    }
     dsMetaEl.title = lastDesignSystemInfo.mode !== 'locked'
       ? 'Auto follows the open library. Pick a system to lock.'
       : 'Locked until you turn Auto back on.';
@@ -1455,12 +1486,17 @@
     if (!info || !dsSelectEl) return;
     lastDesignSystemInfo = info;
     const profiles = info.profiles || [];
-    dsSelectEl.innerHTML = profiles
-      .map((p) => {
-        const label = p.observed ? `${p.name} (from Figma)` : p.name;
-        return `<option value="${escapeAttr(p.id)}"${p.id === info.activeProfileId ? ' selected' : ''}>${escapeHtml(label)}</option>`;
-      })
-      .join('');
+    if (!profiles.length) {
+      dsSelectEl.innerHTML =
+        '<option value="" selected disabled>No library open</option>';
+    } else {
+      dsSelectEl.innerHTML = profiles
+        .map((p) => {
+          const label = p.observed ? `${p.name} (from Figma)` : p.name;
+          return `<option value="${escapeAttr(p.id)}"${p.id === info.activeProfileId ? ' selected' : ''}>${escapeHtml(label)}</option>`;
+        })
+        .join('');
+    }
     const auto = info.mode !== 'locked';
     if (dsAutoEl) dsAutoEl.checked = auto;
     syncDesignSystemBridgeGate(lastSnapshot);
@@ -1483,9 +1519,14 @@
         renderDesignSystemSettings(info);
       } else {
         const profileId = dsSelectEl?.value;
+        if (!profileId) {
+          if (dsAutoEl) dsAutoEl.checked = true;
+          showToast('Open a design-system library before locking');
+          return;
+        }
         const info = await window.monitorApi.setDesignSystem({
           mode: 'locked',
-          profileId: profileId || undefined,
+          profileId,
         });
         renderDesignSystemSettings(info);
       }
@@ -1499,9 +1540,11 @@
 
   dsSelectEl?.addEventListener('change', async () => {
     try {
+      const profileId = dsSelectEl.value;
+      if (!profileId) return;
       const info = await window.monitorApi.setDesignSystem({
         mode: 'locked',
-        profileId: dsSelectEl.value,
+        profileId,
       });
       renderDesignSystemSettings(info);
       await refreshSystemStatus(lastSnapshot);

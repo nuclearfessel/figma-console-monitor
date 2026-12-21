@@ -38,9 +38,13 @@ const requireDocs = process.argv.includes('--require-docs');
 
 assert(renderer.includes('function isBridgeLive'), 'renderer defines isBridgeLive');
 assert(renderer.includes('function bridgeOfflineHeroHtml'), 'renderer defines bridgeOfflineHeroHtml');
+assert(renderer.includes('function noDesignSystemLibraryHeroHtml'), 'renderer defines no-library blank hero');
 assert(renderer.includes('Nothing connected via Desktop Bridge'), 'offline hero copy present');
+assert(renderer.includes('No design system library open'), 'no-library blank copy present');
 assert(renderer.includes('renderSystemStatusOffline'), 'renderSystemStatusOffline present');
+assert(renderer.includes('renderSystemStatusBlank'), 'renderSystemStatusBlank present');
 assert(renderer.includes('syncDesignSystemBridgeGate'), 'syncDesignSystemBridgeGate present');
+assert(renderer.includes('status?.blank'), 'System Status honors blank payload');
 assert(
   /if \(!isBridgeLive\(snapshot\)\) \{\s*activeFileEl\.innerHTML = bridgeOfflineHeroHtml/.test(renderer),
   "File you're in uses offline hero when Bridge is down"
@@ -63,6 +67,11 @@ if (requireDocs) {
   assert(
     /control is disabled/i.test(guide) && /Nothing connected/i.test(guide),
     'Guide documents disabled System control + Nothing connected'
+  );
+  assert(
+    guide.includes('desktop-no-library.png') &&
+      /Bridge opens the board/i.test(guide),
+    'Guide documents Bridge-gated blank board + no-library screenshot'
   );
 }
 

@@ -5,7 +5,7 @@ const http = require('http');
 const crypto = require('crypto');
 const QRCode = require('qrcode');
 const { LanRelay, pickLanIPv4 } = require('./lib/lan-relay');
-const { loadPack, publicStatus } = require('./lib/system-status');
+const { loadPack, publicStatus, blankPublicStatus } = require('./lib/system-status');
 const { sync: syncSystemStatus } = require('./lib/sync-system-status');
 const {
   defaultPath: dismissedUntrackedPath,
@@ -23,6 +23,7 @@ const {
   designSystemInfo,
   ensureBridgeObservedProfiles,
   setActiveProfile,
+  clearActiveProfile,
   getActiveState,
 } = require('./lib/check/registry');
 const { setWritableMonitorRoot } = require('./lib/pack-store');
@@ -65,7 +66,7 @@ function notifyDesignSystem(info) {
 
 /**
  * Purge Bridge stubs for non-DS files, then auto-switch only when the active
- * file maps to a real Check! design-system profile.
+ * file maps to a real Check! design-system profile. Unmapped / offline → blank.
  */
 function considerDesignSystemSwitch(fileKey, snapshot = null) {
   let observed = { created: [], removed: [] };
@@ -74,21 +75,39 @@ function considerDesignSystemSwitch(fileKey, snapshot = null) {
   } catch (err) {
     console.error('ensureBridgeObservedProfiles failed', err);
   }
-  const result = maybeAutoSwitch(fileKey);
-  const state = getActiveState();
-  const switched = !!result.switched || state.profileId !== lastDesignSystemProfileId;
+  const snap = snapshot || lastMonitorSnapshot;
+  // Bridge offline or no active file → clear auto selection (locked keeps preference).
+  if (!snap?.bridgeConnected) {
+    const state = getActiveState();
+    if (state.mode === 'auto' && state.profileId) {
+      clearActiveProfile({ mode: 'auto' });
+    }
+  } else {
+    maybeAutoSwitch(fileKey || null);
+  }
+  const info = designSystemInfo(snap);
+  const displayId = info.activeProfileId || null;
+  const switched = displayId !== lastDesignSystemProfileId;
   const cleaned = Array.isArray(observed.removed) && observed.removed.length > 0;
   if (switched || cleaned) {
-    lastDesignSystemProfileId = state.profileId;
+    lastDesignSystemProfileId = displayId;
     notifyDesignSystem({
-      ...designSystemInfo(),
-      switched: !!result.switched,
-      reason: result.reason || (cleaned ? 'purged-non-ds' : null),
+      ...info,
+      switched,
+      reason: switched
+        ? displayId
+          ? 'fileKey-match'
+          : snap?.bridgeConnected
+            ? 'cleared-unmapped'
+            : 'cleared-offline'
+        : cleaned
+          ? 'purged-non-ds'
+          : null,
       observedCreated: [],
       purgedProfiles: observed.removed || [],
     });
   }
-  return result;
+  return { switched, profileId: displayId, reason: info.activeProfileId ? 'active' : 'blank' };
 }
 
 function settingsPath() {
@@ -576,13 +595,24 @@ function persistBridgeSnapshot(snapshot) {
 
 function statusWithDismissals(snapshot) {
   const fileKey = snapshot?.activeFile?.fileKey || null;
-  if (snapshot || fileKey) considerDesignSystemSwitch(fileKey, snapshot || null);
+  considerDesignSystemSwitch(fileKey, snapshot || null);
   if (snapshot) persistBridgeSnapshot(snapshot);
+  const ds = designSystemInfo(snapshot || lastMonitorSnapshot);
+  if (!ds.activeProfileId) {
+    const blank = blankPublicStatus(snapshot || lastMonitorSnapshot);
+    return {
+      ...blank,
+      designSystem: {
+        mode: ds.mode,
+        activeProfileId: null,
+        activeName: null,
+      },
+    };
+  }
   const status = publicStatus(loadPack(), snapshot || null, {
     dismissedUntracked: loadDismissedSet(dismissedStorePath()),
     persistHealthDir: path.join(app.getPath('userData'), 'health'),
   });
-  const ds = designSystemInfo();
   return {
     ...status,
     designSystem: {
@@ -765,30 +795,31 @@ ipcMain.handle('system-status:clear-dismissed', async () => {
   return { ok: true, count: 0, items: [] };
 });
 
-ipcMain.handle('design-system:get', async () => designSystemInfo());
+ipcMain.handle('design-system:get', async () => designSystemInfo(lastMonitorSnapshot));
 
 ipcMain.handle('design-system:set', async (_e, payload) => {
   setWritableMonitorRoot(app.getPath('userData'));
   const mode = payload?.mode === 'locked' ? 'locked' : 'auto';
   if (mode === 'auto') {
-    const state = getActiveState();
-    const profileId = state.profileId || state.profiles?.[0]?.id;
-    if (profileId) setActiveProfile(profileId, { mode: 'auto' });
     const fileKey =
       lastMonitorSnapshot?.activeFile?.fileKey ||
       payload?.fileKey ||
       null;
-    if (fileKey) considerDesignSystemSwitch(fileKey, lastMonitorSnapshot);
-    const info = designSystemInfo();
+    considerDesignSystemSwitch(fileKey, lastMonitorSnapshot);
+    const info = designSystemInfo(lastMonitorSnapshot);
     notifyDesignSystem({ ...info, switched: true, reason: 'settings-auto' });
     return info;
   }
+  const liveInfo = designSystemInfo(lastMonitorSnapshot);
   const profileId =
-    payload?.profileId || getActiveState().profileId || getActiveState().profiles?.[0]?.id;
-  if (!profileId) throw new Error('profileId required when locking design system');
+    payload?.profileId ||
+    liveInfo.activeProfileId ||
+    getActiveState().profileId ||
+    null;
+  if (!profileId) throw new Error('Open a contracted design-system library before locking');
   setActiveProfile(profileId, { mode: 'locked' });
-  lastDesignSystemProfileId = profileId;
-  const info = designSystemInfo();
+  const info = designSystemInfo(lastMonitorSnapshot);
+  lastDesignSystemProfileId = info.activeProfileId;
   notifyDesignSystem({ ...info, switched: true, reason: 'settings-lock' });
   return info;
 });

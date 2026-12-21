@@ -18,7 +18,13 @@ const {
   dependencyEdges,
   extractTokenVariables,
 } = require('../lib/ds-profile.js');
-const { publicStatus, liveImplication, orderedAreaCards, normalizeLanes } = require('../lib/system-status.js');
+const {
+  publicStatus,
+  blankPublicStatus,
+  liveImplication,
+  orderedAreaCards,
+  normalizeLanes,
+} = require('../lib/system-status.js');
 const { loadCheckProfile } = require('../lib/check/load-profile.js');
 const { runCheck } = require('../lib/check/run.js');
 const {
@@ -26,7 +32,9 @@ const {
   resolveProfileIdForFileKey,
   maybeAutoSwitch,
   setActiveProfile,
+  clearActiveProfile,
   getActiveState,
+  designSystemInfo,
   activePackPath,
   ensureBridgeObservedProfiles,
 } = require('../lib/check/registry.js');
@@ -329,9 +337,67 @@ try {
   const productId = resolveProfileIdForFileKey(productKey);
   if (productId) bad(`product fileKey must not map to a profile (got ${productId})`);
   else ok('product fileKey stays unmapped');
-  const switchedObs = maybeAutoSwitch(productKey);
-  if (switchedObs.switched) bad('auto-switch must not follow a product / non-DS file');
-  else ok('auto-switch ignores product / non-DS files');
+
+  // Bridge gate: product file clears active system; picker empty; board blank.
+  setActiveProfile('simple-ds', { mode: 'auto' });
+  const clearedObs = maybeAutoSwitch(productKey);
+  if (!clearedObs.switched || clearedObs.profileId != null) {
+    bad(`product file should clear active system (got ${JSON.stringify(clearedObs)})`);
+  } else ok('auto mode clears active system on product / non-DS file');
+  if (getActiveState().profileId) bad('active pointer should be null after product clear');
+  else ok('active pointer cleared after product file');
+  const productSnap = {
+    bridgeConnected: true,
+    activeFile: { fileKey: productKey, fileName: 'TimeIt - Product user flow' },
+    connectedFiles: [{ fileKey: productKey, fileName: 'TimeIt - Product user flow', isActive: true }],
+  };
+  const productInfo = designSystemInfo(productSnap);
+  if (productInfo.activeProfileId || (productInfo.profiles || []).length) {
+    bad('picker must be empty when Bridge is only on a product file');
+  } else ok('picker empty for product-only Bridge');
+  const blankStatus = blankPublicStatus(productSnap);
+  if (!blankStatus.blank || blankStatus.ok) bad('blankPublicStatus should be blank + not ok');
+  else ok('blankPublicStatus for product Bridge context');
+
+  // Mapped library file → that system active and listed.
+  const libSnap = {
+    bridgeConnected: true,
+    activeFile: { fileKey: sdsKey, fileName: 'Simple DS Components' },
+    connectedFiles: [{ fileKey: sdsKey, fileName: 'Simple DS Components', isActive: true }],
+  };
+  maybeAutoSwitch(sdsKey);
+  const libInfo = designSystemInfo(libSnap);
+  if (libInfo.activeProfileId !== 'simple-ds') {
+    bad(`mapped library should activate simple-ds (got ${libInfo.activeProfileId})`);
+  } else if (!(libInfo.profiles || []).some((p) => p.id === 'simple-ds')) {
+    bad('picker should list simple-ds when its library is open');
+  } else ok('mapped library activates and lists simple-ds');
+
+  // Bridge absent → blank picker.
+  const offlineInfo = designSystemInfo({ bridgeConnected: false });
+  if (offlineInfo.activeProfileId || (offlineInfo.profiles || []).length) {
+    bad('picker must be empty when Bridge is offline');
+  } else ok('picker empty when Bridge offline');
+  clearActiveProfile({ mode: 'auto' });
+  const noFile = maybeAutoSwitch(null);
+  if (noFile.profileId != null) bad('no-file should leave active null');
+  else ok('no-file stays blank');
+
+  // Locked preference retained in pointer; board blank when not on that library.
+  setActiveProfile('simple-ds', { mode: 'locked' });
+  maybeAutoSwitch(productKey); // must not clear locked preference
+  if (getActiveState().profileId !== 'simple-ds' || getActiveState().mode !== 'locked') {
+    bad('locked preference must survive product file');
+  } else ok('locked preference retained on product file');
+  const lockedBlank = designSystemInfo(productSnap);
+  if (lockedBlank.activeProfileId) {
+    bad('locked system must not fill board when Bridge is not on its library');
+  } else ok('locked + product file → blank board display');
+  const lockedLib = designSystemInfo(libSnap);
+  if (lockedLib.activeProfileId !== 'simple-ds') {
+    bad('locked system should surface when its library is open again');
+  } else ok('locked system surfaces when its library returns');
+
   // Shipped Check! fixture keys still resolve (no Bridge stub required).
   const fixtureKey = 'QaBridgeObservedFileKey999';
   const fixtureId = resolveProfileIdForFileKey(fixtureKey);

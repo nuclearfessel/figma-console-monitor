@@ -98,7 +98,7 @@ Step-by-step install, Bridge first-run, agent wiring, stuck fixes, and a **comma
 - [`docs/guide.html#commands`](docs/guide.html#commands)
 
 **Desktop (minimum)**
-1. Figma Desktop → **Plugins → Development → Figma Desktop Bridge** on the file you care about.
+1. Figma Desktop → **Plugins → Development → Figma Desktop Bridge** on a **design-system library** file (Components / Foundations / contracted library) — not a product or user-flow file.
 2. Launch the monitor (`npm start`, or the portable app under `release/windows/`).
 3. Pills: **Connected to Figma** + Helper version + PC link. Refresh (↻) if the file pane is empty.
 4. In your agent, connect **Figma Console MCP** to that same Bridge session; smoke-check with `figma_get_status`.
@@ -145,7 +145,7 @@ node scripts/qa-health.mjs    # synthetic Bridge → health scorer regression
 
 Profile knobs under `health` (e.g. `tokensOnly`, `foundationsLibraryId`) keep scoring stack-agnostic. Missing Bridge variables mark categories **unavailable** — never fake zeros. Phones get slim health chips on `/system-status`.
 
-Packs land in `shared/packs/{id}/` and mirror to `shared/system-status.json` for the active system. With **Auto from Figma** (Settings), focusing a Bridge library file switches the active Check! pack by `fileKey`. Lock a system in Settings to stop auto-switching. A target DS’s ops **Check!** can push here via `report-monitor` after its gate.
+Packs land in `shared/packs/{id}/` and mirror to `shared/system-status.json` for the active system. The footer **System** control and System Status board only light up when **Desktop Bridge is running in a contracted Check! library** (Components / Foundations / other library on the profile). Product files and Bridge-offline leave the Monitor blank. **Auto** follows that library’s `fileKey`; lock holds the preference while Bridge is on that system’s library. A target DS’s ops **Check!** can push here via `report-monitor` after its gate.
 
 More detail for builders lives in [`release/README.md`](release/README.md) and [`android/README.md`](android/README.md).
 
