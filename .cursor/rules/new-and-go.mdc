@@ -27,7 +27,13 @@ When the user says **Go!**, that is an explicit request to finish the current wo
 
 **Do not pack apps locally.** Windows, Android, macOS, and iOS build on GitHub Actions only (`.github/workflows/release.yml`).
 
-1. On `updates-fixes`, commit the work for this session. Do not commit secrets or unrelated dirty files. Do not create an empty commit. Write **user-facing** commit messages for Release notes (`scripts/release-notes.mjs`): a short scannable **subject** (bold lead) plus a **1–2 sentence body** explaining what changed for a Monitor user. CI groups them as Added / Changed / Deprecated / Removed / Fixed / Security. Skip chore noise when a clearer user line exists.
+**Versioning (same pipeline as TimeIt / ShopIt / MeasureIt):**
+- `package.json` holds the **last shipped** marketing version. Do **not** hand-edit it or run `--set` / `--bump` / `--write` on Go!.
+- Release CI computes the **next** version (`scripts/bump-shared-version.mjs --print-next`), builds that tag, then `--write` after a successful publish.
+- Patch runs `0..9`, then minor +1 (`0.5.9` → `0.6.0`). Minor `0..9`, then major +1 (`9.9.9` → `10.0.0`). Never invent free-form patch (no `0.5.10`).
+- `versionCode` increases by **1** every release. Tag is `v` + marketing version (e.g. `v0.5.9`).
+
+1. On `updates-fixes`, commit the work for this session. Do not commit secrets or unrelated dirty files. Do not create an empty commit. Write **user-facing** commit messages for Release notes (`scripts/release-notes.mjs`): a short scannable **subject** (bold lead) plus a **1–2 sentence body** explaining what changed for a Monitor user. CI groups them as Added / Changed / Deprecated / Removed / Fixed / Security. Skip chore noise when a clearer user line exists. Do **not** include a version bump in this commit — CI owns that.
 2. Merge `updates-fixes` into `main`. Do not force-push `main`.
 3. Push `main`.
 4. **GitHub Release builds** (same skip rules: docs-only / `no release builds`, or push only changes `README.md` / `docs/**` / `.cursor/**`):

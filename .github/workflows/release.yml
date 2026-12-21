@@ -4,8 +4,11 @@ name: Release
 # Win/Android → GitHub Release assets (portable / sideload).
 # macOS/iOS → App Store Connect / TestFlight when signing + app projects exist;
 #             mac also attaches a portable zip to the Release for convenience.
-# Shared version (desktop + Android + iOS): 0.0.1…0.0.9→0.1.0…→0.9.9→1.0.0→…
-# Each ship creates a new GitHub Release tag; then bumps package.json for next time.
+# Shared version (desktop + Android + iOS) — same pipeline as TimeIt / ShopIt / MeasureIt:
+#   package.json holds the *last shipped* marketing version (patch/minor 0–9 only).
+#   This workflow computes the *next* version without writing, builds that tag, then
+#   --write after a successful publish so a failed build can retry the same next.
+#   versionCode increases by 1 every release. Never invent free-form versions (no 0.5.10).
 # README / docs / .cursor-only pushes are not a new release.
 # All GitHub Releases are retained (never pruned). Notes use Keep a Changelog
 # sections (Added/Changed/Deprecated/Removed/Fixed/Security) + download blurb.
@@ -42,20 +45,20 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Read shared version
+      - name: Compute next release version
         id: meta
         shell: bash
         run: |
           set -euo pipefail
-          name=$(node scripts/bump-shared-version.mjs --print)
-          # Ensure Android + iOS match desktop before we advertise the tag.
-          node scripts/bump-shared-version.mjs --set "$name"
-          code=$(node scripts/bump-shared-version.mjs --print-code)
+          # Compute only — do not write. Publish --write after a successful release
+          # so a failed build can retry the same next version (ShopIt/TimeIt style).
+          name=$(node scripts/bump-shared-version.mjs --print-next)
+          code=$(node scripts/bump-shared-version.mjs --print-next-code)
           echo "name=$name" >> "$GITHUB_OUTPUT"
           echo "tag=v$name" >> "$GITHUB_OUTPUT"
           echo "android_name=$name" >> "$GITHUB_OUTPUT"
           echo "code=$code" >> "$GITHUB_OUTPUT"
-          echo "Shared version $name (code $code) → tag v$name"
+          echo "Publishing $name (code $code) → tag v$name"
 
   windows:
     needs: version
@@ -66,7 +69,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Apply shared version
-        run: node scripts/bump-shared-version.mjs --set "${{ needs.version.outputs.name }}"
+        run: node scripts/bump-shared-version.mjs --set "${{ needs.version.outputs.name }}" --code "${{ needs.version.outputs.code }}"
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -112,7 +115,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Apply shared version
-        run: node scripts/bump-shared-version.mjs --set "${{ needs.version.outputs.name }}"
+        run: node scripts/bump-shared-version.mjs --set "${{ needs.version.outputs.name }}" --code "${{ needs.version.outputs.code }}"
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -190,7 +193,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Apply shared version
-        run: node scripts/bump-shared-version.mjs --set "${{ needs.version.outputs.name }}"
+        run: node scripts/bump-shared-version.mjs --set "${{ needs.version.outputs.name }}" --code "${{ needs.version.outputs.code }}"
 
       - name: Setup Java
         uses: actions/setup-java@v4
@@ -362,10 +365,11 @@ jobs:
             --title "$RELEASE_TITLE" \
             --notes-file "$notes_file"
 
-      - name: Bump shared version + sync Changelog page
+      - name: Record shipped version + sync Changelog page
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ needs.version.outputs.name }}
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
@@ -375,12 +379,17 @@ jobs:
           # Mirror Release notes onto the GitHub Pages Changelog.
           node scripts/sync-changelog-page.mjs
 
-          node scripts/bump-shared-version.mjs --bump
-          next=$(node scripts/bump-shared-version.mjs --print)
+          # Persist the version we just published (last shipped). Same as ShopIt --write.
+          node scripts/bump-shared-version.mjs --write
+          shipped=$(node scripts/bump-shared-version.mjs --print)
+          if [ "$shipped" != "$VERSION" ]; then
+            echo "Expected package.json to record $VERSION after --write, got $shipped" >&2
+            exit 1
+          fi
           git add package.json android/app/build.gradle.kts ios/FigmaConsoleMonitor.xcodeproj/project.pbxproj docs/changelog.html
           if git diff --cached --quiet; then
-            echo "No version bump or changelog changes to commit"
+            echo "Release already recorded at ${VERSION}"
             exit 0
           fi
-          git commit -m "chore: bump shared version to ${next} [skip ci]"
+          git commit -m "Release ${VERSION}."
           git push origin HEAD:main

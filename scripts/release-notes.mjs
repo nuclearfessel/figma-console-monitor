@@ -94,6 +94,7 @@ function shouldSkipSubject(subject) {
   if (!s) return true;
   if (/\[skip ci\]/i.test(s)) return true;
   if (/^chore:\s*bump shared version\b/i.test(s)) return true;
+  if (/^Release \d+\.\d+\.\d+\.?$/i.test(s)) return true;
   if (/^Merge (branch|pull request|remote-tracking)\b/i.test(s)) return true;
   if (/^Merge .* into /i.test(s)) return true;
   return false;

@@ -1,7 +1,17 @@
 #!/usr/bin/env node
 /**
  * Shared app version for desktop + Android + iOS.
- * Scheme: 0.0.1 … 0.0.9 → 0.1.0 … 0.9.9 → 1.0.0 → 1.0.1 … (same forever).
+ *
+ * Same scheme as TimeIt / ShopIt / MeasureIt (Shopped):
+ *   Patch runs 0..9, then minor +1 and patch → 0.
+ *   Minor runs 0..9, then major +1 and minor/patch → 0.
+ *   9.9.9 → 10.0.0. Never invent free-form patch (no 0.5.10).
+ *   versionCode increases by 1 every release.
+ *
+ * Source of truth in the repo is the *last shipped* marketing version
+ * (package.json + android versionName/versionCode + iOS MARKETING/CURRENT).
+ * Release CI computes the next version without writing, builds that tag, then
+ * --write after a successful publish (so a failed build can retry the same next).
  */
 import fs from 'fs';
 import path from 'path';
@@ -16,39 +26,53 @@ const IOS_PBX = path.join(ROOT, 'ios', 'FigmaConsoleMonitor.xcodeproj', 'project
 function parseVersion(raw) {
   const m = String(raw || '').trim().match(/^(\d+)\.(\d+)\.(\d+)$/);
   if (!m) throw new Error(`Invalid version: ${raw}`);
-  return { major: Number(m[1]), minor: Number(m[2]), patch: Number(m[3]) };
+  const major = Number(m[1]);
+  const minor = Number(m[2]);
+  const patch = Number(m[3]);
+  if (minor > 9 || patch > 9) {
+    throw new Error(
+      `Invalid marketing version ${raw}: minor and patch must be 0–9 (TimeIt/ShopIt scheme). Use --write / --print-next.`
+    );
+  }
+  return { major, minor, patch };
 }
 
 function formatVersion({ major, minor, patch }) {
   return `${major}.${minor}.${patch}`;
 }
 
-/** Patch 1–9 then minor++; minor 0–9 then major++. */
+/** Patch 0..9 then minor++; minor 0..9 then major++. */
 function nextVersion(current) {
   const v = typeof current === 'string' ? parseVersion(current) : { ...current };
-  if (v.patch < 9) {
-    v.patch += 1;
-  } else if (v.minor < 9) {
+  v.patch += 1;
+  if (v.patch > 9) {
+    v.patch = 0;
     v.minor += 1;
-    v.patch = 0;
-  } else {
-    v.major += 1;
-    v.minor = 0;
-    v.patch = 0;
+    if (v.minor > 9) {
+      v.minor = 0;
+      v.major += 1;
+    }
   }
   return v;
 }
 
-function versionCodeFor(v) {
-  const { major, minor, patch } = typeof v === 'string' ? parseVersion(v) : v;
-  // Stay above legacy Android versionCodes (were ~15) and stay monotonic.
-  return 100000 + major * 10000 + minor * 100 + patch;
+function readPackageVersion() {
+  return JSON.parse(fs.readFileSync(PKG, 'utf8')).version;
 }
 
-function applyVersion(versionStr) {
-  const v = parseVersion(versionStr);
-  const formatted = formatVersion(v);
-  const code = versionCodeFor(v);
+function readVersionCode() {
+  const gradle = fs.readFileSync(GRADLE, 'utf8');
+  const m = gradle.match(/versionCode\s*=\s*(\d+)/);
+  if (!m) throw new Error('android/app/build.gradle.kts missing versionCode');
+  return Number(m[1]);
+}
+
+function applyVersion(versionStr, code) {
+  const formatted = formatVersion(parseVersion(versionStr));
+  const versionCode = Number(code);
+  if (!Number.isInteger(versionCode) || versionCode < 1) {
+    throw new Error(`Invalid versionCode: ${code}`);
+  }
 
   const pkg = JSON.parse(fs.readFileSync(PKG, 'utf8'));
   pkg.version = formatted;
@@ -58,7 +82,7 @@ function applyVersion(versionStr) {
   if (!/versionName\s*=/.test(gradle) || !/versionCode\s*=/.test(gradle)) {
     throw new Error('android/app/build.gradle.kts missing versionName/versionCode');
   }
-  gradle = gradle.replace(/versionCode\s*=\s*\d+/, `versionCode = ${code}`);
+  gradle = gradle.replace(/versionCode\s*=\s*\d+/, `versionCode = ${versionCode}`);
   gradle = gradle.replace(/versionName\s*=\s*"[^"]*"/, `versionName = "${formatted}"`);
   fs.writeFileSync(GRADLE, gradle);
 
@@ -68,19 +92,27 @@ function applyVersion(versionStr) {
       throw new Error('ios project.pbxproj missing MARKETING_VERSION/CURRENT_PROJECT_VERSION');
     }
     pbx = pbx.replace(/MARKETING_VERSION = [^;]+;/g, `MARKETING_VERSION = ${formatted};`);
-    pbx = pbx.replace(/CURRENT_PROJECT_VERSION = [^;]+;/g, `CURRENT_PROJECT_VERSION = ${code};`);
+    pbx = pbx.replace(/CURRENT_PROJECT_VERSION = [^;]+;/g, `CURRENT_PROJECT_VERSION = ${versionCode};`);
     fs.writeFileSync(IOS_PBX, pbx);
   }
 
-  return { version: formatted, versionCode: code };
+  return { version: formatted, versionCode };
 }
 
-function readPackageVersion() {
-  return JSON.parse(fs.readFileSync(PKG, 'utf8')).version;
+function computeNext() {
+  const version = formatVersion(nextVersion(readPackageVersion()));
+  const versionCode = readVersionCode() + 1;
+  return { version, versionCode };
+}
+
+function writeNext() {
+  const next = computeNext();
+  return applyVersion(next.version, next.versionCode);
 }
 
 function selfTest() {
   const cases = [
+    ['0.0.0', '0.0.1'],
     ['0.0.1', '0.0.2'],
     ['0.0.9', '0.1.0'],
     ['0.1.9', '0.2.0'],
@@ -88,13 +120,20 @@ function selfTest() {
     ['1.0.0', '1.0.1'],
     ['1.0.9', '1.1.0'],
     ['1.9.9', '2.0.0'],
+    ['0.5.8', '0.5.9'],
+    ['0.5.9', '0.6.0'],
   ];
   for (const [cur, want] of cases) {
     const got = formatVersion(nextVersion(cur));
     if (got !== want) throw new Error(`next(${cur})=${got}, want ${want}`);
   }
-  if (versionCodeFor('0.0.1') !== 100001) throw new Error('versionCode 0.0.1');
-  if (versionCodeFor('1.0.0') !== 110000) throw new Error('versionCode 1.0.0');
+  let threw = false;
+  try {
+    parseVersion('0.5.10');
+  } catch {
+    threw = true;
+  }
+  if (!threw) throw new Error('0.5.10 should be rejected');
   console.log('bump-shared-version self-test ok');
 }
 
@@ -102,12 +141,17 @@ function main() {
   const args = process.argv.slice(2);
   if (args.includes('--help') || args.includes('-h')) {
     console.log(`Usage:
-  node scripts/bump-shared-version.mjs --set X.Y.Z
-  node scripts/bump-shared-version.mjs --bump
   node scripts/bump-shared-version.mjs --print
   node scripts/bump-shared-version.mjs --print-code
   node scripts/bump-shared-version.mjs --print-next
-  node scripts/bump-shared-version.mjs --self-test`);
+  node scripts/bump-shared-version.mjs --print-next-code
+  node scripts/bump-shared-version.mjs --write
+  node scripts/bump-shared-version.mjs --bump
+  node scripts/bump-shared-version.mjs --set X.Y.Z --code N
+  node scripts/bump-shared-version.mjs --self-test
+
+Repo holds the last shipped version. Release CI uses --print-next (no write),
+builds that tag, then --write after publish. Do not invent versions by hand.`);
     process.exit(0);
   }
 
@@ -120,28 +164,34 @@ function main() {
     return;
   }
   if (args[0] === '--print-code') {
-    process.stdout.write(String(versionCodeFor(readPackageVersion())));
+    process.stdout.write(String(readVersionCode()));
     return;
   }
   if (args[0] === '--print-next') {
-    process.stdout.write(formatVersion(nextVersion(readPackageVersion())));
+    process.stdout.write(computeNext().version);
+    return;
+  }
+  if (args[0] === '--print-next-code') {
+    process.stdout.write(String(computeNext().versionCode));
+    return;
+  }
+  if (args[0] === '--write' || args[0] === '--bump') {
+    const out = writeNext();
+    console.log(`Wrote shared version ${out.version} (versionCode ${out.versionCode})`);
     return;
   }
   if (args[0] === '--set') {
     const target = args[1];
+    const codeIdx = args.indexOf('--code');
+    const code = codeIdx >= 0 ? args[codeIdx + 1] : null;
     if (!target) throw new Error('--set requires X.Y.Z');
-    const out = applyVersion(target);
+    if (!code) throw new Error('--set requires --code N (use Release job outputs)');
+    const out = applyVersion(target, code);
     console.log(`Set shared version ${out.version} (versionCode ${out.versionCode})`);
     return;
   }
-  if (args[0] === '--bump') {
-    const next = formatVersion(nextVersion(readPackageVersion()));
-    const out = applyVersion(next);
-    console.log(`Bumped shared version to ${out.version} (versionCode ${out.versionCode})`);
-    return;
-  }
 
-  throw new Error('Pass --set, --bump, --print, --print-code, --print-next, or --self-test');
+  throw new Error('Pass --print, --print-next, --write, --set --code, or --self-test');
 }
 
 main();
